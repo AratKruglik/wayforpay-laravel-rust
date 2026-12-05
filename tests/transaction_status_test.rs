@@ -45,7 +45,6 @@ fn non_hold_statuses_are_not_reported_as_hold() {
 #[test]
 fn transaction_status_values_and_flags_match_php() {
     use TransactionStatus::*;
-    // (case, value, is_final, is_success, is_hold)
     let expected = [
         (Approved, "Approved", true, true, false),
         (Declined, "Declined", true, false, false),

@@ -19,10 +19,7 @@ pub fn to_php_string(value: &Value) -> String {
     }
 }
 
-/// PHP `parse_str($input, $result)`: the variable-name rules of `php_register_variable_ex` (leading spaces dropped,
-/// `.` and space in the base name become `_`, `a[b]` and `a[]` nest, an unclosed `[` becomes `_`). Like PHP it stops
-/// after `max_input_vars` pairs. Nested PHP lists become JSON arrays; the top level stays an object, as
-/// `$request->all()` does.
+/// PHP `parse_str` with its variable-name rules, stopping after `max_input_vars` pairs; the top level stays an object.
 pub fn parse_str(input: &[u8], max_input_vars: usize) -> Map<String, Value> {
     let pairs = input.split(|&b| b == b'&').filter(|pair| !pair.is_empty()).map(|pair| {
         let (name, value) = match pair.iter().position(|&b| b == b'=') {
@@ -34,8 +31,7 @@ pub fn parse_str(input: &[u8], max_input_vars: usize) -> Map<String, Value> {
     register_variables(pairs, max_input_vars)
 }
 
-/// The text fields of a `multipart/form-data` body as the PHP SAPI puts them in `$_POST` (rfc1867.c): file parts go
-/// to `$_FILES` and are skipped, names follow the `parse_str` rules, and at most `max_input_vars` fields count.
+/// The text fields of a `multipart/form-data` body as PHP puts them in `$_POST`; file parts are skipped.
 pub fn parse_multipart_form_data(body: &[u8], content_type: &str, max_input_vars: usize) -> Map<String, Value> {
     let Some(boundary) = multipart_boundary(content_type) else {
         return Map::new();
@@ -66,7 +62,6 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|window| window == needle)
 }
 
-/// The `boundary` parameter, unquoted, cut at `,` or `;` when unquoted, as rfc1867.c reads it.
 fn multipart_boundary(content_type: &str) -> Option<String> {
     let after = &content_type[content_type.find("boundary")?..];
     let value = &after[after.find('=')? + 1..];
@@ -78,7 +73,6 @@ fn multipart_boundary(content_type: &str) -> Option<String> {
     (!boundary.is_empty() && boundary.len() <= 70).then(|| boundary.to_string())
 }
 
-/// The `name` of a `Content-Disposition: form-data` part that is not a file upload.
 fn form_data_name(headers: &[u8]) -> Option<String> {
     let headers = String::from_utf8_lossy(headers);
     let disposition = headers.split("\r\n").find_map(|line| {
@@ -104,14 +98,12 @@ fn form_data_name(headers: &[u8]) -> Option<String> {
     name
 }
 
-/// PHP `max_input_nesting_level`.
 const MAX_INPUT_NESTING_LEVEL: usize = 64;
 
-/// A PHP array under construction: insertion-ordered, with O(1) lookup and PHP's next free index.
 struct PhpArray {
     positions: std::collections::HashMap<String, usize>,
     entries: Vec<(String, PhpValue)>,
-    /// `None` once the index passed `i64::MAX`, where PHP refuses `[]` appends.
+    // `None` once the index passed `i64::MAX`, where PHP refuses `[]` appends.
     next_index: Option<i64>,
 }
 
@@ -129,7 +121,6 @@ impl PhpArray {
         }
     }
 
-    /// The slot for `key`, or for the next index when `key` is `None`; `None` when PHP drops the element.
     fn slot(&mut self, key: Option<String>) -> Option<&mut PhpValue> {
         let key = match key {
             Some(key) => key,
@@ -231,7 +222,7 @@ fn register_variable(result: &mut PhpArray, name: &str, value: String) {
     result.insert(Some(base), &indices, value);
 }
 
-/// Whether PHP stores this array key as an integer (`ZEND_HANDLE_NUMERIC_STR`): canonical decimal within i64.
+/// Whether PHP stores this array key as an integer: canonical decimal within `i64`.
 pub fn is_php_integer_key(key: &str) -> bool {
     let digits = key.strip_prefix('-').unwrap_or(key);
     !digits.is_empty()
@@ -240,8 +231,7 @@ pub fn is_php_integer_key(key: &str) -> bool {
         && key.parse::<i64>().is_ok()
 }
 
-/// PHP `urldecode`: `+` is a space, `%XX` a byte, a malformed `%` stays literal. Invalid UTF-8 is replaced, because a
-/// `Value` string cannot hold it.
+// Invalid UTF-8 is replaced, because a `Value` string cannot hold it.
 fn url_decode(input: &[u8]) -> String {
     let hex = |b: u8| (b as char).to_digit(16);
     let mut out = Vec::with_capacity(input.len());
@@ -285,7 +275,7 @@ pub fn to_php_int(value: &Value) -> i64 {
     }
 }
 
-/// PHP `zend_dval_to_lval`: out-of-range floats wrap modulo 2^64.
+// PHP `zend_dval_to_lval`: out-of-range floats wrap modulo 2^64.
 fn float_to_php_int(d: f64) -> i64 {
     const TWO_POW_63: f64 = 9_223_372_036_854_775_808.0;
     const TWO_POW_64: f64 = 18_446_744_073_709_551_616.0;
@@ -305,7 +295,7 @@ fn float_to_php_int(d: f64) -> i64 {
     wrapped as i64
 }
 
-/// PHP `(int) $string`: the leading numeric prefix, saturating on overflow.
+// PHP `(int) $string` takes the leading numeric prefix and saturates on overflow.
 fn string_to_php_int(s: &str) -> i64 {
     static NUMERIC_PREFIX: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"^[ \t\n\r\x0b\x0c]*([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)").unwrap()
@@ -320,8 +310,7 @@ fn string_to_php_int(s: &str) -> i64 {
         .unwrap_or_else(|_| number.parse::<f64>().map_or(0, |d| d as i64))
 }
 
-/// PHP `is_numeric($value)` for a decoded JSON value: numbers, and strings in PHP numeric-string syntax (leading and
-/// trailing whitespace allowed, no hex).
+/// PHP `is_numeric($value)` for a decoded JSON value.
 pub fn is_numeric(value: &Value) -> bool {
     static NUMERIC_STRING: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"^[ \t\n\r\x0b\x0c]*[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[ \t\n\r\x0b\x0c]*\z")
@@ -340,9 +329,7 @@ pub fn implode(sep: &str, values: &[Value]) -> String {
     values.iter().map(to_php_string).collect::<Vec<_>>().join(sep)
 }
 
-/// PHP `json_encode($value)` without flags and with the default `serialize_precision=-1`.
-///
-/// An empty object encodes as `[]`, because `Value` stands in for a PHP array and PHP encodes an empty array as `[]`.
+/// PHP `json_encode($value)` without flags; an empty object encodes as `[]`, as an empty PHP array does.
 pub fn json_encode(value: &Value) -> String {
     let mut out = String::new();
     write_json(&mut out, value);
@@ -406,8 +393,7 @@ fn write_json_string(out: &mut String, s: &str) {
     out.push('"');
 }
 
-/// Port of `zend_gcvt`: `ndigit` `Some(n)` is dtoa mode 2 with `n` digits, `None` is mode 0 (shortest round-trip,
-/// exponent threshold 17), which is what `serialize_precision=-1` selects.
+// `None` is dtoa mode 0 (shortest round-trip), which `serialize_precision=-1` selects; `Some(n)` is mode 2.
 fn zend_gcvt(value: f64, ndigit: Option<usize>, exponent: char) -> String {
     if value.is_nan() {
         return "NAN".to_string();
@@ -462,8 +448,7 @@ fn zend_gcvt(value: f64, ndigit: Option<usize>, exponent: char) -> String {
     out
 }
 
-/// dtoa mode 0: the shortest digits that round-trip and, among those, the closest to the value (ties to even).
-/// Rust's `{:e}` is shortest but may pick the farther of two equally short candidates.
+// Rust's `{:e}` may pick the farther of two equally short candidates; dtoa mode 0 takes the closest.
 fn closest_shortest(abs: f64) -> String {
     let shortest = format!("{abs:e}");
     let len = shortest.split_once('e').map_or(1, |(m, _)| m.replace('.', "").len());
@@ -475,8 +460,7 @@ fn closest_shortest(abs: f64) -> String {
     }
 }
 
-/// zend_dtoa's "small integer" path (integral value below 1e15) leaves trailing zeros in place when a halfway
-/// 15th digit rounds down to an even 14th digit, so PHP prints `703255551729005.0` as `7.0325555172900E+14`.
+// zend_dtoa keeps trailing zeros here, so PHP prints `703255551729005.0` as `7.0325555172900E+14`.
 fn keeps_trailing_zeros(abs: f64, ndigit: Option<usize>) -> bool {
     if ndigit != Some(14) || abs.fract() != 0.0 || !(1e14..1e15).contains(&abs) {
         return false;
@@ -508,7 +492,7 @@ pub fn parse_url_scheme(s: &str) -> Option<String> {
         .map(|scheme| String::from_utf8_lossy(scheme).into_owned())
 }
 
-/// PHP `filter_var($s, FILTER_VALIDATE_URL) !== false` (php-src 8.2 `php_filter_validate_url`).
+/// PHP `filter_var($s, FILTER_VALIDATE_URL) !== false`.
 pub fn filter_validate_url(s: &str) -> bool {
     const ALLOWED: &[u8] = b"$-_.+!*'(),{}|\\^~[]`<>#%\";/?:@&=";
     let bytes = s.as_bytes();
@@ -560,7 +544,6 @@ fn starts_with_double_slash(b: &[u8], s: usize) -> bool {
     s + 1 < b.len() && b[s] == b'/' && b[s + 1] == b'/'
 }
 
-/// C `strtol(buf, &end, 10)`: `None` when no digits were consumed.
 fn strtol(buf: &[u8]) -> Option<i64> {
     let mut i = buf
         .iter()
@@ -585,8 +568,6 @@ enum Step {
     Path,
 }
 
-/// Port of php-src 8.2 `php_url_parse_ex2`, reduced to the components the filters read
-/// (path, query and fragment are never inspected).
 fn parse_url(b: &[u8]) -> Option<UrlParts<'_>> {
     let ue = b.len();
     let mut ret = UrlParts::default();
@@ -732,7 +713,7 @@ fn is_valid_ipv6_hostname(s: &[u8]) -> bool {
     s.len() >= 2 && s[0] == b'[' && s[s.len() - 1] == b']' && validate_ipv6(&s[1..s.len() - 1])
 }
 
-/// Port of `_php_filter_validate_domain` with `FILTER_FLAG_HOSTNAME`; bytes past the end read as C's NUL terminator.
+// Bytes past the end read as C's NUL terminator.
 fn validate_hostname(domain: &[u8]) -> bool {
     let at = |i: usize| domain.get(i).copied().unwrap_or(0);
     let mut e = domain.len();
@@ -797,7 +778,6 @@ fn validate_ipv4(b: &[u8]) -> bool {
     false
 }
 
-/// Port of `_php_filter_validate_ipv6` called with `ip = NULL`.
 fn validate_ipv6(b: &[u8]) -> bool {
     if !b.contains(&b':') {
         return false;
@@ -860,10 +840,8 @@ fn validate_ipv6(b: &[u8]) -> bool {
     (compressed && blocks <= 8) || blocks == 8
 }
 
-/// PHP `filter_var($s, FILTER_VALIDATE_EMAIL) !== false` (php-src 8.2 `php_filter_validate_email`, `regexp1`).
-///
-/// The `regex` crate has no lookaround, so each negative lookahead of the PCRE pattern is checked in code next to
-/// the branch it guards; `(?:X{1,126}){1,}` is written as the equivalent `X+`.
+/// PHP `filter_var($s, FILTER_VALIDATE_EMAIL) !== false`.
+// The `regex` crate has no lookaround, so each negative lookahead of the PCRE pattern is checked in code instead.
 pub fn filter_validate_email(s: &str) -> bool {
     let b = s.as_bytes();
     if b.len() > 320 {
@@ -920,21 +898,18 @@ static EMAIL_IP_LITERAL: LazyLock<[IpLiteralBranch; 5]> = LazyLock::new(|| {
     ]
 });
 
-/// Occurrences of `[a-f0-9][<followers>]` (case-insensitive), as counted by `(?!(?:.*[a-f0-9][...]){n,})`.
 fn hex_followed_by(s: &[u8], followers: &[u8]) -> usize {
     s.windows(2)
         .filter(|w| w[0].is_ascii_hexdigit() && followers.contains(&w[1]))
         .count()
 }
 
-/// The domain-name branch with its `(?!.*[^.]{64,})` lookahead.
 fn domain_name_matches(domain: &[u8]) -> bool {
     let longest_label = domain.split(|c| *c == b'.').map(<[u8]>::len).max().unwrap_or(0);
     longest_label < 64 && EMAIL_DOMAIN.is_match(domain)
 }
 
-/// The two lookaheads at the start of the pattern: no 255 local-part "units" anywhere, and no 65 units before an `@`.
-/// A unit is `"?\\[\x00-\x7E]"?` or `"?[^\\"]"?`; `max_units[i]` is the most units that can end at byte `i`.
+// No 255 local-part units anywhere and no 65 before an `@`; a unit is `"?\\[\x00-\x7E]"?` or `"?[^\\"]"?`.
 fn local_part_lookaheads_pass(b: &[u8]) -> bool {
     let mut max_units: Vec<Option<usize>> = vec![None; b.len() + 1];
     max_units[0] = Some(0);

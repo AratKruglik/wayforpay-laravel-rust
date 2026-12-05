@@ -1,4 +1,4 @@
-//! Counterpart of `vendor:publish --tag=wayforpay-config` (see ADR 0013).
+//! The `wayforpay:install` command (ADR 0013).
 
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -6,7 +6,6 @@ use std::path::Path;
 
 use laravel::console::{Console, command};
 
-/// The six variables of `Config/wayforpay.php`, with the defaults of its `env()` calls.
 const ENV_VARIABLES: [(&str, &str); 6] = [
     ("WAYFORPAY_MERCHANT_ACCOUNT", ""),
     ("WAYFORPAY_SECRET_KEY", ""),

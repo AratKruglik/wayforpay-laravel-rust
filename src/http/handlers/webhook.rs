@@ -1,4 +1,4 @@
-//! Port of `Http/Controllers/WebhookController.php`: the handler of WayForPay's `serviceUrl` callback.
+//! The handler of WayForPay's `serviceUrl` callback.
 
 use laravel::axum::extract::Request as RawRequest;
 use laravel::container::Inject;
@@ -10,23 +10,7 @@ use crate::php::json_encode;
 use crate::service::WayForPayService;
 use crate::service::webhook::decode_webhook_payload;
 
-/// Handles WayForPay's `serviceUrl` callback. Register it in the `api` group, which has no CSRF check:
-///
-/// ```text
-/// route.post("/wayforpay/callback", wayforpay_laravel::http::handlers::webhook::handle);
-/// ```
-///
-/// It takes the raw request because the `Request` extractor rejects an invalid JSON body with its own 400 before the
-/// handler runs, while PHP treats such a body as empty and answers with the missing-field error.
-///
-/// Every body (JSON, form-urlencoded, multipart, anything else) is decoded from its raw bytes with PHP's rules, so
-/// input middleware such as `TrimStrings` and `ConvertEmptyStringsToNull` never change the payload: padded and empty
-/// strings reach the signature check and `WayForPayCallbackReceived` as sent. This matches the PHP fixtures, which
-/// were recorded with those middleware disabled (the default Testbench kernel would otherwise run them globally).
-/// Form and multipart bodies keep at most `SERVER_MAX_INPUT_VARS` fields (default 1000, PHP's `max_input_vars`).
-///
-/// A WayForPay error returned by a `WayForPayCallbackReceived` listener gets the same 400 (or 403 for a signature
-/// mismatch) as one the package raises; any other listener error propagates to the application's error handler.
+/// Handles WayForPay's `serviceUrl` callback; mount it in the `api` group, which has no CSRF check (ADR 0005).
 pub async fn handle(service: Inject<WayForPayService>, request: RawRequest) -> laravel::Result<Response> {
     let content_type = request
         .headers()
@@ -57,7 +41,7 @@ fn error_response(status: StatusCode, message: &str) -> Response {
     json_response(status, &json!({"status": "error", "message": message}))
 }
 
-/// Laravel's `response()->json()` encodes with plain `json_encode`, escaping `/` and non-ASCII characters.
+// Like Laravel's `response()->json()`, plain `json_encode` escapes `/` and non-ASCII characters.
 fn json_response(status: StatusCode, body: &Value) -> Response {
     laravel::axum::http::Response::builder()
         .status(status)

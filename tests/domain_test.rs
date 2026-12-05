@@ -39,8 +39,6 @@ fn rates_map(value: Value) -> Map<String, Value> {
     value.as_object().expect("object").clone()
 }
 
-// Product tests
-
 #[test]
 fn product_dto_creates_correctly() {
     let product = Product::new("Test Item", 100.50, 2).unwrap();
@@ -89,8 +87,6 @@ fn product_to_value_keeps_float_price_and_key_order() {
     assert!(array["price"].is_f64());
     assert!(array["count"].is_i64());
 }
-
-// Client tests
 
 #[test]
 fn client_dto_handles_nullable_fields() {
@@ -214,8 +210,6 @@ fn client_to_value_key_order_and_empty_strings_kept() {
     assert_eq!(array["clientAddress"], "");
 }
 
-// Transaction tests
-
 #[test]
 fn transaction_manages_products() {
     let mut tx = Transaction::new(transaction("REF123", 200.0, "UAH", now())).unwrap();
@@ -329,8 +323,6 @@ fn transaction_validates_in_php_order() {
     );
 }
 
-// holdTimeout tests
-
 #[test]
 fn transaction_accepts_hold_timeout_at_minimum_boundary() {
     let tx = Transaction::new(TransactionInit {
@@ -378,8 +370,6 @@ fn transaction_throws_exception_for_hold_timeout_above_maximum() {
         "Hold timeout must be between 60 and 1728000",
     );
 }
-
-// Card tests
 
 #[test]
 fn card_dto_creates_correctly_with_valid_data() {
@@ -478,8 +468,6 @@ fn card_luhn_ignores_non_digits_like_php_int_cast() {
     );
 }
 
-// CardToken tests
-
 #[test]
 fn card_token_throws_exception_for_empty_string() {
     assert_invalid(CardToken::new(""), "Card token cannot be empty");
@@ -537,8 +525,6 @@ fn card_token_debug_info_fully_masks_a_short_token_without_warning_or_leak() {
     assert!(debug.contains(r#""******""#), "{debug}");
     assert!(!debug.contains("abc123"));
 }
-
-// CurrencyRates tests
 
 #[test]
 fn currency_rates_dto_creates_correctly() {
@@ -664,8 +650,6 @@ fn currency_rates_key_regex_rejects_trailing_newline() {
         BAD_KEY,
     );
 }
-
-// PHP regex parity
 
 #[test]
 fn month_regex_accepts_trailing_newline_like_php() {

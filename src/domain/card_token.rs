@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::Error;
 use crate::domain::validate::{CARD_TOKEN, invalid, is_blank, is_match, mask_token};
 
-/// PHP `CardToken`. `Debug` masks the token like `__debugInfo`.
+/// A saved card token. `Debug` masks the token.
 #[derive(Clone, PartialEq)]
 pub struct CardToken {
     rec_token: String,

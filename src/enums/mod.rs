@@ -1,4 +1,4 @@
-//! Enums ported from the PHP package's `Enums` namespace.
+//! Statuses, reason codes and compensation types.
 
 mod compensation_type;
 mod partner_status;

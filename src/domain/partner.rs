@@ -55,7 +55,7 @@ impl fmt::Debug for Partner {
     }
 }
 
-/// PHP `Partner`.
+/// An MMS partner.
 #[derive(Clone, PartialEq)]
 pub struct Partner {
     partner_code: String,

@@ -476,8 +476,6 @@ async fn ac_11_valid_3_letter_currency_codes_are_accepted_chf(app: Application) 
     assert_valid_currency_code(&app, "CHF").await;
 }
 
-// Cases beyond the PHP suite, recorded by the parity fixtures and PHP casts.
-
 #[laravel::test(app = common::create)]
 async fn ratesdate_accepts_numeric_strings_and_casts_them_like_php(app: Application) {
     for (raw, expected) in [

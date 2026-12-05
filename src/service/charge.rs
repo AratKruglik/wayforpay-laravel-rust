@@ -9,7 +9,6 @@ use crate::http::middleware::current_client_ip;
 
 const TRANSACTION_TYPE_SALE: &str = "SALE";
 const TRANSACTION_TYPE_AUTH: &str = "AUTH";
-/// PHP `request()->ip() ?? '127.0.0.1'` outside an HTTP request, e.g. in a queue job or command.
 const FALLBACK_CLIENT_IP: &str = "127.0.0.1";
 
 enum Payable<'a> {

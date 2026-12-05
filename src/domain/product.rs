@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use crate::Error;
 use crate::domain::validate::{invalid, is_blank};
 
-/// PHP `Product`.
+/// A product line of a transaction.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Product {
     name: String,

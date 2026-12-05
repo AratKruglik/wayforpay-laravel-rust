@@ -52,7 +52,7 @@ impl fmt::Debug for Merchant {
     }
 }
 
-/// PHP `Merchant`.
+/// An MMS merchant.
 #[derive(Clone, PartialEq)]
 pub struct Merchant {
     site: String,

@@ -1,4 +1,4 @@
-//! Ports of `Contracts/WayForPayInterface.php` and `Contracts/MmsServiceInterface.php`.
+//! The service traits behind the facades.
 
 use async_trait::async_trait;
 use laravel::http::Request;

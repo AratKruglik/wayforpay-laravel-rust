@@ -142,8 +142,7 @@ async fn verify_card_throws_logic_exception_pointing_to_the_replacement_api(app:
     );
 }
 
-/// PHP builds this request with the mangled JSON as a `$_POST` key; a Rust request cannot carry input that its body does
-/// not hold, so the mangled variant is the same JSON sent as `text/plain`, which leaves the input empty in the same way.
+// PHP puts the mangled JSON in a `$_POST` key; Rust sends it as `text/plain`, which leaves the input empty alike.
 #[laravel::test(app = common::create)]
 async fn handle_webhook_request_decodes_a_json_body_that_arrived_mangled_as_a_form_field_name(app: Application) {
     let service = app.resolve::<WayForPayService>().await;

@@ -3,7 +3,7 @@ use serde_json::{Map, Value};
 use crate::Error;
 use crate::domain::validate::{CURRENCY_KEY, invalid, is_match};
 
-/// PHP `CurrencyRates`.
+/// Currency rates returned by WayForPay.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CurrencyRates {
     rates_date: i64,
@@ -35,8 +35,7 @@ impl CurrencyRates {
     }
 }
 
-/// PHP `is_float`: `json_decode` turns integers beyond `i64` into floats, serde_json keeps them as `u64` up to
-/// `u64::MAX`. Such a value is a valid positive float in PHP.
+// PHP `json_decode` turns integers beyond `i64` into floats; serde_json keeps them as `u64`, so they count as floats.
 fn is_finite_non_negative_float(rate: &Value) -> bool {
     let Value::Number(number) = rate else { return false };
     if number.is_f64() {

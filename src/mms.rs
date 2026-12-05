@@ -1,4 +1,4 @@
-//! Port of `Services/MmsService.php`.
+//! MMS partner and merchant management.
 
 use std::sync::{Arc, LazyLock};
 

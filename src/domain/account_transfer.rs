@@ -40,7 +40,7 @@ impl fmt::Debug for AccountTransferInit {
     }
 }
 
-/// PHP `AccountTransfer`. `Debug` masks IBAN and OKPO like `__debugInfo`.
+/// An account transfer. `Debug` masks the IBAN and OKPO.
 #[derive(Clone, PartialEq)]
 pub struct AccountTransfer {
     order_reference: String,

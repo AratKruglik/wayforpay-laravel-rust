@@ -236,8 +236,6 @@ async fn webhook_invalid_json_returns_400_with_the_missing_field_message(app: Ap
         .assert_exact_json(json!({"status": "error", "message": "Missing required webhook field: merchantAccount"}));
 }
 
-/// Review Focus 4 expected 400 for any multipart body, but PHP fills `$_POST` from multipart, so a complete one is
-/// accepted (fixture `multipart.json`) and only an incomplete one is rejected.
 #[laravel::test(app = common::webhook_app)]
 async fn webhook_multipart_missing_field_returns_400(app: Application) {
     let (_, response) = post_fixture(&app, "multipart_missing_field").await;

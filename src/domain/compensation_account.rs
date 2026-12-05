@@ -6,7 +6,7 @@ use crate::Error;
 use crate::domain::object_without_nulls;
 use crate::domain::validate::{IBAN, MFO, OKPO, invalid, is_blank, is_match};
 
-/// PHP `CompensationAccount`. `Debug` masks IBAN and OKPO like `__debugInfo`.
+/// A compensation bank account. `Debug` masks the IBAN and OKPO.
 #[derive(Clone, PartialEq)]
 pub struct CompensationAccount {
     iban: String,
@@ -101,8 +101,8 @@ impl CompensationAccount {
     }
 }
 
-/// PHP's `bcmod97` after `strtr` turned letters into two digits: a byte that is neither a digit nor a letter, such
-/// as the trailing "\n" that the format regex lets through, is `(int) "\n"` = 0 and still shifts one decimal place.
+// PHP `bcmod97`: a byte that is neither digit nor letter, like the trailing "\n" the regex allows, counts as 0 and
+// still shifts one decimal place.
 fn mod97(rearranged: &[u8]) -> u32 {
     rearranged.iter().fold(0, |remainder, &byte| match byte {
         b'0'..=b'9' => (remainder * 10 + u32::from(byte - b'0')) % 97,

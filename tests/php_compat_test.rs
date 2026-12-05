@@ -168,7 +168,6 @@ fn to_php_string_of_json_decoded_big_integers_matches_php() {
     }
 }
 
-/// `JSON_FORCE_OBJECT` in the fixture writes PHP lists as objects keyed by index.
 fn force_object(value: Value) -> Value {
     match value {
         Value::Array(items) => Value::Object(

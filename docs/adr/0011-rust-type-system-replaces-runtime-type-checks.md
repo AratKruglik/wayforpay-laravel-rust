@@ -30,3 +30,4 @@ A related case where the input is representable is handled in code instead: a re
 - One PHP test, `settle throws InvalidArgumentException when a products element is not a Product`, has no Rust counterpart, and its fixture is skipped by the parity test.
 - Callers get the error at compile time instead of at run time.
 - Callers who build products from untyped data (JSON, a form) convert each item with `Product::new`, which still validates name, price and count and returns `Error::InvalidArgument`.
+- `Error` has no `From` impl for `laravel::Error`: that type already converts from any `std::error::Error`, so `?` works and a dedicated impl would overlap the blanket one.

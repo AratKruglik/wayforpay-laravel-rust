@@ -6,7 +6,7 @@ use crate::Error;
 use crate::domain::object_without_nulls;
 use crate::domain::validate::{self, mask_card_number, strip_non_digits};
 
-/// PHP `Card`. `Debug` masks the number and the CVV like `__debugInfo`.
+/// A payment card. `Debug` masks the number and the CVV.
 #[derive(Clone, PartialEq)]
 pub struct Card {
     card_number: String,
@@ -45,7 +45,7 @@ impl Card {
         Ok(card)
     }
 
-    /// Luhn check; like PHP's `(int) $number[$i]`, any byte that is not an ASCII digit counts as 0.
+    /// Luhn check; a byte that is not an ASCII digit counts as 0, like PHP's `(int) $number[$i]`.
     pub fn is_valid_luhn(number: &str) -> bool {
         let sum: u32 = number
             .bytes()

@@ -1,4 +1,4 @@
-//! Port of `Config/wayforpay.php`.
+//! Package configuration read from the `WAYFORPAY_*` environment variables.
 
 use std::fmt;
 

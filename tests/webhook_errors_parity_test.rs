@@ -10,7 +10,6 @@ use wayforpay_laravel::Error;
 use wayforpay_laravel::events::WayForPayCallbackReceived;
 use wayforpay_laravel::php::json_encode;
 
-/// The exception the PHP listener threw for the fixture being replayed, as `(class, message)`.
 static LISTENER_ERROR: Mutex<Option<(String, String)>> = Mutex::new(None);
 static LISTENER_CALLS: AtomicUsize = AtomicUsize::new(0);
 

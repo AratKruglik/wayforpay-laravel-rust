@@ -1,4 +1,4 @@
-//! `handleWebhookRequest`, `handleWebhook` and their helpers from `Services/WayForPayService.php`.
+//! Webhook decoding and handling.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -29,9 +29,7 @@ const WEBHOOK_SIGNATURE_FIELDS: [&str; 8] = [
 ];
 
 impl WayForPayService {
-    /// Decodes the request like PHP `decodeWebhookPayload` and handles it. The request must have read its body; a
-    /// JSON request with an invalid body never gets this far through the `Request` extractor, which is why
-    /// [`handle`](crate::http::handlers::webhook::handle) reads the body itself.
+    /// Decodes the request like PHP and handles it. The request must have read its body.
     pub async fn handle_webhook_request(&self, request: &Request) -> Result<Value, Error> {
         let content_type = request.header(header::CONTENT_TYPE).unwrap_or_default();
         self.handle_webhook(decode_webhook_payload(request, content_type)).await
@@ -96,8 +94,7 @@ impl WayForPayService {
     }
 }
 
-/// PHP lets a listener's exception propagate out of `handleWebhook`, so a WayForPay error from a listener reaches the
-/// controller as itself.
+// PHP lets a listener's exception propagate, so a WayForPay error from a listener reaches the handler as itself.
 fn listener_error(error: laravel::Error) -> Error {
     match error.downcast_ref::<Error>() {
         Some(Error::WayForPay {
@@ -116,7 +113,6 @@ fn listener_error(error: laravel::Error) -> Error {
     }
 }
 
-/// PHP `decodeWebhookPayload`, with `content_type` as the client sent it.
 pub(crate) fn decode_webhook_payload(request: &Request, content_type: &str) -> Value {
     let content: &[u8] = request.content().map_or(&[], |bytes| bytes);
     let max_input_vars = laravel::config().server.max_input_vars;
@@ -151,8 +147,7 @@ pub(crate) fn decode_webhook_payload(request: &Request, content_type: &str) -> V
     Value::Object(all)
 }
 
-/// The body part of Laravel's `$request->all()`: the JSON bag for a JSON content type, otherwise `$_POST` as the PHP
-/// SAPI fills it.
+// The body part of `$request->all()`: the JSON bag for JSON, otherwise `$_POST` as the PHP SAPI fills it.
 fn body_input(request: &Request, content_type: &str, content: &[u8], max_input_vars: usize) -> Map<String, Value> {
     if content_type.contains("/json") || content_type.contains("+json") {
         // `(array) json_decode($content, true)`: a list keeps its integer keys, a scalar becomes key 0.
@@ -173,8 +168,7 @@ fn body_input(request: &Request, content_type: &str, content: &[u8], max_input_v
         "multipart/form-data" if request.content().is_some() => {
             php::parse_multipart_form_data(content, content_type, max_input_vars)
         }
-        // A multipart request whose body the framework parsed (see `handle_webhook_request`) keeps no raw bytes, so its
-        // fields come from the framework input, after any input middleware such as `TrimStrings`.
+        // A multipart body the framework parsed keeps no raw bytes, so its fields come from the framework input.
         "multipart/form-data" => request
             .parse::<Map<String, Value>>()
             .unwrap_or_default()
@@ -185,7 +179,7 @@ fn body_input(request: &Request, content_type: &str, content: &[u8], max_input_v
     }
 }
 
-/// The content type as the PHP SAPI matches it against its POST readers: lowercase, cut at `;`, `,` or space.
+// As the PHP SAPI matches it against its POST readers: lowercase, cut at `;`, `,` or space.
 pub(crate) fn sapi_media_type(content_type: &str) -> String {
     content_type
         .split([';', ',', ' '])
@@ -194,10 +188,10 @@ pub(crate) fn sapi_media_type(content_type: &str) -> String {
         .to_ascii_lowercase()
 }
 
-/// PHP `json_decode`'s default depth of 512 lets a value sit inside at most 511 arrays and objects.
+// PHP `json_decode`'s default depth of 512 allows at most 511 nested arrays and objects.
 const JSON_MAX_NESTING: usize = 511;
 
-/// PHP `json_decode($json, true)`, or `None` where PHP returns `null` for invalid or too deeply nested input.
+// `None` where PHP's `json_decode($json, true)` returns `null` for invalid or too deeply nested input.
 fn json_decode(json: &[u8]) -> Option<Value> {
     if json_nesting(json) > JSON_MAX_NESTING {
         return None;
@@ -210,7 +204,6 @@ fn json_decode(json: &[u8]) -> Option<Value> {
     Some(value)
 }
 
-/// The deepest nesting of arrays and objects, ignoring brackets inside strings.
 fn json_nesting(json: &[u8]) -> usize {
     let (mut depth, mut deepest) = (0usize, 0usize);
     let (mut in_string, mut escaped) = (false, false);

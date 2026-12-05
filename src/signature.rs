@@ -1,4 +1,4 @@
-//! Port of `Services/SignatureGenerator.php`.
+//! Request, response and webhook signatures (ADR 0003).
 
 use std::fmt;
 

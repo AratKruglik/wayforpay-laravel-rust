@@ -1,4 +1,4 @@
-//! DTOs ported from the PHP package's `Domain` namespace. Every constructor runs the PHP `validate()` in the same order.
+//! Validated, immutable DTOs; every constructor runs the PHP `validate()` checks in the same order (ADR 0004).
 
 mod account_transfer;
 mod card;
@@ -27,7 +27,6 @@ pub use partner::{Partner, PartnerInit};
 pub use product::Product;
 pub use transaction::{Transaction, TransactionInit};
 
-/// PHP `array_filter([...], fn ($v) => $v !== null)`.
 fn object_without_nulls<const N: usize>(entries: [(&'static str, Value); N]) -> Map<String, Value> {
     entries
         .into_iter()
@@ -36,7 +35,7 @@ fn object_without_nulls<const N: usize>(entries: [(&'static str, Value); N]) -> 
         .collect()
 }
 
-/// PHP `$data += $other`: keys already present win.
+// PHP `$data += $other`: keys already present win.
 fn union(into: &mut Map<String, Value>, other: Value) {
     if let Value::Object(map) = other {
         for (key, value) in map {

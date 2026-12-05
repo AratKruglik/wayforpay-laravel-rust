@@ -15,12 +15,8 @@ use wayforpay_laravel::mms::MmsService;
 use wayforpay_laravel::service::WayForPayService;
 use wayforpay_laravel::{Error, SignatureGenerator};
 
-/// `parseResponse` scenarios go through a PHP harness that passes `$returnKey`; no public method does, so they are
-/// checked against the crate-private `parse_response` in `src/http.rs`.
 const COVERED_ELSEWHERE: &[&str] = &["parseResponse"];
 
-/// Fixtures whose input cannot be built through the typed Rust API; the type system makes this input
-/// unrepresentable (see ADR 0011).
 const UNREPRESENTABLE: &[&str] = &["settle_error_non_product.json"];
 
 fn config(config: &Value) -> WayForPayConfig {

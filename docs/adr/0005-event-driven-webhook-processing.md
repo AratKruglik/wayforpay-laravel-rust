@@ -29,7 +29,7 @@ WayForPay posts payment status updates to the merchant's `serviceUrl`. The merch
 4. It dispatches `WayForPayCallbackReceived { data }` with the decoded payload (ADR 0012).
 5. It returns `{orderReference, status: "accept", time, signature}`.
 
-The handler answers 403 with `{"status":"error","message":"Invalid signature"}` for a signature mismatch and 400 for any other WayForPay error, like the PHP controller. The body is decoded from the raw bytes (ADR 0009).
+The handler answers 403 with `{"status":"error","message":"Invalid signature"}` for a signature mismatch and 400 for any other WayForPay error, like the PHP controller. The body is decoded from the raw bytes (ADR 0009). The handler takes the raw request because the `Request` extractor would reject an invalid JSON body with its own 400, while PHP treats such a body as empty and answers with the missing-field error; decoding the raw bytes also keeps input middleware such as `TrimStrings` from changing the signed values.
 
 ```rust
 #[listener]

@@ -1,6 +1,4 @@
-//! Ports of `Facades/WayForPay.php`, `Facades/Mms.php` and `Facades/WayForPayMms.php`.
-//!
-//! `laravel::resolve` is async, so every facade function is async, including the ones whose service method is sync.
+//! Static facades over the service singletons.
 
 use serde_json::{Map, Value};
 

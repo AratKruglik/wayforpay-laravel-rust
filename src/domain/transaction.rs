@@ -23,7 +23,7 @@ pub struct TransactionInit {
     pub hold_timeout: Option<i64>,
 }
 
-/// PHP `Transaction`.
+/// A payment transaction.
 #[derive(Debug, Clone)]
 pub struct Transaction {
     order_reference: String,

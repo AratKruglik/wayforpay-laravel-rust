@@ -1,4 +1,4 @@
-/// Transaction status reported by WayForPay (PHP `TransactionStatus`).
+/// Transaction status reported by WayForPay.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TransactionStatus {
     Approved,

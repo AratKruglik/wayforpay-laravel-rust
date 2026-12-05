@@ -16,7 +16,7 @@ pub struct ClientInit {
     pub country: Option<String>,
 }
 
-/// PHP `Client`.
+/// The customer of a transaction.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Client {
     name_first: Option<String>,

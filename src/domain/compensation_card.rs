@@ -28,7 +28,7 @@ impl fmt::Debug for CompensationCardInit {
     }
 }
 
-/// PHP `CompensationCard`. `Debug` masks the number and the CVV like `__debugInfo`.
+/// A compensation card. `Debug` masks the number and the CVV.
 #[derive(Clone, PartialEq)]
 pub struct CompensationCard {
     card_number: String,

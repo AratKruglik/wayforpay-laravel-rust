@@ -1,4 +1,4 @@
-//! The client IP for `clientIpAddress`, the port of PHP `request()->ip()`. See ADR 0014.
+//! Captures the request IP for `clientIpAddress` (ADR 0014).
 
 use laravel::context::{self, Context};
 use laravel::http::{Middleware, Next, Request, Response};

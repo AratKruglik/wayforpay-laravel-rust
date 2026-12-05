@@ -3,9 +3,6 @@ use serde_json::{Value, json};
 use crate::enums::ReasonCode;
 
 /// Every failure the package raises.
-///
-/// `laravel::Error` already converts from any `std::error::Error`, so `?` turns this into a
-/// `laravel::Error` without a dedicated `From` impl (which would overlap that blanket impl).
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum Error {

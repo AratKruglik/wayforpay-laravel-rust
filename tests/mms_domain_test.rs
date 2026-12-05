@@ -60,8 +60,6 @@ fn base_transfer() -> AccountTransferInit {
     }
 }
 
-// CompensationCard tests
-
 #[test]
 fn compensation_card_creates_correctly_with_valid_data() {
     let card = CompensationCard::new(CompensationCardInit {
@@ -217,8 +215,6 @@ fn compensation_card_debug_info_masks_sensitive_data() {
     assert!(without_cvv.contains("cvv: None"), "{without_cvv}");
 }
 
-// CompensationAccount tests
-
 #[test]
 fn compensation_account_creates_correctly() {
     let account = account(IBAN, "12345678", "Test Company", Some("305299")).unwrap();
@@ -334,8 +330,6 @@ fn compensation_account_iban_checksum_treats_trailing_newline_as_a_zero_digit() 
     assert!(account("UA883223130000026007233566001\n", "12345678", "Test", None).is_ok());
 }
 
-// Partner tests
-
 #[test]
 fn partner_creates_correctly() {
     let partner = partner("P001", "https://example.com", "+380501234567", "test@example.com").unwrap();
@@ -448,8 +442,6 @@ fn partner_throws_for_invalid_email() {
     );
 }
 
-// Merchant tests
-
 #[test]
 fn merchant_creates_correctly() {
     let merchant = merchant("https://shop.com", "+380501234567", "shop@example.com").unwrap();
@@ -510,8 +502,6 @@ fn merchant_throws_for_invalid_email() {
         "Invalid email format",
     );
 }
-
-// AccountTransfer tests
 
 #[test]
 fn account_transfer_creates_correctly() {
@@ -720,8 +710,6 @@ fn account_transfer_debug_info_masks_sensitive_data() {
     assert!(debug.contains(r#"okpo: "******78""#), "{debug}");
     assert!(!debug.contains(IBAN));
 }
-
-// Debug masking of init structs and token-holding DTOs
 
 const TOKEN: &str = "550e8400-e29b-41d4-a716-446655440000";
 

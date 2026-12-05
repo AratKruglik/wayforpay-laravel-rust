@@ -1,4 +1,4 @@
-//! Port of `WayForPayServiceProvider.php`.
+//! The service provider that registers the package.
 
 use std::sync::Arc;
 

@@ -105,8 +105,6 @@ async fn webhook_matches_php(app: Application) {
     }
 }
 
-/// `json_decode` accepts PHP's 511 levels of nesting; the deepest payload must fit the 2 MiB stack a tokio worker gets
-/// by default, even in a debug build.
 #[test]
 fn deepest_accepted_payload_fits_a_default_tokio_worker_stack() {
     let fixture = common::fixture("webhook/json_depth_512.json");

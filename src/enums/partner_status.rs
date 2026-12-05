@@ -1,4 +1,4 @@
-/// Status of an MMS partner (PHP `PartnerStatus`).
+/// Status of an MMS partner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PartnerStatus {
     New,

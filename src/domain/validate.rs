@@ -1,4 +1,4 @@
-//! Validators shared by the DTOs, ported from `Domain/Concerns/*.php`.
+//! Validators shared by the DTOs.
 
 use std::sync::LazyLock;
 
@@ -33,8 +33,7 @@ pub(crate) fn is_match(pattern: &Regex, subject: &str) -> bool {
     pattern.is_match(subject.as_bytes())
 }
 
-/// Runs the Rust port of a Domain regex, given as the PHP literal that `filters.json` records; `None` if the
-/// pattern is not a Domain one.
+/// Runs the port of a domain regex, given as the PHP literal that `filters.json` records.
 #[doc(hidden)]
 pub fn matches_php_pattern(pattern: &str, subject: &str) -> Option<bool> {
     let regex: &Regex = match pattern {
@@ -57,12 +56,11 @@ pub(crate) fn invalid(message: impl Into<String>) -> Error {
     Error::InvalidArgument(message.into())
 }
 
-/// PHP `trim($s) === ''`: `trim` strips only space, `\t`, `\n`, `\r`, `\0` and `\x0B`.
+/// PHP `trim($s) === ''`, which strips only space, `\t`, `\n`, `\r`, `\0` and `\x0B`.
 pub fn is_blank(s: &str) -> bool {
     s.bytes().all(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0B))
 }
 
-/// PHP `preg_replace('/\D/', '', $s)`.
 pub fn strip_non_digits(s: &str) -> String {
     s.chars().filter(char::is_ascii_digit).collect()
 }
@@ -72,8 +70,7 @@ pub(crate) fn mask_card_number(clean: &str) -> String {
     format!("{}{}", "*".repeat(tail), &clean[tail..])
 }
 
-/// Masks a token like PHP `CardToken::maskToken`: all `*` up to 10 bytes, else first 6 bytes, `*`, last 4 bytes.
-/// Works on bytes without slicing the `str`, so unvalidated multi-byte input cannot panic.
+// Works on bytes, so unvalidated multi-byte input cannot panic.
 pub(crate) fn mask_token(token: &str) -> String {
     let bytes = token.as_bytes();
     let length = bytes.len();
@@ -129,7 +126,7 @@ pub fn validate_url(url: &str, field_name: &str) -> Result<(), Error> {
     Err(invalid(format!("{field_name} must be a valid URL")))
 }
 
-/// Expects a number already stripped of non-digits.
+/// Validates a number already stripped of non-digits.
 pub fn validate_card_number(clean_number: &str) -> Result<(), Error> {
     let length = clean_number.len();
     if !(13..=19).contains(&length) {

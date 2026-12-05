@@ -1,4 +1,4 @@
-//! Port of `Services/WayForPayService.php`.
+//! The WayForPay service: forms, requests and webhook handling.
 
 use std::sync::Arc;
 
@@ -136,7 +136,7 @@ impl WayForPayService {
     }
 }
 
-/// PHP `if ($string)`: the empty string and `"0"` are falsy.
+// PHP `if ($string)`: the empty string and "0" are falsy.
 fn is_php_truthy(s: &str) -> bool {
     !s.is_empty() && s != "0"
 }

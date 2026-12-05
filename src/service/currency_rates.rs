@@ -1,5 +1,4 @@
-//! `getCurrencyRates` and its private helpers. Parsed locally, not through `parse_response`, because the response
-//! uses upper-case keys (ADR 0010).
+//! Currency rates, parsed locally because the response uses upper-case keys (ADR 0010).
 
 use laravel::http::client::Response;
 use serde_json::{Map, Value, json};
@@ -94,8 +93,7 @@ fn parse_currency_rates_response(response: &Response) -> Result<Value, Error> {
     Ok(json)
 }
 
-/// PHP decodes `1e400` to INF, which `CurrencyRates` then rejects with an `InvalidArgumentException` that becomes the
-/// previous exception. serde_json fails on such a number instead, so that failure stands in for the INF rate.
+// PHP decodes `1e400` to INF; serde_json fails instead, so that failure stands in for the INF rate (ADR 0010).
 fn out_of_range_number_cause(body: &str) -> Option<Box<dyn std::error::Error + Send + Sync>> {
     let failure = serde_json::from_str::<Value>(body).err()?;
     let out_of_range = failure.to_string().starts_with("number out of range");

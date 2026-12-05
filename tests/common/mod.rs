@@ -24,9 +24,6 @@ pub fn create() -> Application {
 
 pub const WEBHOOK_PATH: &str = "/api/wayforpay/callback";
 
-/// The webhook route as an application registers it, with the default middleware (`TrimStrings` and
-/// `ConvertEmptyStringsToNull` included): the handler must still match the PHP fixtures, which were recorded with
-/// those middleware disabled.
 pub fn webhook_app() -> Application {
     configure()
         .with_routing(|routing, _| {
