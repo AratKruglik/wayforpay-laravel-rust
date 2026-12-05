@@ -1,8 +1,10 @@
 mod common;
 
+use laravel::http::client::{self, HttpFake};
 use laravel::testing::prelude::*;
+use serde_json::{Value, json};
 use wayforpay_laravel::Error;
-use wayforpay_laravel::domain::{Product, Transaction, TransactionInit};
+use wayforpay_laravel::domain::{Card, Product, Transaction, TransactionInit};
 use wayforpay_laravel::service::WayForPayService;
 
 const HOLD_TIMEOUT_NOT_ALLOWED: &str =
@@ -26,12 +28,32 @@ fn make_hold_transaction() -> Transaction {
     transaction("ORD_HOLD", Some(604800))
 }
 
+fn make_hold_transaction_with(hold_timeout: Option<i64>) -> Transaction {
+    transaction("ORD_HOLD", hold_timeout)
+}
+
+fn card() -> Card {
+    Card::new("4111111111111111", "12", "25", "123", None).unwrap()
+}
+
+fn fake(response: Value) -> HttpFake {
+    client::fake().with("api.wayforpay.com/api", client::response().json(response))
+}
+
+fn body(request: &client::Request) -> Value {
+    serde_json::from_slice(request.body()).unwrap()
+}
+
 fn make_sale_transaction() -> Transaction {
     transaction("ORD_SALE", None)
 }
 
 fn app_with_default_hold_timeout() -> Application {
     common::configure().with_env("WAYFORPAY_HOLD_TIMEOUT", "86400").create()
+}
+
+fn app_with_out_of_range_default_hold_timeout() -> Application {
+    common::configure().with_env("WAYFORPAY_HOLD_TIMEOUT", "30").create()
 }
 
 #[laravel::test(app = common::create)]
@@ -76,14 +98,85 @@ async fn merchant_signature_from_get_hold_form_data_equals_merchant_signature_fr
     assert!(purchase_form_data.get("merchantTransactionType").is_none());
 }
 
+#[laravel::test(app = common::create)]
+async fn hold_charge_sends_correct_request(app: Application) {
+    let http = fake(json!({"transactionStatus": "WaitingAuthComplete", "reasonCode": 5105}));
+    let service = app.resolve::<WayForPayService>().await;
+    let card = Card::new("4111111111111111", "12", "25", "123", Some("John Doe".into())).unwrap();
+
+    let response = service
+        .hold_charge(&make_hold_transaction(), &card, None)
+        .await
+        .unwrap();
+
+    assert_eq!(response["transactionStatus"], "WaitingAuthComplete");
+    http.assert_sent(|request| {
+        let data = body(request);
+        data["transactionType"] == "CHARGE"
+            && data["merchantTransactionType"] == "AUTH"
+            && data["merchantTransactionSecureType"] == "AUTO"
+            && data["holdTimeout"] == 604800
+            && data["apiVersion"] == 1
+            && data["card"] == "4111111111111111"
+            && data["expMonth"] == "12"
+            && data["expYear"] == "25"
+            && data["cardCvv"] == "123"
+            && data.get("merchantSignature").is_some()
+    });
+}
+
+#[laravel::test(app = app_with_default_hold_timeout)]
+async fn hold_charge_falls_back_to_config_default_hold_timeout_when_transaction_has_none(app: Application) {
+    let http = fake(json!({"transactionStatus": "WaitingAuthComplete", "reasonCode": 5105}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    service
+        .hold_charge(&make_hold_transaction_with(None), &card(), None)
+        .await
+        .unwrap();
+
+    http.assert_sent(|request| body(request)["holdTimeout"] == 86400);
+}
+
+#[laravel::test(app = app_with_default_hold_timeout)]
+async fn hold_charge_transaction_hold_timeout_wins_over_config_default(app: Application) {
+    let http = fake(json!({"transactionStatus": "WaitingAuthComplete", "reasonCode": 5105}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    service
+        .hold_charge(&make_hold_transaction_with(Some(3600)), &card(), None)
+        .await
+        .unwrap();
+
+    http.assert_sent(|request| body(request)["holdTimeout"] == 3600);
+}
+
+#[laravel::test(app = app_with_out_of_range_default_hold_timeout)]
+async fn out_of_range_config_default_hold_timeout_throws_invalid_argument_exception_at_call_time(app: Application) {
+    let service = app.resolve::<WayForPayService>().await;
+
+    let err = service
+        .hold_charge(&make_hold_transaction_with(None), &card(), None)
+        .await
+        .unwrap_err();
+
+    assert!(matches!(err, Error::InvalidArgument(_)));
+    assert!(err.to_string().contains("Hold timeout must be between 60 and 1728000"));
+}
+
 #[laravel::test(app = app_with_default_hold_timeout)]
 async fn config_default_hold_timeout_does_not_break_plain_purchase_charge_or_create_invoice(app: Application) {
+    let _http = fake(json!({"transactionStatus": "Approved", "reasonCode": 1100}));
     let service = app.resolve::<WayForPayService>().await;
 
     service
         .get_purchase_form_data(&make_sale_transaction(), None, None)
         .unwrap();
     service.purchase(&make_sale_transaction(), None, None).unwrap();
+    let charge = service.charge(&make_sale_transaction(), &card(), None).await;
+    assert!(!matches!(charge, Err(Error::InvalidArgument(_))), "{charge:?}");
+    let invoice = service.create_invoice(&make_sale_transaction(), None, None).await;
+    assert!(!matches!(invoice, Err(Error::InvalidArgument(_))), "{invoice:?}");
 }
 
 #[laravel::test(app = common::create)]
@@ -106,6 +199,47 @@ async fn purchase_throws_when_transaction_carries_hold_timeout(app: Application)
 
     assert!(matches!(err, Error::InvalidArgument(_)));
     assert!(err.to_string().contains(HOLD_TIMEOUT_NOT_ALLOWED));
+}
+
+#[laravel::test(app = common::create)]
+async fn charge_throws_when_transaction_carries_hold_timeout(app: Application) {
+    let service = app.resolve::<WayForPayService>().await;
+
+    let err = service
+        .charge(&make_hold_transaction(), &card(), None)
+        .await
+        .unwrap_err();
+
+    assert!(matches!(err, Error::InvalidArgument(_)));
+    assert!(err.to_string().contains(HOLD_TIMEOUT_NOT_ALLOWED));
+}
+
+#[laravel::test(app = common::create)]
+async fn create_invoice_throws_when_transaction_carries_hold_timeout(app: Application) {
+    let service = app.resolve::<WayForPayService>().await;
+
+    let err = service
+        .create_invoice(&make_hold_transaction(), None, None)
+        .await
+        .unwrap_err();
+
+    assert!(matches!(err, Error::InvalidArgument(_)));
+    assert!(err.to_string().contains(HOLD_TIMEOUT_NOT_ALLOWED));
+}
+
+#[laravel::test(app = common::create)]
+async fn regression_charge_without_hold_timeout_still_sends_merchant_transaction_type_sale_and_no_hold_timeout_key(
+    app: Application,
+) {
+    let http = fake(json!({"transactionStatus": "Approved", "reasonCode": 1100}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    service.charge(&make_sale_transaction(), &card(), None).await.unwrap();
+
+    http.assert_sent(|request| {
+        let data = body(request);
+        data["merchantTransactionType"] == "SALE" && data.get("holdTimeout").is_none()
+    });
 }
 
 #[laravel::test(app = common::create)]

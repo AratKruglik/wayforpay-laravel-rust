@@ -4,7 +4,7 @@ use std::convert::Infallible;
 
 use serde_json::{Map, Value, json};
 
-use super::WayForPayService;
+use super::{WayForPayService, is_php_truthy};
 use crate::Error;
 use crate::domain::Transaction;
 use crate::domain::validate::{assert_valid_currency, assert_valid_order_reference};
@@ -144,10 +144,6 @@ impl WayForPayService {
                 .to_string(),
         ))
     }
-}
-
-fn is_php_truthy(s: &str) -> bool {
-    !s.is_empty() && s != "0"
 }
 
 fn as_map(form_data: &Value) -> &Map<String, Value> {

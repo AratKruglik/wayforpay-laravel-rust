@@ -9,13 +9,6 @@ use crate::enums::ReasonCode;
 use crate::php;
 
 /// Laravel `asJson()->timeout()->post()`: the body is `php::json_encode` verbatim.
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "the service methods that call the API are ported in later tasks"
-    )
-)]
 pub(crate) async fn post_json(url: &str, body: &Value, timeout: ExactDuration) -> Result<Response, Error> {
     Ok(client::post(url)
         .body(php::json_encode(body), "application/json")
@@ -28,13 +21,6 @@ pub(crate) async fn post_json(url: &str, body: &Value, timeout: ExactDuration) -
 ///
 /// The PHP return type is `array|string`, so a body that decodes to `null` or a JSON scalar other than a string
 /// is a `TypeError` there and [`Error::UnexpectedResponse`] here.
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "the service methods that call the API are ported in later tasks"
-    )
-)]
 pub(crate) fn parse_response(
     response: &Response,
     error_prefix: &str,

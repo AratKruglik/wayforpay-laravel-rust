@@ -12,21 +12,23 @@ use crate::http::{parse_response, post_json};
 use crate::php;
 use crate::signature::SignatureGenerator;
 
+mod charge;
 mod forms;
+mod invoice;
 
 const BASE_URL: &str = "https://api.wayforpay.com/api";
 
 pub(crate) const HOLD_TIMEOUT_NOT_ALLOWED_MESSAGE: &str = "holdTimeout is only supported for hold (AUTH) operations. \
      Use hold(), getHoldFormData() or holdCharge(). For token-based holds use holdChargeWithToken().";
 
-#[expect(
-    dead_code,
-    reason = "the service methods that read these fields are ported in later tasks"
-)]
 pub struct WayForPayService {
     signature: Arc<SignatureGenerator>,
     merchant_account: String,
     merchant_domain: String,
+    #[expect(
+        dead_code,
+        reason = "the service methods that read this field are ported in later tasks"
+    )]
     secret_key: String,
     timeout: ExactDuration,
     default_hold_timeout: Option<i64>,
@@ -44,13 +46,6 @@ impl WayForPayService {
         }
     }
 
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "the service methods that call the API are ported in later tasks"
-        )
-    )]
     pub(crate) async fn send_request(&self, data: Value) -> Result<Value, Error> {
         let response = post_json(BASE_URL, &data, self.timeout).await?;
         parse_response(&response, "API", None)
@@ -139,6 +134,11 @@ impl WayForPayService {
 
         Ok(value)
     }
+}
+
+/// PHP `if ($string)`: the empty string and `"0"` are falsy.
+fn is_php_truthy(s: &str) -> bool {
+    !s.is_empty() && s != "0"
 }
 
 #[cfg(test)]
