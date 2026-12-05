@@ -137,3 +137,19 @@ async fn client_ip_is_none_outside_a_request(app: Application) {
 fn client_ip_is_none_without_a_context() {
     assert_eq!(current_client_ip(), None);
 }
+
+#[laravel::test(app = common::create)]
+async fn mms_contract_resolves_to_the_concrete_singleton(app: Application) {
+    let contract = app.resolve::<dyn MmsServiceInterface>().await;
+    let concrete = app.resolve::<MmsService>().await;
+
+    assert!(std::ptr::addr_eq(&*contract, &*concrete));
+}
+
+#[laravel::test(app = common::create)]
+async fn mms_contract_is_a_singleton(app: Application) {
+    assert!(std::ptr::addr_eq(
+        &*app.resolve::<dyn MmsServiceInterface>().await,
+        &*app.resolve::<dyn MmsServiceInterface>().await
+    ));
+}

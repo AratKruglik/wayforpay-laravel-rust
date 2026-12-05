@@ -8,41 +8,12 @@ use laravel::testing::prelude::*;
 use serde_json::{Value, json};
 use wayforpay_laravel::config::WayForPayConfig;
 use wayforpay_laravel::domain::{
-    AccountTransfer, AccountTransferInit, Card, CardToken, Client, ClientInit, Product, Transaction, TransactionInit,
+    AccountTransfer, AccountTransferInit, Card, CardToken, Client, ClientInit, CompensationAccount, CompensationCard,
+    CompensationCardInit, Merchant, MerchantInit, Partner, PartnerInit, Product, Transaction, TransactionInit,
 };
+use wayforpay_laravel::mms::MmsService;
 use wayforpay_laravel::service::WayForPayService;
 use wayforpay_laravel::{Error, SignatureGenerator};
-
-/// Calls this port implements so far; Task 12 moves its calls from `DEFERRED` into it.
-const IMPLEMENTED: &[&str] = &[
-    "createInvoice",
-    "removeInvoice",
-    "charge",
-    "holdCharge",
-    "chargeWithToken",
-    "holdChargeWithToken",
-    "verifyCard",
-    "checkStatus",
-    "refund",
-    "cancelHold",
-    "p2pCredit",
-    "settle",
-    "suspendRecurring",
-    "resumeRecurring",
-    "removeRecurring",
-    "p2pAccount",
-    "getCurrencyRates",
-];
-
-/// Calls owned by Task 12. A fixture whose call is in none of the three lists panics.
-const DEFERRED: &[&str] = &[
-    "addPartner",
-    "partnerInfo",
-    "updatePartner",
-    "addMerchant",
-    "merchantInfo",
-    "merchantBalance",
-];
 
 /// `parseResponse` scenarios go through a PHP harness that passes `$returnKey`; no public method does, so they are
 /// checked against the crate-private `parse_response` in `src/http.rs`.
@@ -52,16 +23,24 @@ const COVERED_ELSEWHERE: &[&str] = &["parseResponse"];
 /// unrepresentable (see ADR 0011).
 const UNREPRESENTABLE: &[&str] = &["settle_error_non_product.json"];
 
-fn service(config: &Value) -> WayForPayService {
-    let config = WayForPayConfig {
+fn config(config: &Value) -> WayForPayConfig {
+    WayForPayConfig {
         merchant_account: config["merchant_account"].as_str().unwrap().into(),
         secret_key: config["secret_key"].as_str().unwrap().into(),
         merchant_domain: config["merchant_domain"].as_str().unwrap().into(),
         timeout: std::time::Duration::from_secs(config["timeout"].as_u64().unwrap()).into(),
         default_hold_timeout: config["default_hold_timeout"].as_i64(),
         debug: config["debug"].as_bool().unwrap(),
-    };
-    WayForPayService::new(Arc::new(SignatureGenerator::new(&config.secret_key)), &config)
+    }
+}
+
+fn services(config: &Value) -> (WayForPayService, MmsService) {
+    let config = self::config(config);
+    let signature = Arc::new(SignatureGenerator::new(&config.secret_key));
+    (
+        WayForPayService::new(signature.clone(), &config),
+        MmsService::new(signature, &config),
+    )
 }
 
 fn products(specs: &[Value]) -> Result<Vec<Product>, Error> {
@@ -105,11 +84,71 @@ fn card(spec: &Value) -> Result<Card, Error> {
     )
 }
 
+fn compensation_card(spec: &Value) -> Result<CompensationCard, Error> {
+    let text = |key: &str| spec[key].as_str().map(str::to_string);
+    CompensationCard::new(CompensationCardInit {
+        card_number: text("cardNumber").unwrap(),
+        exp_month: text("expMonth"),
+        exp_year: text("expYear"),
+        cvv: text("cvv"),
+        holder_name: text("holderName"),
+    })
+}
+
+fn compensation_account(spec: &Value) -> Result<CompensationAccount, Error> {
+    let text = |key: &str| spec[key].as_str().map(str::to_string);
+    CompensationAccount::new(
+        text("iban").unwrap(),
+        text("okpo").unwrap(),
+        text("name").unwrap(),
+        text("mfo"),
+    )
+}
+
+fn partner(spec: &Value) -> Result<Partner, Error> {
+    let text = |key: &str| spec[key].as_str().map(str::to_string);
+    Partner::new(PartnerInit {
+        partner_code: text("partnerCode").unwrap(),
+        site: text("site").unwrap(),
+        phone: text("phone").unwrap(),
+        email: text("email").unwrap(),
+        description: text("description"),
+        compensation_card: spec["compensationCard"]
+            .as_object()
+            .map(|_| compensation_card(&spec["compensationCard"]))
+            .transpose()?,
+        compensation_account: spec["compensationAccount"]
+            .as_object()
+            .map(|_| compensation_account(&spec["compensationAccount"]))
+            .transpose()?,
+        compensation_card_token: text("compensationCardToken"),
+    })
+}
+
+fn merchant(spec: &Value) -> Result<Merchant, Error> {
+    let text = |key: &str| spec[key].as_str().map(str::to_string);
+    Merchant::new(MerchantInit {
+        site: text("site").unwrap(),
+        phone: text("phone").unwrap(),
+        email: text("email").unwrap(),
+        description: text("description"),
+        compensation_card: spec["compensationCard"]
+            .as_object()
+            .map(|_| compensation_card(&spec["compensationCard"]))
+            .transpose()?,
+        compensation_account: spec["compensationAccount"]
+            .as_object()
+            .map(|_| compensation_account(&spec["compensationAccount"]))
+            .transpose()?,
+        compensation_card_token: text("compensationCardToken"),
+    })
+}
+
 fn token(spec: &Value) -> Result<CardToken, Error> {
     CardToken::new(spec["recToken"].as_str().unwrap())
 }
 
-async fn call(service: &WayForPayService, name: &str, args: &Value) -> Result<Value, Error> {
+async fn call(service: &WayForPayService, mms: &MmsService, name: &str, args: &Value) -> Result<Value, Error> {
     let transaction = || common::transaction_from_fixture(&args["transaction"]);
     let text = |key: &str| args[key].as_str();
     match name {
@@ -199,6 +238,18 @@ async fn call(service: &WayForPayService, name: &str, args: &Value) -> Result<Va
             let outcome = service.verify_card(text("orderReference").unwrap(), text("currency"));
             outcome.map(|never| match never {})
         }
+        "addPartner" => mms.add_partner(&partner(&args["partner"])?).await,
+        "partnerInfo" => mms.partner_info(text("partnerCode").unwrap()).await,
+        "updatePartner" => {
+            mms.update_partner(text("partnerCode").unwrap(), args["updates"].as_object().unwrap())
+                .await
+        }
+        "addMerchant" => mms.add_merchant(&merchant(&args["merchant"])?).await,
+        "merchantInfo" => {
+            mms.merchant_info(text("merchantAccountInfo").unwrap(), text("secretKey").unwrap())
+                .await
+        }
+        "merchantBalance" => mms.merchant_balance(text("toDate")).await,
         other => panic!("no dispatch for call {other}"),
     }
 }
@@ -231,10 +282,6 @@ fn assert_error_matches(name: &str, err: &Error, expected: &Value) {
 
 #[laravel::test(app = common::create)]
 async fn requests_match_php() {
-    assert!(
-        DEFERRED.iter().all(|call| !IMPLEMENTED.contains(call)),
-        "a call is listed in both IMPLEMENTED and DEFERRED"
-    );
     let mut checked = 0;
     let mut names = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/requests"))
         .unwrap()
@@ -245,16 +292,9 @@ async fn requests_match_php() {
     for name in names {
         let fx = common::fixture(&format!("requests/{name}"));
         let call_name = fx["call"].as_str().unwrap();
-        if COVERED_ELSEWHERE.contains(&call_name)
-            || DEFERRED.contains(&call_name)
-            || UNREPRESENTABLE.contains(&name.as_str())
-        {
+        if COVERED_ELSEWHERE.contains(&call_name) || UNREPRESENTABLE.contains(&name.as_str()) {
             continue;
         }
-        assert!(
-            IMPLEMENTED.contains(&call_name),
-            "{name}: call {call_name} is in no list"
-        );
 
         let http = client::fake()
             .with(
@@ -265,7 +305,8 @@ async fn requests_match_php() {
             )
             .prevent_stray_requests();
 
-        let outcome = call(&service(&fx["config"]), call_name, &fx["args"]).await;
+        let (service, mms) = services(&fx["config"]);
+        let outcome = call(&service, &mms, call_name, &fx["args"]).await;
 
         let sent = http.sent();
         let expected_sent = fx["sent"].as_array().unwrap();
@@ -292,7 +333,7 @@ async fn requests_match_php() {
         checked += 1;
     }
 
-    assert_eq!(checked, 72, "request fixtures checked");
+    assert_eq!(checked, 87, "request fixtures checked");
 }
 
 fn transaction_with_client() -> Transaction {
