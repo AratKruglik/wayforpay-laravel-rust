@@ -106,3 +106,18 @@ async fn service_throws_exception_on_business_error_code_for_api_methods() {
     assert_eq!(err.to_string(), "Declined by Bank");
     assert_eq!(err.reason_code(), Some(ReasonCode::DeclinedByIssuer));
 }
+
+#[laravel::test(app = common::create)]
+async fn webhook_throws_exception_on_invalid_signature() {
+    let data = json!({
+        "merchantAccount": "test",
+        "orderReference": "123",
+        "transactionStatus": "Approved",
+        "merchantSignature": "invalid_hash",
+    });
+
+    let err = service().handle_webhook(data).await.unwrap_err();
+
+    assert!(matches!(err, Error::SignatureMismatch(_)));
+    assert_eq!(err.to_string(), "Invalid webhook signature");
+}

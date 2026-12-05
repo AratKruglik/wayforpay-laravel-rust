@@ -36,6 +36,10 @@ Fixtures are written with `JSON_PRESERVE_ZERO_FRACTION`, so a PHP float `100.0` 
 
 - `php_strings.json`: `[{input, php_string, json_encode}]`. `php_string` is `(string) $input` (arrays give `"Array"`),
   `json_encode` is `json_encode($input)` without flags.
+- `parse_str.json`: `[{input, result}]`, where `result` is `json_encode` of `parse_str($input)` with
+  `JSON_FORCE_OBJECT`, so PHP lists appear as objects keyed by index.
+- `json_decode_strings.json`: `[{json, php_string}]`, where `php_string` is `(string) json_decode($json, true)` for
+  integers at and beyond the i64 range.
 - `html.json`: `[{input, escaped}]`, where `escaped` is `htmlspecialchars($input, ENT_QUOTES, 'UTF-8')`.
 - `filters.json`: `url` and `email` are `filter_var` results; `regex` lists `preg_match` results for every pattern in
   `src/Domain`, the service currency pattern and the MMS `toDate` pattern, including trailing-newline inputs. Entries

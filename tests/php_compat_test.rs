@@ -2,7 +2,7 @@ mod common;
 
 use serde_json::{Value, json};
 use wayforpay_laravel::php::{
-    filter_validate_email, filter_validate_url, htmlspecialchars, implode, json_encode, parse_url_scheme,
+    filter_validate_email, filter_validate_url, htmlspecialchars, implode, json_encode, parse_str, parse_url_scheme,
     php_float_to_string, to_php_int, to_php_string,
 };
 
@@ -156,4 +156,53 @@ fn to_php_int_casts_like_php() {
     for (input, expected) in cases {
         assert_eq!(to_php_int(&input), expected, "(int) of {input}");
     }
+}
+
+#[test]
+fn to_php_string_of_json_decoded_big_integers_matches_php() {
+    let fixture = common::fixture("json_decode_strings.json");
+    for row in rows(&fixture) {
+        let json = row["json"].as_str().unwrap();
+        let decoded: Value = serde_json::from_str(json).unwrap();
+        assert_eq!(to_php_string(&decoded), row["php_string"].as_str().unwrap(), "{json}");
+    }
+}
+
+/// `JSON_FORCE_OBJECT` in the fixture writes PHP lists as objects keyed by index.
+fn force_object(value: Value) -> Value {
+    match value {
+        Value::Array(items) => Value::Object(
+            items
+                .into_iter()
+                .enumerate()
+                .map(|(index, item)| (index.to_string(), force_object(item)))
+                .collect(),
+        ),
+        Value::Object(map) => Value::Object(map.into_iter().map(|(k, v)| (k, force_object(v))).collect()),
+        other => other,
+    }
+}
+
+#[test]
+fn parse_str_matches_php() {
+    let fixture = common::fixture("parse_str.json");
+    for row in rows(&fixture) {
+        let input = row["input"].as_str().unwrap();
+        let expected: Value = serde_json::from_str(row["result"].as_str().unwrap()).unwrap();
+        let parsed = force_object(Value::Object(parse_str(input.as_bytes())));
+        assert_eq!(parsed, expected, "{input}");
+        assert_eq!(
+            parsed.as_object().unwrap().keys().collect::<Vec<_>>(),
+            expected.as_object().unwrap().keys().collect::<Vec<_>>(),
+            "key order of {input}"
+        );
+    }
+}
+
+#[test]
+fn parse_str_turns_php_lists_into_json_arrays() {
+    assert_eq!(
+        Value::Object(parse_str(b"a[]=1&a[]=2&b[x][]=3&c[0]=4&c[2]=5")),
+        json!({"a": ["1", "2"], "b": {"x": ["3"]}, "c": {"0": "4", "2": "5"}})
+    );
 }

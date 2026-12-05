@@ -30,6 +30,9 @@ pub enum Error {
     /// Transport failures that Laravel raises as `ConnectionException` and friends.
     #[error(transparent)]
     Http(#[from] laravel::http::client::Error),
+    /// A listener of `WayForPayCallbackReceived` failed; PHP lets the listener's exception propagate.
+    #[error("{0}")]
+    Dispatch(laravel::Error),
 }
 
 impl Error {

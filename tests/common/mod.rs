@@ -22,6 +22,24 @@ pub fn create() -> Application {
     configure().create()
 }
 
+pub const WEBHOOK_PATH: &str = "/api/wayforpay/callback";
+
+/// The webhook route as an application registers it, without `TrimStrings` and `ConvertEmptyStringsToNull`: the PHP
+/// fixtures were recorded with application middleware disabled.
+pub fn webhook_app() -> Application {
+    configure()
+        .with_routing(|routing, _| {
+            routing.api(|route| {
+                route.post("/wayforpay/callback", wayforpay_laravel::webhook_controller);
+            });
+        })
+        .with_middleware(|middleware, _| {
+            middleware.remove::<laravel::http::middleware::TrimStrings>();
+            middleware.remove::<laravel::http::middleware::ConvertEmptyStringsToNull>();
+        })
+        .create()
+}
+
 pub fn fixture(path: &str) -> serde_json::Value {
     let full = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures")

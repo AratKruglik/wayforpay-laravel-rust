@@ -1,0 +1,220 @@
+//! `handleWebhookRequest`, `handleWebhook` and their helpers from `Services/WayForPayService.php`.
+
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use laravel::http::{Request, header};
+use serde_json::{Map, Value, json};
+
+use super::WayForPayService;
+use crate::Error;
+use crate::events::WayForPayCallbackReceived;
+use crate::php::{self, to_php_string};
+
+const WEBHOOK_REQUIRED_FIELDS: [&str; 4] = [
+    "merchantAccount",
+    "orderReference",
+    "transactionStatus",
+    "merchantSignature",
+];
+const WEBHOOK_SIGNATURE_FIELDS: [&str; 8] = [
+    "merchantAccount",
+    "orderReference",
+    "amount",
+    "currency",
+    "authCode",
+    "cardPan",
+    "transactionStatus",
+    "reasonCode",
+];
+
+impl WayForPayService {
+    /// Decodes the request like PHP `decodeWebhookPayload` and handles it. The request must have read its body; a
+    /// JSON request with an invalid body never gets this far through the `Request` extractor, which is why
+    /// [`webhook_controller`](crate::webhook_controller) reads the body itself.
+    pub async fn handle_webhook_request(&self, request: &Request) -> Result<Value, Error> {
+        let content_type = request.header(header::CONTENT_TYPE).unwrap_or_default();
+        self.handle_webhook(decode_webhook_payload(request, content_type)).await
+    }
+
+    pub async fn handle_webhook(&self, data: Value) -> Result<Value, Error> {
+        let empty = Map::new();
+        // PHP takes `array $data`; a JSON list has only integer keys, so it lacks every required field.
+        let fields = data.as_object().unwrap_or(&empty);
+
+        for field in WEBHOOK_REQUIRED_FIELDS {
+            let present = match fields.get(field) {
+                None | Some(Value::Null | Value::Array(_) | Value::Object(_)) => false,
+                Some(Value::String(s)) => !s.is_empty(),
+                Some(_) => true,
+            };
+            if !present {
+                return Err(Error::WayForPay {
+                    message: format!("Missing required webhook field: {field}"),
+                    reason_code: None,
+                    response_data: json!({}),
+                });
+            }
+        }
+
+        let params: Vec<Value> = WEBHOOK_SIGNATURE_FIELDS
+            .iter()
+            .map(|field| fields.get(*field).cloned().unwrap_or_default())
+            .collect();
+        if !self
+            .signature
+            .verify(&params, &to_php_string(&fields["merchantSignature"]))
+        {
+            return Err(Error::SignatureMismatch("Invalid webhook signature".into()));
+        }
+
+        let order_reference = to_php_string(&fields["orderReference"]);
+        WayForPayCallbackReceived { data }
+            .dispatch()
+            .await
+            .map_err(Error::Dispatch)?;
+
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |elapsed| i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX));
+        Ok(self.build_webhook_response(&order_reference, now))
+    }
+
+    pub(crate) fn build_webhook_response(&self, order_reference: &str, time: i64) -> Value {
+        let status = "accept";
+        json!({
+            "orderReference": order_reference,
+            "status": status,
+            "time": time,
+            "signature": self.signature.generate_response_signature(order_reference, status, time),
+        })
+    }
+}
+
+/// PHP `decodeWebhookPayload`, with `content_type` as the client sent it.
+pub(crate) fn decode_webhook_payload(request: &Request, content_type: &str) -> Value {
+    let content: &[u8] = request.content().map_or(&[], |bytes| bytes);
+
+    let mut all = body_input(request, content_type, content);
+    if let Some(query) = request.uri().query() {
+        for (key, value) in php::parse_str(query.as_bytes()) {
+            all.entry(key).or_insert(value);
+        }
+    }
+
+    if all.get("merchantAccount").is_some_and(|value| !value.is_null()) {
+        return Value::Object(all);
+    }
+
+    if let Some(decoded @ (Value::Object(_) | Value::Array(_))) = json_decode(content) {
+        return decoded;
+    }
+
+    if let Some(key) = all.keys().next().filter(|key| !php::is_php_integer_key(key))
+        && let Some(decoded @ (Value::Object(_) | Value::Array(_))) = json_decode(key.as_bytes())
+    {
+        return decoded;
+    }
+
+    Value::Object(all)
+}
+
+/// The body part of Laravel's `$request->all()`: the JSON bag for a JSON content type, otherwise `$_POST` as the PHP
+/// SAPI fills it.
+fn body_input(request: &Request, content_type: &str, content: &[u8]) -> Map<String, Value> {
+    if content_type.contains("/json") || content_type.contains("+json") {
+        // `(array) json_decode($content, true)`: a list keeps its integer keys, a scalar becomes key 0.
+        return match json_decode(content) {
+            Some(Value::Object(map)) => map,
+            Some(Value::Array(items)) => items
+                .into_iter()
+                .enumerate()
+                .map(|(index, item)| (index.to_string(), item))
+                .collect(),
+            None | Some(Value::Null) => Map::new(),
+            Some(scalar) => Map::from_iter([("0".to_string(), scalar)]),
+        };
+    }
+
+    match sapi_media_type(content_type).as_str() {
+        "application/x-www-form-urlencoded" => php::parse_str(content),
+        "multipart/form-data" => request
+            .parse::<Map<String, Value>>()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(name, value)| (name.trim_start_matches(' ').replace([' ', '.'], "_"), value))
+            .collect(),
+        _ => Map::new(),
+    }
+}
+
+/// The content type as the PHP SAPI matches it against its POST readers: lowercase, cut at `;`, `,` or space.
+pub(crate) fn sapi_media_type(content_type: &str) -> String {
+    content_type
+        .split([';', ',', ' '])
+        .next()
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+}
+
+/// PHP `json_decode($json, true)`, or `None` where PHP returns `null` for invalid input.
+fn json_decode(json: &[u8]) -> Option<Value> {
+    serde_json::from_slice(json).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use serde_json::json;
+
+    use super::WayForPayService;
+    use crate::config::WayForPayConfig;
+    use crate::signature::SignatureGenerator;
+    use crate::test_support::fixture;
+
+    fn service() -> WayForPayService {
+        let config = WayForPayConfig {
+            merchant_account: "test_merch_n1".into(),
+            secret_key: "flk3409refn54t54t*FNJRET".into(),
+            merchant_domain: "www.market.ua".into(),
+            timeout: std::time::Duration::from_secs(30).into(),
+            default_hold_timeout: None,
+            debug: false,
+        };
+        WayForPayService::new(Arc::new(SignatureGenerator::new(&config.secret_key)), &config)
+    }
+
+    #[test]
+    fn response_signature_matches_php() {
+        let signatures = fixture("signatures.json");
+        let row = signatures
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| {
+                row["method"] == "generateResponseSignature"
+                    && row["data"] == json!({"orderReference": "ORD123", "status": "accept", "time": 1_700_000_000})
+            })
+            .unwrap();
+
+        let response = service().build_webhook_response("ORD123", 1_700_000_000);
+
+        assert_eq!(
+            serde_json::to_string(&response).unwrap(),
+            format!(
+                r#"{{"orderReference":"ORD123","status":"accept","time":1700000000,"signature":{}}}"#,
+                row["expected"]
+            )
+        );
+    }
+
+    #[test]
+    fn sapi_media_type_matches_php_post_reader_lookup() {
+        assert_eq!(
+            super::sapi_media_type("Application/X-WWW-Form-Urlencoded; charset=UTF-8"),
+            "application/x-www-form-urlencoded"
+        );
+        assert_eq!(super::sapi_media_type("multipart/form-data, x"), "multipart/form-data");
+        assert_eq!(super::sapi_media_type(""), "");
+    }
+}

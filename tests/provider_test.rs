@@ -153,3 +153,19 @@ async fn mms_contract_is_a_singleton(app: Application) {
         &*app.resolve::<dyn MmsServiceInterface>().await
     ));
 }
+
+#[laravel::test(app = common::create)]
+async fn way_for_pay_contract_resolves_to_the_concrete_singleton(app: Application) {
+    let contract = app.resolve::<dyn WayForPayInterface>().await;
+    let concrete = app.resolve::<WayForPayService>().await;
+
+    assert!(std::ptr::addr_eq(&*contract, &*concrete));
+}
+
+#[laravel::test(app = common::create)]
+async fn way_for_pay_contract_is_a_singleton(app: Application) {
+    assert!(std::ptr::addr_eq(
+        &*app.resolve::<dyn WayForPayInterface>().await,
+        &*app.resolve::<dyn WayForPayInterface>().await
+    ));
+}

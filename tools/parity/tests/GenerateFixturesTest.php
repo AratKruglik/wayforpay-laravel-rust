@@ -612,6 +612,10 @@ function webhookScenarios(): array
     $s['form_urlencoded_bad_signature'] = [$form, urlencodedBody(array_merge($signedStrings(), ['merchantSignature' => 'nope']))];
     $s['form_urlencoded_json_as_key'] = [$form, jsonBody(webhookPayload())];
     $s['form_urlencoded_json_as_key_float_amount'] = [$form, jsonBody(webhookPayload(['amount' => 100.5]))];
+    // `array_key_first` branch of decodeWebhookPayload: the content is not JSON, but the first form key is.
+    $flatPayload = webhookPayload(['amount' => '100'], ['email', 'fee']);
+    $s['form_urlencoded_json_key_with_equals'] = [$form, jsonBody($flatPayload) . '='];
+    $s['form_urlencoded_json_key_with_equals_mangled_dots'] = [$form, jsonBody(webhookPayload()) . '='];
     $s['multipart'] = [$multipart, multipartBody($signedStrings())];
     $s['multipart_missing_field'] = [$multipart, multipartBody(array_diff_key($signedStrings(), ['transactionStatus' => true]))];
 
@@ -743,6 +747,32 @@ test('php string conversions', function () {
     }
 
     writeFixture('php_strings.json', $rows);
+    expect($rows)->not->toBeEmpty();
+});
+
+test('php parse_str', function () {
+    $inputs = [
+        'a=1&b=2', 'a.b=1&c d=2', ' lead=1', '  =1', 'a[b]=1&a[c]=2', 'a[]=1&a[]=2', 'a[b=1', 'a.b[c=1',
+        'a[b][c=1', 'a[b]x=1', 'a[ b]=1', 'a.b[c.d]=1', 'x=1&x=2', '=1&&b', 'a+b=c+d&e%20f=%41%zz',
+        '0=x&1=y', 'a[]=1&a[x]=2', 'a=1&a[b]=2', 'a[b]=1&a=2', 'a[%5B]=1', 'a[b][]=1&a[b][]=2',
+        '{"merchantAccount":"test_merch_n1","amount":100.5}', '{"merchantAccount":"x"}=', '', '&',
+        'a[]=1&a[5]=2&a[]=3', 'é=%C3%A9',
+    ];
+    $rows = [];
+    foreach ($inputs as $input) {
+        parse_str($input, $result);
+        $rows[] = ['input' => $input, 'result' => json_encode($result, JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)];
+    }
+
+    writeFixture('parse_str.json', $rows);
+    expect($rows)->not->toBeEmpty();
+});
+
+test('json_decode then string cast', function () {
+    $inputs = ['9223372036854775807', '9223372036854775808', '18446744073709551615', '18446744073709551616', '-9223372036854775809'];
+    $rows = array_map(fn(string $json) => ['json' => $json, 'php_string' => (string) json_decode($json, true)], $inputs);
+
+    writeFixture('json_decode_strings.json', $rows);
     expect($rows)->not->toBeEmpty();
 });
 

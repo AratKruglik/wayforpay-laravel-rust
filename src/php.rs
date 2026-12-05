@@ -4,18 +4,141 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use regex::bytes::Regex;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 /// PHP `(string) $value` cast.
 pub fn to_php_string(value: &Value) -> String {
     match value {
         Value::Null | Value::Bool(false) => String::new(),
         Value::Bool(true) => "1".to_string(),
-        Value::Number(n) if n.is_f64() => php_float_to_string(n.as_f64().unwrap_or_default()),
+        // PHP `json_decode` turns integers outside the i64 range into floats; serde_json keeps up to u64::MAX.
+        Value::Number(n) if n.is_f64() || n.as_i64().is_none() => php_float_to_string(n.as_f64().unwrap_or_default()),
         Value::Number(n) => n.to_string(),
         Value::String(s) => s.clone(),
         Value::Array(_) | Value::Object(_) => "Array".to_string(),
     }
+}
+
+/// PHP `parse_str($input, $result)`: the variable-name rules of `php_register_variable_ex` (leading spaces dropped,
+/// `.` and space in the base name become `_`, `a[b]` and `a[]` nest, an unclosed `[` becomes `_`). Nested PHP lists
+/// become JSON arrays; the top level stays an object, as `$request->all()` does.
+pub fn parse_str(input: &[u8]) -> Map<String, Value> {
+    let mut result = Map::new();
+    for pair in input.split(|&b| b == b'&').filter(|pair| !pair.is_empty()) {
+        let (name, value) = match pair.iter().position(|&b| b == b'=') {
+            Some(eq) => (&pair[..eq], &pair[eq + 1..]),
+            None => (pair, &b""[..]),
+        };
+        register_variable(&mut result, &url_decode(name), url_decode(value));
+    }
+    for value in result.values_mut() {
+        lists_to_arrays(value);
+    }
+    result
+}
+
+/// PHP `max_input_nesting_level`.
+const MAX_INPUT_NESTING_LEVEL: usize = 64;
+
+fn register_variable(result: &mut Map<String, Value>, name: &str, value: String) {
+    let name = name.trim_start_matches(' ');
+    let (base, mut rest) = name.find('[').map_or((name, None), |i| (&name[..i], Some(&name[i..])));
+    let mut base = base.replace([' ', '.'], "_");
+    let mut indices: Vec<Option<String>> = Vec::new();
+
+    while let Some(bracketed) = rest {
+        if indices.len() == MAX_INPUT_NESTING_LEVEL {
+            return;
+        }
+        let inner = &bracketed[1..];
+        let after = if let Some(after) = inner.strip_prefix(' ').unwrap_or(inner).strip_prefix(']') {
+            indices.push(None);
+            after
+        } else if let Some(end) = inner.find(']') {
+            indices.push(Some(inner[..end].to_string()));
+            &inner[end + 1..]
+        } else {
+            if indices.is_empty() {
+                base = format!("{base}_{}", inner.replace([' ', '.', '['], "_"));
+            }
+            break;
+        };
+        rest = after.starts_with('[').then_some(after);
+    }
+
+    if base.is_empty() {
+        return;
+    }
+    insert_variable(result, Some(base), &indices, value);
+}
+
+fn insert_variable(target: &mut Map<String, Value>, key: Option<String>, rest: &[Option<String>], value: String) {
+    let key = key.unwrap_or_else(|| next_index(target).to_string());
+    let Some((next, rest)) = rest.split_first() else {
+        target.insert(key, Value::String(value));
+        return;
+    };
+    let child = target.entry(key).or_insert(Value::Null);
+    if !child.is_object() {
+        *child = Value::Object(Map::new());
+    }
+    if let Value::Object(child) = child {
+        insert_variable(child, next.clone(), rest, value);
+    }
+}
+
+/// PHP's next free index of an array: one past its largest non-negative integer key.
+fn next_index(map: &Map<String, Value>) -> i64 {
+    map.keys()
+        .filter(|key| is_php_integer_key(key))
+        .filter_map(|key| key.parse::<i64>().ok())
+        .filter(|index| *index >= 0)
+        .max()
+        .map_or(0, |max| max + 1)
+}
+
+fn lists_to_arrays(value: &mut Value) {
+    if let Value::Object(map) = value {
+        map.values_mut().for_each(lists_to_arrays);
+        if map.keys().enumerate().all(|(i, key)| *key == i.to_string()) && !map.is_empty() {
+            *value = Value::Array(std::mem::take(map).into_iter().map(|(_, v)| v).collect());
+        }
+    }
+}
+
+/// Whether PHP stores this array key as an integer (`ZEND_HANDLE_NUMERIC_STR`): canonical decimal within i64.
+pub fn is_php_integer_key(key: &str) -> bool {
+    let digits = key.strip_prefix('-').unwrap_or(key);
+    !digits.is_empty()
+        && digits.bytes().all(|b| b.is_ascii_digit())
+        && (!digits.starts_with('0') || key == "0")
+        && key.parse::<i64>().is_ok()
+}
+
+/// PHP `urldecode`: `+` is a space, `%XX` a byte, a malformed `%` stays literal. Invalid UTF-8 is replaced, because a
+/// `Value` string cannot hold it.
+fn url_decode(input: &[u8]) -> String {
+    let hex = |b: u8| (b as char).to_digit(16);
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        match input[i] {
+            b'+' => out.push(b' '),
+            b'%' => match (
+                input.get(i + 1).copied().and_then(hex),
+                input.get(i + 2).copied().and_then(hex),
+            ) {
+                (Some(high), Some(low)) => {
+                    out.push((high * 16 + low) as u8);
+                    i += 2;
+                }
+                _ => out.push(b'%'),
+            },
+            b => out.push(b),
+        }
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// PHP `(string) $float` with the default `precision=14`.

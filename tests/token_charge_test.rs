@@ -1,11 +1,13 @@
 mod common;
 
+use laravel::event;
 use laravel::http::client::{self, HttpFake};
 use laravel::testing::prelude::*;
 use serde_json::{Value, json};
-use wayforpay_laravel::Error;
 use wayforpay_laravel::domain::{CardToken, Product, Transaction, TransactionInit};
+use wayforpay_laravel::events::WayForPayCallbackReceived;
 use wayforpay_laravel::service::WayForPayService;
+use wayforpay_laravel::{Error, SignatureGenerator};
 
 const TOKEN: &str = "550e8400-e29b-41d4-a716-446655440000";
 
@@ -176,4 +178,29 @@ async fn card_token_rejects_invalid_characters_before_any_network_call() {
     assert!(matches!(err, Error::InvalidArgument(_)));
     assert_eq!(err.to_string(), "Card token contains invalid characters");
     http.assert_nothing_sent();
+}
+
+#[laravel::test(app = common::create)]
+async fn webhook_payload_carrying_rec_token_reaches_way_for_pay_callback_received_unchanged(app: Application) {
+    let events = event::fake();
+    let service = app.resolve::<WayForPayService>().await;
+    let mut data = json!({
+        "merchantAccount": "test_merch_n1",
+        "orderReference": "ORD_TOKEN_WEBHOOK",
+        "amount": "100.00",
+        "currency": "UAH",
+        "authCode": "123456",
+        "cardPan": "4111****1111",
+        "transactionStatus": "Approved",
+        "reasonCode": "1100",
+        "recToken": TOKEN,
+    });
+    let signature =
+        SignatureGenerator::new("flk3409refn54t54t*FNJRET").generate_for_service_url(data.as_object().unwrap());
+    data["merchantSignature"] = json!(signature);
+
+    let response = service.handle_webhook(data).await.unwrap();
+
+    assert_eq!(response["orderReference"], "ORD_TOKEN_WEBHOOK");
+    events.assert_dispatched_where::<WayForPayCallbackReceived>(|event| event.data["recToken"] == TOKEN);
 }

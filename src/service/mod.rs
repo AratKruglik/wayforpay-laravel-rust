@@ -18,6 +18,7 @@ mod forms;
 mod invoice;
 mod operations;
 mod regular;
+pub(crate) mod webhook;
 
 const BASE_URL: &str = "https://api.wayforpay.com/api";
 
