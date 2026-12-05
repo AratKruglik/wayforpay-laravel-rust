@@ -7,11 +7,13 @@ use laravel::http::client::{self, HttpFake};
 use laravel::testing::prelude::*;
 use serde_json::{Value, json};
 use wayforpay_laravel::config::WayForPayConfig;
-use wayforpay_laravel::domain::{Card, CardToken, Client, ClientInit, Product, Transaction, TransactionInit};
+use wayforpay_laravel::domain::{
+    AccountTransfer, AccountTransferInit, Card, CardToken, Client, ClientInit, Product, Transaction, TransactionInit,
+};
 use wayforpay_laravel::service::WayForPayService;
 use wayforpay_laravel::{Error, SignatureGenerator};
 
-/// Calls this port implements so far. Later tasks extend it; Task 12 removes it so that an unknown call panics.
+/// Calls this port implements so far; Tasks 11-12 move their calls from `DEFERRED` into it.
 const IMPLEMENTED: &[&str] = &[
     "createInvoice",
     "removeInvoice",
@@ -20,11 +22,35 @@ const IMPLEMENTED: &[&str] = &[
     "chargeWithToken",
     "holdChargeWithToken",
     "verifyCard",
+    "checkStatus",
+    "refund",
+    "cancelHold",
+    "p2pCredit",
+    "settle",
+    "suspendRecurring",
+    "resumeRecurring",
+    "removeRecurring",
+    "p2pAccount",
+];
+
+/// Calls owned by Tasks 11-12. A fixture whose call is in none of the three lists panics.
+const DEFERRED: &[&str] = &[
+    "getCurrencyRates",
+    "addPartner",
+    "partnerInfo",
+    "updatePartner",
+    "addMerchant",
+    "merchantInfo",
+    "merchantBalance",
 ];
 
 /// `parseResponse` scenarios go through a PHP harness that passes `$returnKey`; no public method does, so they are
 /// checked against the crate-private `parse_response` in `src/http.rs`.
 const COVERED_ELSEWHERE: &[&str] = &["parseResponse"];
+
+/// Fixtures whose input cannot be built through the typed Rust API; the type system makes this input
+/// unrepresentable (see ADR 0011).
+const UNREPRESENTABLE: &[&str] = &["settle_error_non_product.json"];
 
 fn service(config: &Value) -> WayForPayService {
     let config = WayForPayConfig {
@@ -36,6 +62,36 @@ fn service(config: &Value) -> WayForPayService {
         debug: config["debug"].as_bool().unwrap(),
     };
     WayForPayService::new(Arc::new(SignatureGenerator::new(&config.secret_key)), &config)
+}
+
+fn products(specs: &[Value]) -> Result<Vec<Product>, Error> {
+    specs
+        .iter()
+        .map(|spec| {
+            Product::new(
+                spec["name"].as_str().unwrap(),
+                spec["price"].as_f64().unwrap(),
+                spec["count"].as_i64().unwrap(),
+            )
+        })
+        .collect()
+}
+
+fn account_transfer(spec: &Value) -> Result<AccountTransfer, Error> {
+    let text = |key: &str| spec[key].as_str().map(str::to_string);
+    AccountTransfer::new(AccountTransferInit {
+        order_reference: text("orderReference").unwrap(),
+        amount: spec["amount"].as_f64().unwrap(),
+        currency: text("currency").unwrap(),
+        iban: text("iban").unwrap(),
+        okpo: text("okpo").unwrap(),
+        account_name: text("accountName").unwrap(),
+        description: text("description"),
+        service_url: text("serviceUrl"),
+        recipient_last_name: text("recipientLastName"),
+        recipient_phone: text("recipientPhone"),
+        recipient_email: text("recipientEmail"),
+    })
 }
 
 fn card(spec: &Value) -> Result<Card, Error> {
@@ -77,6 +133,57 @@ async fn call(service: &WayForPayService, name: &str, args: &Value) -> Result<Va
         "holdChargeWithToken" => {
             let (tx, token) = (transaction()?, token(&args["token"])?);
             service.hold_charge_with_token(&tx, &token, text("serviceUrl")).await
+        }
+        "checkStatus" => service.check_status(text("orderReference").unwrap()).await,
+        "refund" => {
+            service
+                .refund(
+                    text("orderReference").unwrap(),
+                    args["amount"].as_f64().unwrap(),
+                    text("currency").unwrap(),
+                    text("comment").unwrap(),
+                )
+                .await
+        }
+        "cancelHold" => {
+            service
+                .cancel_hold(
+                    text("orderReference").unwrap(),
+                    args["amount"].as_f64().unwrap(),
+                    text("currency").unwrap(),
+                    // The PHP default comment is filled by the facade, so the service takes it explicitly.
+                    text("comment").unwrap_or("Hold cancelled"),
+                )
+                .await
+        }
+        "p2pCredit" => {
+            service
+                .p2p_credit(
+                    text("orderReference").unwrap(),
+                    args["amount"].as_f64().unwrap(),
+                    text("currency").unwrap(),
+                    text("cardBeneficiary").unwrap(),
+                    text("rec2Token"),
+                )
+                .await
+        }
+        "settle" => {
+            let products = args["products"].as_array().map(|specs| products(specs)).transpose()?;
+            service
+                .settle(
+                    text("orderReference").unwrap(),
+                    args["amount"].as_f64().unwrap(),
+                    text("currency").unwrap(),
+                    products.as_deref(),
+                )
+                .await
+        }
+        "suspendRecurring" => service.suspend_recurring(text("orderReference").unwrap()).await,
+        "resumeRecurring" => service.resume_recurring(text("orderReference").unwrap()).await,
+        "removeRecurring" => service.remove_recurring(text("orderReference").unwrap()).await,
+        "p2pAccount" => {
+            let transfer = account_transfer(&args["transfer"])?;
+            service.p2p_account(&transfer).await
         }
         "verifyCard" => {
             #[expect(
@@ -128,9 +235,16 @@ async fn requests_match_php() {
     for name in names {
         let fx = common::fixture(&format!("requests/{name}"));
         let call_name = fx["call"].as_str().unwrap();
-        if COVERED_ELSEWHERE.contains(&call_name) || !IMPLEMENTED.contains(&call_name) {
+        if COVERED_ELSEWHERE.contains(&call_name)
+            || DEFERRED.contains(&call_name)
+            || UNREPRESENTABLE.contains(&name.as_str())
+        {
             continue;
         }
+        assert!(
+            IMPLEMENTED.contains(&call_name),
+            "{name}: call {call_name} is in no list"
+        );
 
         let http = client::fake()
             .with(
@@ -168,7 +282,7 @@ async fn requests_match_php() {
         checked += 1;
     }
 
-    assert!(checked >= 25, "only {checked} request fixtures checked");
+    assert_eq!(checked, 50, "request fixtures checked");
 }
 
 fn transaction_with_client() -> Transaction {

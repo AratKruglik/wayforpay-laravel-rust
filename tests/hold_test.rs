@@ -252,3 +252,107 @@ async fn regression_get_purchase_form_data_contains_no_merchant_transaction_type
 
     assert!(form_data.get("merchantTransactionType").is_none());
 }
+
+#[laravel::test(app = common::create)]
+async fn settle_with_products_sends_product_name_product_price_and_product_count(app: Application) {
+    let http = fake(json!({"transactionStatus": "Approved", "reasonCode": 1100}));
+    let service = app.resolve::<WayForPayService>().await;
+    let products = [
+        Product::new("Item A", 30.0, 1).unwrap(),
+        Product::new("Item B", 30.0, 1).unwrap(),
+    ];
+
+    service.settle("ORD_AUTH", 60.0, "UAH", Some(&products)).await.unwrap();
+
+    http.assert_sent(|request| {
+        let data = body(request);
+        let prices: Vec<_> = data["productPrice"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(Value::as_f64)
+            .collect();
+        data["productName"] == json!(["Item A", "Item B"])
+            && prices == [Some(30.0), Some(30.0)]
+            && data["productCount"] == json!([1, 1])
+    });
+}
+
+#[laravel::test(app = common::create)]
+async fn settle_without_products_argument_does_not_send_product_keys_at_all(app: Application) {
+    let http = fake(json!({"transactionStatus": "Approved", "reasonCode": 1100}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    service.settle("ORD_AUTH", 60.0, "UAH", None).await.unwrap();
+
+    http.assert_sent(|request| {
+        let data = body(request);
+        ["productName", "productPrice", "productCount"]
+            .iter()
+            .all(|key| data.get(key).is_none())
+    });
+}
+
+#[laravel::test(app = common::create)]
+async fn settle_with_empty_products_array_behaves_as_null(app: Application) {
+    let http = fake(json!({"transactionStatus": "Approved", "reasonCode": 1100}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    service.settle("ORD_AUTH", 60.0, "UAH", Some(&[])).await.unwrap();
+
+    http.assert_sent(|request| body(request).get("productName").is_none());
+}
+
+#[laravel::test(app = common::create)]
+async fn settle_sends_partial_amount_exactly_as_given(app: Application) {
+    let http = fake(json!({"transactionStatus": "Approved", "reasonCode": 1100}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    service.settle("ORD_AUTH", 60.0, "UAH", None).await.unwrap();
+
+    http.assert_sent(|request| body(request)["amount"].as_f64() == Some(60.0));
+}
+
+#[laravel::test(app = common::create)]
+async fn cancel_hold_sends_transaction_type_refund_with_default_comment(app: Application) {
+    let http = fake(json!({"transactionStatus": "Refunded", "reasonCode": 1100}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    service
+        .cancel_hold("ORD_AUTH", 100.0, "UAH", "Hold cancelled")
+        .await
+        .unwrap();
+
+    http.assert_sent(|request| {
+        let data = body(request);
+        data["transactionType"] == "REFUND" && data["comment"] == "Hold cancelled"
+    });
+}
+
+#[laravel::test(app = common::create)]
+async fn fixture_driven_pending_reason_codes_do_not_throw_from_parse_response(app: Application) {
+    let service = app.resolve::<WayForPayService>().await;
+
+    for (status, code) in [
+        ("WaitingAuthComplete", 5100),
+        ("WaitingAuthComplete", 5105),
+        ("InProcessing", 1131),
+    ] {
+        let _http = fake(json!({"transactionStatus": status, "reasonCode": code}));
+
+        let response = service.settle("ORD_AUTH", 60.0, "UAH", None).await.unwrap();
+
+        assert_eq!(response["reasonCode"], code);
+    }
+}
+
+#[laravel::test(app = common::create)]
+async fn fixture_driven_a_genuine_decline_1101_still_throws_way_for_pay_exception(app: Application) {
+    let _http = fake(json!({"reason": "Declined by issuer", "reasonCode": 1101}));
+    let service = app.resolve::<WayForPayService>().await;
+
+    let err = service.settle("ORD_AUTH", 60.0, "UAH", None).await.unwrap_err();
+
+    assert!(matches!(err, Error::WayForPay { .. }));
+    assert_eq!(err.to_string(), "Declined by issuer");
+}

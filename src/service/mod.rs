@@ -15,6 +15,8 @@ use crate::signature::SignatureGenerator;
 mod charge;
 mod forms;
 mod invoice;
+mod operations;
+mod regular;
 
 const BASE_URL: &str = "https://api.wayforpay.com/api";
 
@@ -25,10 +27,6 @@ pub struct WayForPayService {
     signature: Arc<SignatureGenerator>,
     merchant_account: String,
     merchant_domain: String,
-    #[expect(
-        dead_code,
-        reason = "the service methods that read this field are ported in later tasks"
-    )]
     secret_key: String,
     timeout: ExactDuration,
     default_hold_timeout: Option<i64>,

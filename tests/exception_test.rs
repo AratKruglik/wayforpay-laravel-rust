@@ -1,6 +1,25 @@
+mod common;
+
+use std::sync::Arc;
+
+use laravel::http::client;
 use serde_json::json;
-use wayforpay_laravel::Error;
+use wayforpay_laravel::config::WayForPayConfig;
 use wayforpay_laravel::enums::ReasonCode;
+use wayforpay_laravel::service::WayForPayService;
+use wayforpay_laravel::{Error, SignatureGenerator};
+
+fn service() -> WayForPayService {
+    let config = WayForPayConfig {
+        merchant_account: "test_merch_n1".into(),
+        secret_key: "secret".into(),
+        merchant_domain: "www.market.ua".into(),
+        timeout: std::time::Duration::from_secs(30).into(),
+        default_hold_timeout: None,
+        debug: false,
+    };
+    WayForPayService::new(Arc::new(SignatureGenerator::new("secret")), &config)
+}
 
 #[test]
 fn signature_mismatch_default_message() {
@@ -62,4 +81,28 @@ fn error_converts_into_laravel_error_and_keeps_its_type() {
 
     assert!(error.is::<Error>());
     assert_eq!(error.to_string(), "Signature mismatch");
+}
+
+#[laravel::test(app = common::create)]
+async fn service_throws_exception_on_api_failure_for_api_methods() {
+    let _http = client::fake().with("*", client::response().status(500).body("Server Error".to_string()));
+
+    let err = service().check_status("ORDER123").await.unwrap_err();
+
+    assert!(matches!(err, Error::WayForPay { .. }));
+    assert_eq!(err.to_string(), "API request failed");
+}
+
+#[laravel::test(app = common::create)]
+async fn service_throws_exception_on_business_error_code_for_api_methods() {
+    let _http = client::fake().with(
+        "*",
+        client::response().json(json!({"reasonCode": 1101, "reason": "Declined by Bank"})),
+    );
+
+    let err = service().check_status("ORDER123").await.unwrap_err();
+
+    assert!(matches!(err, Error::WayForPay { .. }));
+    assert_eq!(err.to_string(), "Declined by Bank");
+    assert_eq!(err.reason_code(), Some(ReasonCode::DeclinedByIssuer));
 }
