@@ -1,0 +1,51 @@
+{
+    "call": "hold",
+    "data_call": "getHoldFormData",
+    "args": {
+        "transaction": {
+            "orderReference": "ORD-1001",
+            "amount": 100.0,
+            "currency": "UAH",
+            "orderDate": 1700000000,
+            "products": [
+                {
+                    "name": "Test product",
+                    "price": 100.0,
+                    "count": 1
+                }
+            ]
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "html": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"utf-8\">\n    <title>Redirecting to payment...</title>\n</head>\n<body>\n    <form id=\"wayforpay_form\" method=\"POST\" action=\"https://secure.wayforpay.com/pay\" accept-charset=\"utf-8\">\n        <input type=\"hidden\" name=\"merchantAccount\" value=\"test_merch_n1\" />\n<input type=\"hidden\" name=\"merchantDomainName\" value=\"www.market.ua\" />\n<input type=\"hidden\" name=\"orderReference\" value=\"ORD-1001\" />\n<input type=\"hidden\" name=\"orderDate\" value=\"1700000000\" />\n<input type=\"hidden\" name=\"amount\" value=\"100\" />\n<input type=\"hidden\" name=\"currency\" value=\"UAH\" />\n<input type=\"hidden\" name=\"productName[]\" value=\"Test product\" />\n<input type=\"hidden\" name=\"productCount[]\" value=\"1\" />\n<input type=\"hidden\" name=\"productPrice[]\" value=\"100\" />\n<input type=\"hidden\" name=\"merchantAuthType\" value=\"SimpleSignature\" />\n<input type=\"hidden\" name=\"merchantSignature\" value=\"0ba0d6af14638b1f6229a9c7506d16f7\" />\n<input type=\"hidden\" name=\"orderTimeout\" value=\"49000\" />\n<input type=\"hidden\" name=\"defaultPaymentSystem\" value=\"card\" />\n<input type=\"hidden\" name=\"merchantTransactionType\" value=\"AUTH\" />\n\n    </form>\n    <script type=\"text/javascript\">\n        document.getElementById('wayforpay_form').submit();\n    </script>\n</body>\n</html>",
+    "form_data": {
+        "merchantAccount": "test_merch_n1",
+        "merchantDomainName": "www.market.ua",
+        "orderReference": "ORD-1001",
+        "orderDate": 1700000000,
+        "amount": 100.0,
+        "currency": "UAH",
+        "productName": [
+            "Test product"
+        ],
+        "productCount": [
+            1
+        ],
+        "productPrice": [
+            100.0
+        ],
+        "merchantAuthType": "SimpleSignature",
+        "merchantSignature": "0ba0d6af14638b1f6229a9c7506d16f7",
+        "orderTimeout": 49000,
+        "defaultPaymentSystem": "card",
+        "merchantTransactionType": "AUTH"
+    },
+    "error": null
+}

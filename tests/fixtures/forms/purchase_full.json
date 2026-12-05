@@ -1,0 +1,96 @@
+{
+    "call": "purchase",
+    "data_call": "getPurchaseFormData",
+    "args": {
+        "transaction": {
+            "orderReference": "ORD-ПОВНИЙ-1",
+            "amount": 400.48,
+            "currency": "UAH",
+            "orderDate": 1700000000,
+            "client": {
+                "nameFirst": "Тарас",
+                "nameLast": "Шевченко",
+                "email": "taras@example.com",
+                "phone": "+380501234567",
+                "address": "вул. Хрещатик, 1",
+                "city": "Київ",
+                "country": "UA"
+            },
+            "paymentSystems": "card;googlePay;applePay",
+            "defaultPaymentSystem": "card",
+            "orderTimeout": 3600,
+            "orderLifetime": 7200,
+            "regularMode": "monthly",
+            "regularOn": "1",
+            "dateNext": "01.01.2027",
+            "dateEnd": "01.01.2028",
+            "regularCount": 12,
+            "regularAmount": 99.99,
+            "products": [
+                {
+                    "name": "Футболка \"Козак\" <XL> & 'вишиванка'",
+                    "price": 199.99,
+                    "count": 2
+                },
+                {
+                    "name": "Book/Книга 😀",
+                    "price": 0.5,
+                    "count": 1
+                }
+            ]
+        },
+        "returnUrl": "https://shop.example.com/return?order=1&lang=uk",
+        "serviceUrl": "https://shop.example.com/wayforpay/webhook"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "html": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"utf-8\">\n    <title>Redirecting to payment...</title>\n</head>\n<body>\n    <form id=\"wayforpay_form\" method=\"POST\" action=\"https://secure.wayforpay.com/pay\" accept-charset=\"utf-8\">\n        <input type=\"hidden\" name=\"merchantAccount\" value=\"test_merch_n1\" />\n<input type=\"hidden\" name=\"merchantDomainName\" value=\"www.market.ua\" />\n<input type=\"hidden\" name=\"orderReference\" value=\"ORD-ПОВНИЙ-1\" />\n<input type=\"hidden\" name=\"orderDate\" value=\"1700000000\" />\n<input type=\"hidden\" name=\"amount\" value=\"400.48\" />\n<input type=\"hidden\" name=\"currency\" value=\"UAH\" />\n<input type=\"hidden\" name=\"productName[]\" value=\"Футболка &quot;Козак&quot; &lt;XL&gt; &amp; &#039;вишиванка&#039;\" />\n<input type=\"hidden\" name=\"productName[]\" value=\"Book/Книга 😀\" />\n<input type=\"hidden\" name=\"productCount[]\" value=\"2\" />\n<input type=\"hidden\" name=\"productCount[]\" value=\"1\" />\n<input type=\"hidden\" name=\"productPrice[]\" value=\"199.99\" />\n<input type=\"hidden\" name=\"productPrice[]\" value=\"0.5\" />\n<input type=\"hidden\" name=\"paymentSystems\" value=\"card;googlePay;applePay\" />\n<input type=\"hidden\" name=\"defaultPaymentSystem\" value=\"card\" />\n<input type=\"hidden\" name=\"orderTimeout\" value=\"49000\" />\n<input type=\"hidden\" name=\"orderLifetime\" value=\"7200\" />\n<input type=\"hidden\" name=\"regularMode\" value=\"monthly\" />\n<input type=\"hidden\" name=\"regularOn\" value=\"1\" />\n<input type=\"hidden\" name=\"dateNext\" value=\"01.01.2027\" />\n<input type=\"hidden\" name=\"dateEnd\" value=\"01.01.2028\" />\n<input type=\"hidden\" name=\"regularCount\" value=\"12\" />\n<input type=\"hidden\" name=\"regularAmount\" value=\"99.99\" />\n<input type=\"hidden\" name=\"merchantAuthType\" value=\"SimpleSignature\" />\n<input type=\"hidden\" name=\"merchantSignature\" value=\"ce1bd582948ec60eb0eea77f61954c5d\" />\n<input type=\"hidden\" name=\"clientFirstName\" value=\"Тарас\" />\n<input type=\"hidden\" name=\"clientLastName\" value=\"Шевченко\" />\n<input type=\"hidden\" name=\"clientEmail\" value=\"taras@example.com\" />\n<input type=\"hidden\" name=\"clientPhone\" value=\"+380501234567\" />\n<input type=\"hidden\" name=\"clientAddress\" value=\"вул. Хрещатик, 1\" />\n<input type=\"hidden\" name=\"clientCity\" value=\"Київ\" />\n<input type=\"hidden\" name=\"clientCountry\" value=\"UA\" />\n<input type=\"hidden\" name=\"returnUrl\" value=\"https://shop.example.com/return?order=1&amp;lang=uk\" />\n<input type=\"hidden\" name=\"serviceUrl\" value=\"https://shop.example.com/wayforpay/webhook\" />\n\n    </form>\n    <script type=\"text/javascript\">\n        document.getElementById('wayforpay_form').submit();\n    </script>\n</body>\n</html>",
+    "form_data": {
+        "merchantAccount": "test_merch_n1",
+        "merchantDomainName": "www.market.ua",
+        "orderReference": "ORD-ПОВНИЙ-1",
+        "orderDate": 1700000000,
+        "amount": 400.48,
+        "currency": "UAH",
+        "productName": [
+            "Футболка \"Козак\" <XL> & 'вишиванка'",
+            "Book/Книга 😀"
+        ],
+        "productCount": [
+            2,
+            1
+        ],
+        "productPrice": [
+            199.99,
+            0.5
+        ],
+        "paymentSystems": "card;googlePay;applePay",
+        "defaultPaymentSystem": "card",
+        "orderTimeout": 49000,
+        "orderLifetime": 7200,
+        "regularMode": "monthly",
+        "regularOn": "1",
+        "dateNext": "01.01.2027",
+        "dateEnd": "01.01.2028",
+        "regularCount": 12,
+        "regularAmount": 99.99,
+        "merchantAuthType": "SimpleSignature",
+        "merchantSignature": "ce1bd582948ec60eb0eea77f61954c5d",
+        "clientFirstName": "Тарас",
+        "clientLastName": "Шевченко",
+        "clientEmail": "taras@example.com",
+        "clientPhone": "+380501234567",
+        "clientAddress": "вул. Хрещатик, 1",
+        "clientCity": "Київ",
+        "clientCountry": "UA",
+        "returnUrl": "https://shop.example.com/return?order=1&lang=uk",
+        "serviceUrl": "https://shop.example.com/wayforpay/webhook"
+    },
+    "error": null
+}

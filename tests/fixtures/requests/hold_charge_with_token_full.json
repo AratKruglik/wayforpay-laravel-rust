@@ -1,0 +1,88 @@
+{
+    "call": "holdChargeWithToken",
+    "args": {
+        "transaction": {
+            "orderReference": "ORD-ПОВНИЙ-1",
+            "amount": 400.48,
+            "currency": "UAH",
+            "orderDate": 1700000000,
+            "client": {
+                "nameFirst": "Тарас",
+                "nameLast": "Шевченко",
+                "email": "taras@example.com",
+                "phone": "+380501234567",
+                "address": "вул. Хрещатик, 1",
+                "city": "Київ",
+                "country": "UA"
+            },
+            "paymentSystems": "card;googlePay;applePay",
+            "defaultPaymentSystem": "card",
+            "orderTimeout": 3600,
+            "orderLifetime": 7200,
+            "regularMode": "monthly",
+            "regularOn": "1",
+            "dateNext": "01.01.2027",
+            "dateEnd": "01.01.2028",
+            "regularCount": 12,
+            "regularAmount": 99.99,
+            "products": [
+                {
+                    "name": "Футболка \"Козак\" <XL> & 'вишиванка'",
+                    "price": 199.99,
+                    "count": 2
+                },
+                {
+                    "name": "Book/Книга 😀",
+                    "price": 0.5,
+                    "count": 1
+                }
+            ],
+            "holdTimeout": 120
+        },
+        "token": {
+            "recToken": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        },
+        "serviceUrl": "https://shop.example.com/wayforpay/webhook"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"ORD-ПОВНИЙ-1\",\"merchantSignature\":\"b3a4f5d1e6c7b8a9f0e1d2c3b4a5f6e7\",\"amount\":100,\"currency\":\"UAH\",\"authCode\":\"541963\",\"createdDate\":1700000100,\"processingDate\":1700000105,\"cardPan\":\"41****1111\",\"cardType\":\"Visa\",\"issuerBankCountry\":\"Ukraine\",\"issuerBankName\":\"Privatbank\",\"recToken\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\"transactionStatus\":\"WaitingAuthComplete\",\"reason\":\"Ok\",\"reasonCode\":1100,\"fee\":2.1,\"paymentSystem\":\"card\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"merchantAccount\":\"test_merch_n1\",\"merchantDomainName\":\"www.market.ua\",\"orderReference\":\"ORD-\\u041f\\u041e\\u0412\\u041d\\u0418\\u0419-1\",\"orderDate\":1700000000,\"amount\":400.48,\"currency\":\"UAH\",\"productName\":[\"\\u0424\\u0443\\u0442\\u0431\\u043e\\u043b\\u043a\\u0430 \\\"\\u041a\\u043e\\u0437\\u0430\\u043a\\\" <XL> & '\\u0432\\u0438\\u0448\\u0438\\u0432\\u0430\\u043d\\u043a\\u0430'\",\"Book\\/\\u041a\\u043d\\u0438\\u0433\\u0430 \\ud83d\\ude00\"],\"productCount\":[2,1],\"productPrice\":[199.99,0.5],\"paymentSystems\":\"card;googlePay;applePay\",\"defaultPaymentSystem\":\"card\",\"orderTimeout\":3600,\"orderLifetime\":7200,\"regularMode\":\"monthly\",\"regularOn\":\"1\",\"dateNext\":\"01.01.2027\",\"dateEnd\":\"01.01.2028\",\"regularCount\":12,\"regularAmount\":99.99,\"holdTimeout\":120,\"transactionType\":\"CHARGE\",\"merchantTransactionType\":\"AUTH\",\"merchantTransactionSecureType\":\"AUTO\",\"apiVersion\":1,\"recToken\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\"merchantSignature\":\"ce1bd582948ec60eb0eea77f61954c5d\",\"clientFirstName\":\"\\u0422\\u0430\\u0440\\u0430\\u0441\",\"clientLastName\":\"\\u0428\\u0435\\u0432\\u0447\\u0435\\u043d\\u043a\\u043e\",\"clientEmail\":\"taras@example.com\",\"clientPhone\":\"+380501234567\",\"clientAddress\":\"\\u0432\\u0443\\u043b. \\u0425\\u0440\\u0435\\u0449\\u0430\\u0442\\u0438\\u043a, 1\",\"clientCity\":\"\\u041a\\u0438\\u0457\\u0432\",\"clientCountry\":\"UA\",\"clientIpAddress\":\"127.0.0.1\",\"serviceUrl\":\"https:\\/\\/shop.example.com\\/wayforpay\\/webhook\"}"
+        }
+    ],
+    "result": {
+        "merchantAccount": "test_merch_n1",
+        "orderReference": "ORD-ПОВНИЙ-1",
+        "merchantSignature": "b3a4f5d1e6c7b8a9f0e1d2c3b4a5f6e7",
+        "amount": 100,
+        "currency": "UAH",
+        "authCode": "541963",
+        "createdDate": 1700000100,
+        "processingDate": 1700000105,
+        "cardPan": "41****1111",
+        "cardType": "Visa",
+        "issuerBankCountry": "Ukraine",
+        "issuerBankName": "Privatbank",
+        "recToken": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+        "transactionStatus": "WaitingAuthComplete",
+        "reason": "Ok",
+        "reasonCode": 1100,
+        "fee": 2.1,
+        "paymentSystem": "card"
+    },
+    "error": null
+}

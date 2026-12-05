@@ -1,0 +1,11 @@
+{
+    "content_type": "application/json",
+    "raw_body": "{\"merchantAccount\":\"test_merch_n1\",\"orderReference\":",
+    "status": 400,
+    "response_without_time": {
+        "status": "error",
+        "message": "Missing required webhook field: merchantAccount"
+    },
+    "dispatched": false,
+    "event_data": null
+}

@@ -1,0 +1,36 @@
+{
+    "call": "p2pCredit",
+    "args": {
+        "orderReference": "P2P-2",
+        "amount": 250.75,
+        "currency": "UAH",
+        "cardBeneficiary": "",
+        "rec2Token": "rec2-token-123"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"transactionStatus\":\"Approved\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"transactionType\":\"P2P_CREDIT\",\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"P2P-2\",\"amount\":250.75,\"currency\":\"UAH\",\"cardBeneficiary\":\"\",\"rec2Token\":\"rec2-token-123\",\"apiVersion\":1,\"merchantSignature\":\"9ebddb4c6da9788e7ac42f4f0657be85\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "transactionStatus": "Approved"
+    },
+    "error": null
+}

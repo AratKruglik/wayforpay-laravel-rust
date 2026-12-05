@@ -1,0 +1,29 @@
+{
+    "call": "verify",
+    "data_call": "getVerifyFormData",
+    "args": {
+        "orderReference": "VERIFY-1",
+        "returnUrl": "https://shop.example.com/return"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "html": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"utf-8\">\n    <title>Redirecting to payment...</title>\n</head>\n<body>\n    <form id=\"wayforpay_form\" method=\"POST\" action=\"https://secure.wayforpay.com/verify\" accept-charset=\"utf-8\">\n        <input type=\"hidden\" name=\"merchantAccount\" value=\"test_merch_n1\" />\n<input type=\"hidden\" name=\"merchantDomainName\" value=\"www.market.ua\" />\n<input type=\"hidden\" name=\"apiVersion\" value=\"1\" />\n<input type=\"hidden\" name=\"orderReference\" value=\"VERIFY-1\" />\n<input type=\"hidden\" name=\"amount\" value=\"0\" />\n<input type=\"hidden\" name=\"currency\" value=\"UAH\" />\n<input type=\"hidden\" name=\"paymentSystem\" value=\"lookupCard\" />\n<input type=\"hidden\" name=\"returnUrl\" value=\"https://shop.example.com/return\" />\n<input type=\"hidden\" name=\"merchantSignature\" value=\"e49ea47e22b38189f56e037220415b1b\" />\n\n    </form>\n    <script type=\"text/javascript\">\n        document.getElementById('wayforpay_form').submit();\n    </script>\n</body>\n</html>",
+    "form_data": {
+        "merchantAccount": "test_merch_n1",
+        "merchantDomainName": "www.market.ua",
+        "apiVersion": 1,
+        "orderReference": "VERIFY-1",
+        "amount": 0,
+        "currency": "UAH",
+        "paymentSystem": "lookupCard",
+        "returnUrl": "https://shop.example.com/return",
+        "merchantSignature": "e49ea47e22b38189f56e037220415b1b"
+    },
+    "error": null
+}

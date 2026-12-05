@@ -1,0 +1,35 @@
+{
+    "call": "refund",
+    "args": {
+        "orderReference": "ORD-1001",
+        "amount": 99.99,
+        "currency": "USD",
+        "comment": "partial"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"transactionStatus\":\"Refunded\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"transactionType\":\"REFUND\",\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"ORD-1001\",\"amount\":99.99,\"currency\":\"USD\",\"comment\":\"partial\",\"apiVersion\":1,\"merchantSignature\":\"38e4bca6bdbb853988aa5199085c98b1\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "transactionStatus": "Refunded"
+    },
+    "error": null
+}

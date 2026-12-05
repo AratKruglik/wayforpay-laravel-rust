@@ -1,5 +1,7 @@
 /target/
 **/*.rs.bk
 tools/parity/vendor/
+tools/parity/.phpunit.cache/
+tools/parity/.phpunit.result.cache
 .superpowers/
 .DS_Store

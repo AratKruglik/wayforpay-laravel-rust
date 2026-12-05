@@ -1,0 +1,816 @@
+[
+    {
+        "method": "generate",
+        "data": [
+            "a",
+            "b",
+            "c"
+        ],
+        "expected": "d27cdf8e4b46a56165c482d6bc4bad1f"
+    },
+    {
+        "method": "generate",
+        "data": [
+            "test_merch_n1",
+            100.0,
+            1,
+            true,
+            false,
+            null,
+            "",
+            "Київ"
+        ],
+        "expected": "3ac53384f9c2398033dea48478743656"
+    },
+    {
+        "method": "generate",
+        "data": [],
+        "expected": "b311512917fbdc63d43b06ecd74f54c7"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 1547.36,
+            "currency": "UAH",
+            "productName": [
+                "Процессор Intel Core i5-4670 3.4GHz",
+                "Память Kingston DDR3-1600 4096MB PC3-12800"
+            ],
+            "productCount": [
+                1,
+                1
+            ],
+            "productPrice": [
+                1000,
+                547.36
+            ]
+        },
+        "expected": "c9bc2d1b724bf410e36f6d6adc0d3c45"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 1547.36,
+            "currency": "UAH",
+            "productName": [
+                "Футболка \"Козак\" <XL> & 'вишиванка'",
+                "Book/Книга 😀"
+            ],
+            "productCount": [
+                2,
+                1
+            ],
+            "productPrice": [
+                199.99,
+                0.5
+            ]
+        },
+        "expected": "6c62ede5110640d7e6db2ea550b07ede"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 100.0,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                100.0
+            ]
+        },
+        "expected": "add1e92edbb0830939b63b687bf958a2"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 100.0,
+            "currency": "UAH"
+        },
+        "expected": "338a37d297353235f63daf4ea9d08f38"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 99.99,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                99.99
+            ]
+        },
+        "expected": "e5d0fba18d3196d6ea012a7a2b69b60e"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 99.99,
+            "currency": "UAH"
+        },
+        "expected": "4c868a95713adadbb535ff074dde0c25"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 0.30000000000000004,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                0.30000000000000004
+            ]
+        },
+        "expected": "8669ed9c0399d00c930806abd0363c6b"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 0.30000000000000004,
+            "currency": "UAH"
+        },
+        "expected": "8723303603b47092abcc7b7c7e49970b"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 1000000000000000.0,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                1000000000000000.0
+            ]
+        },
+        "expected": "c2b7ff3f7d02f3b70525160ee38c8c99"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 1000000000000000.0,
+            "currency": "UAH"
+        },
+        "expected": "78f91b9a1b18d56f5ad4c6ea2cd39f37"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 1234567.891,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                1234567.891
+            ]
+        },
+        "expected": "15af42436a60dcfea4e84ccc941db3e5"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 1234567.891,
+            "currency": "UAH"
+        },
+        "expected": "95c74b2812ebd76e2619366e2b44e132"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 1.0e+21,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                1.0e+21
+            ]
+        },
+        "expected": "0c6678d90afcf1e61be735601dae76f6"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 1.0e+21,
+            "currency": "UAH"
+        },
+        "expected": "1fb74bcb0464f159ac4098080e0d2e9f"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 0.5,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                0.5
+            ]
+        },
+        "expected": "04bd9c199da7261877163e516e470141"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 0.5,
+            "currency": "UAH"
+        },
+        "expected": "7aa6fe93d04d6a514ce5c73484f1feea"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 1.0e-7,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                1.0e-7
+            ]
+        },
+        "expected": "62aa9c5a0e056e362e9dbe5cb7d3ac94"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 1.0e-7,
+            "currency": "UAH"
+        },
+        "expected": "402f1ee6476e8e8a79d9e729f0a52022"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 100,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                100
+            ]
+        },
+        "expected": "add1e92edbb0830939b63b687bf958a2"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 100,
+            "currency": "UAH"
+        },
+        "expected": "338a37d297353235f63daf4ea9d08f38"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 100000000000000.0,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                100000000000000.0
+            ]
+        },
+        "expected": "2e8f5a73cd19a9731c2709900e8e18c6"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 100000000000000.0,
+            "currency": "UAH"
+        },
+        "expected": "b4a942d0801e7d3dc7e4b87b48c511a1"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": 123456789012345.67,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                123456789012345.67
+            ]
+        },
+        "expected": "890053cd381c9d4ada3bb56b1ecf9907"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 123456789012345.67,
+            "currency": "UAH"
+        },
+        "expected": "debc759650aa7416afb59bcf87806561"
+    },
+    {
+        "method": "generateForPurchase",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "DH783023",
+            "orderDate": 1415379863,
+            "amount": -0.0,
+            "currency": "UAH",
+            "productName": [
+                "X"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                -0.0
+            ]
+        },
+        "expected": "8b435a38a06b4cb8fd56e9df1c22982d"
+    },
+    {
+        "method": "generateForRefund",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": -0.0,
+            "currency": "UAH"
+        },
+        "expected": "11502e9d52b88b1715c6f96744115d14"
+    },
+    {
+        "method": "generateForCheckStatus",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001"
+        },
+        "expected": "e2cbd3bbb6dc1241fc2043e823983f47"
+    },
+    {
+        "method": "generateForCurrencyRates",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderDate": 1700000000
+        },
+        "expected": "0263e810a3c8f5ec6456d69271fc6236"
+    },
+    {
+        "method": "generateForRemoveInvoice",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001"
+        },
+        "expected": "e2cbd3bbb6dc1241fc2043e823983f47"
+    },
+    {
+        "method": "generateForP2PCredit",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "P2P-1",
+            "amount": 250.0,
+            "currency": "UAH",
+            "cardBeneficiary": "4111111111111111",
+            "rec2Token": null
+        },
+        "expected": "8a46de8508e4b40401125eb2736fa0e3"
+    },
+    {
+        "method": "generateForP2PCredit",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "P2P-2",
+            "amount": 250.75,
+            "currency": "UAH",
+            "cardBeneficiary": "",
+            "rec2Token": "rec2-token-123"
+        },
+        "expected": "9ebddb4c6da9788e7ac42f4f0657be85"
+    },
+    {
+        "method": "generateForSettle",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD-1001",
+            "amount": 80.5,
+            "currency": "UAH"
+        },
+        "expected": "c9940c725f01f76a3b94059b261f5f84"
+    },
+    {
+        "method": "generateForVerify",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "ORD_VERIFY_SIG",
+            "amount": 0,
+            "currency": "UAH"
+        },
+        "expected": "2d99198c696b08d3406b26703e2f82be"
+    },
+    {
+        "method": "generateForCharge",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "ORD-1001",
+            "orderDate": 1700000000,
+            "amount": 100.0,
+            "currency": "UAH",
+            "card": "4111111111111111",
+            "expMonth": "12",
+            "expYear": "29",
+            "cardCvv": "123",
+            "cardHolder": "TARAS SHEVCHENKO",
+            "productName": [
+                "Test product"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                100.0
+            ]
+        },
+        "expected": "107f958df38e0e253a5538661b2dbff6"
+    },
+    {
+        "method": "generateForCharge",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "ORD-1001",
+            "orderDate": 1700000000,
+            "amount": 100.0,
+            "currency": "UAH",
+            "card": "4111111111111111",
+            "expMonth": "12",
+            "expYear": "29",
+            "cardCvv": "123",
+            "cardHolder": null,
+            "productName": [
+                "Test product"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                100.0
+            ]
+        },
+        "expected": "2b5b67f5728963bfa32c623689077ebb"
+    },
+    {
+        "method": "generateForCharge",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "ORD-1001",
+            "orderDate": 1700000000,
+            "amount": 100.0,
+            "currency": "UAH",
+            "productName": [
+                "Test product"
+            ],
+            "productCount": [
+                1
+            ],
+            "productPrice": [
+                100.0
+            ],
+            "recToken": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        },
+        "expected": "0ba0d6af14638b1f6229a9c7506d16f7"
+    },
+    {
+        "method": "generateForCharge",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "merchantDomainName": "www.market.ua",
+            "orderReference": "ORD-1001",
+            "orderDate": 1700000000,
+            "amount": 0.30000000000000004,
+            "currency": "UAH",
+            "card": "4111111111111111",
+            "expMonth": "12",
+            "expYear": "29",
+            "cardCvv": "123",
+            "cardHolder": "TARAS SHEVCHENKO",
+            "productName": [
+                "Big",
+                "Odd"
+            ],
+            "productCount": [
+                1,
+                3
+            ],
+            "productPrice": [
+                1000000000000000.0,
+                1234567.891
+            ]
+        },
+        "expected": "e24069c915879300573fdd4a5bb5f9b5"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123",
+            "amount": "100.00",
+            "currency": "UAH",
+            "authCode": "123456",
+            "cardPan": "4111****1111",
+            "transactionStatus": "Approved",
+            "reasonCode": "1100"
+        },
+        "expected": "e2585284ff6ea9277a071d716cf67385"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123",
+            "amount": 100,
+            "currency": "UAH",
+            "authCode": "123456",
+            "cardPan": "4111****1111",
+            "transactionStatus": "Approved",
+            "reasonCode": "1100"
+        },
+        "expected": "4c2c3db4e301d6b49c75149dbbf1cad8"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123",
+            "amount": 100.5,
+            "currency": "UAH",
+            "authCode": "123456",
+            "cardPan": "4111****1111",
+            "transactionStatus": "Approved",
+            "reasonCode": "1100"
+        },
+        "expected": "69819afe68a1d5ff8b16670ca4c0a9cc"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123",
+            "amount": 100.0,
+            "currency": "UAH",
+            "authCode": "123456",
+            "cardPan": "4111****1111",
+            "transactionStatus": "Approved",
+            "reasonCode": "1100"
+        },
+        "expected": "4c2c3db4e301d6b49c75149dbbf1cad8"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123",
+            "amount": 0.30000000000000004,
+            "currency": "UAH",
+            "authCode": "123456",
+            "cardPan": "4111****1111",
+            "transactionStatus": "Approved",
+            "reasonCode": "1100"
+        },
+        "expected": "ecd9aa37af76c788f0bf23777af75ecc"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123",
+            "amount": "100.00",
+            "currency": "UAH",
+            "authCode": "123456",
+            "cardPan": "4111****1111",
+            "transactionStatus": "Approved",
+            "reasonCode": 1100
+        },
+        "expected": "e2585284ff6ea9277a071d716cf67385"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123",
+            "amount": "100.00",
+            "currency": "UAH",
+            "authCode": null,
+            "cardPan": "4111****1111",
+            "transactionStatus": "Approved",
+            "reasonCode": null
+        },
+        "expected": "de23101e6c5cfd2fa09d3bafc10bdb41"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "ORD123"
+        },
+        "expected": "e9fbe6eda8b8f03ecc3252d652f5b232"
+    },
+    {
+        "method": "generateForServiceUrl",
+        "data": [],
+        "expected": "6bd0002380ce8b7939c2ed386e1168fd"
+    },
+    {
+        "method": "generateResponseSignature",
+        "data": {
+            "orderReference": "ORD123",
+            "status": "accept",
+            "time": 1700000000
+        },
+        "expected": "eac7e21fc60a619315605c620673f365"
+    },
+    {
+        "method": "generateResponseSignature",
+        "data": {
+            "orderReference": "12345",
+            "status": "accept",
+            "time": 1415379863
+        },
+        "expected": "bd7f9ade640287ea52c55682b546c114"
+    },
+    {
+        "method": "generateResponseSignature",
+        "data": {
+            "orderReference": "ЗАМ-1/\"x\"",
+            "status": "accept",
+            "time": 1700000000
+        },
+        "expected": "746978d41cfe46dc26bc22243a0144ea"
+    },
+    {
+        "method": "generateForAddPartner",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "partnerCode": "partner_1",
+            "phone": "+380501234567",
+            "email": "partner@example.com"
+        },
+        "expected": "35705309201f88d17d4f69e34d63a073"
+    },
+    {
+        "method": "generateForPartnerInfo",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "partnerCode": "partner_1"
+        },
+        "expected": "60b13084ef8d81303effee2028c7bbcb"
+    },
+    {
+        "method": "generateForUpdatePartner",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "partnerCode": "partner_1"
+        },
+        "expected": "60b13084ef8d81303effee2028c7bbcb"
+    },
+    {
+        "method": "generateForAddMerchant",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "site": "https://merchant.example.com",
+            "phone": "+380501234567",
+            "email": "merchant@example.com"
+        },
+        "expected": "1a6dd9d35f1ffb022a3e08e881a198be"
+    },
+    {
+        "method": "generateForMerchantBalance",
+        "data": {
+            "merchantAccount": "test_merch_n1"
+        },
+        "expected": "b1e5ea3e24d3301f396f6ddf23bdaf19"
+    },
+    {
+        "method": "generateForP2pAccount",
+        "data": {
+            "merchantAccount": "test_merch_n1",
+            "orderReference": "P2A-1",
+            "amount": 1500.55,
+            "currency": "UAH",
+            "iban": "UA213223130000026007233566001",
+            "okpo": "12345678",
+            "accountName": "ТОВ \"Ромашка\""
+        },
+        "expected": "8569cfa17ff5b7991f9141a94f7d384c"
+    }
+]

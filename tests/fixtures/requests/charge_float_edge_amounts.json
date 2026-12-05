@@ -1,0 +1,80 @@
+{
+    "call": "charge",
+    "args": {
+        "transaction": {
+            "orderReference": "ORD-FLOAT",
+            "amount": 0.30000000000000004,
+            "currency": "UAH",
+            "orderDate": 1700000000,
+            "products": [
+                {
+                    "name": "Big",
+                    "price": 1000000000000000.0,
+                    "count": 1
+                },
+                {
+                    "name": "Odd",
+                    "price": 1234567.891,
+                    "count": 3
+                },
+                {
+                    "name": "Tiny",
+                    "price": 1.0e-7,
+                    "count": 1
+                },
+                {
+                    "name": "Whole",
+                    "price": 100.0,
+                    "count": 1
+                }
+            ]
+        },
+        "card": {
+            "cardNumber": "4111111111111111",
+            "expMonth": "01",
+            "expYear": "30",
+            "cvv": "999"
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"ORD-FLOAT\",\"merchantSignature\":\"b3a4f5d1e6c7b8a9f0e1d2c3b4a5f6e7\",\"amount\":100,\"currency\":\"UAH\",\"authCode\":\"541963\",\"createdDate\":1700000100,\"processingDate\":1700000105,\"cardPan\":\"41****1111\",\"cardType\":\"Visa\",\"issuerBankCountry\":\"Ukraine\",\"issuerBankName\":\"Privatbank\",\"recToken\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\"transactionStatus\":\"Approved\",\"reason\":\"Ok\",\"reasonCode\":1100,\"fee\":2.1,\"paymentSystem\":\"card\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"merchantAccount\":\"test_merch_n1\",\"merchantDomainName\":\"www.market.ua\",\"orderReference\":\"ORD-FLOAT\",\"orderDate\":1700000000,\"amount\":0.30000000000000004,\"currency\":\"UAH\",\"productName\":[\"Big\",\"Odd\",\"Tiny\",\"Whole\"],\"productCount\":[1,3,1,1],\"productPrice\":[1000000000000000,1234567.891,1.0e-7,100],\"transactionType\":\"CHARGE\",\"merchantTransactionType\":\"SALE\",\"merchantTransactionSecureType\":\"AUTO\",\"apiVersion\":1,\"card\":\"4111111111111111\",\"expMonth\":\"01\",\"expYear\":\"30\",\"cardCvv\":\"999\",\"merchantSignature\":\"d89810e17fac356a4a52c00bd688beda\"}"
+        }
+    ],
+    "result": {
+        "merchantAccount": "test_merch_n1",
+        "orderReference": "ORD-FLOAT",
+        "merchantSignature": "b3a4f5d1e6c7b8a9f0e1d2c3b4a5f6e7",
+        "amount": 100,
+        "currency": "UAH",
+        "authCode": "541963",
+        "createdDate": 1700000100,
+        "processingDate": 1700000105,
+        "cardPan": "41****1111",
+        "cardType": "Visa",
+        "issuerBankCountry": "Ukraine",
+        "issuerBankName": "Privatbank",
+        "recToken": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+        "transactionStatus": "Approved",
+        "reason": "Ok",
+        "reasonCode": 1100,
+        "fee": 2.1,
+        "paymentSystem": "card"
+    },
+    "error": null
+}

@@ -1,0 +1,332 @@
+[
+    {
+        "input": 0.0,
+        "php_string": "0",
+        "json_encode": "0"
+    },
+    {
+        "input": 1.0,
+        "php_string": "1",
+        "json_encode": "1"
+    },
+    {
+        "input": 100.0,
+        "php_string": "100",
+        "json_encode": "100"
+    },
+    {
+        "input": 100.5,
+        "php_string": "100.5",
+        "json_encode": "100.5"
+    },
+    {
+        "input": 99.99,
+        "php_string": "99.99",
+        "json_encode": "99.99"
+    },
+    {
+        "input": 0.30000000000000004,
+        "php_string": "0.3",
+        "json_encode": "0.30000000000000004"
+    },
+    {
+        "input": 1000000000000000.0,
+        "php_string": "1.0E+15",
+        "json_encode": "1000000000000000"
+    },
+    {
+        "input": 1.0e-7,
+        "php_string": "1.0E-7",
+        "json_encode": "1.0e-7"
+    },
+    {
+        "input": 1234567.891,
+        "php_string": "1234567.891",
+        "json_encode": "1234567.891"
+    },
+    {
+        "input": 0.30000000000000004,
+        "php_string": "0.3",
+        "json_encode": "0.30000000000000004"
+    },
+    {
+        "input": -1.5,
+        "php_string": "-1.5",
+        "json_encode": "-1.5"
+    },
+    {
+        "input": 1.0e+21,
+        "php_string": "1.0E+21",
+        "json_encode": "1.0e+21"
+    },
+    {
+        "input": 0.5,
+        "php_string": "0.5",
+        "json_encode": "0.5"
+    },
+    {
+        "input": -0.0,
+        "php_string": "-0",
+        "json_encode": "-0"
+    },
+    {
+        "input": 100000000000000.0,
+        "php_string": "1.0E+14",
+        "json_encode": "100000000000000"
+    },
+    {
+        "input": 10000000000000000.0,
+        "php_string": "1.0E+16",
+        "json_encode": "10000000000000000"
+    },
+    {
+        "input": 123456789012345.67,
+        "php_string": "1.2345678901235E+14",
+        "json_encode": "123456789012345.67"
+    },
+    {
+        "input": 0.3333333333333333,
+        "php_string": "0.33333333333333",
+        "json_encode": "0.3333333333333333"
+    },
+    {
+        "input": 1.0e-5,
+        "php_string": "1.0E-5",
+        "json_encode": "1.0e-5"
+    },
+    {
+        "input": 0.0001,
+        "php_string": "0.0001",
+        "json_encode": "0.0001"
+    },
+    {
+        "input": 0.0001234,
+        "php_string": "0.0001234",
+        "json_encode": "0.0001234"
+    },
+    {
+        "input": 2.5e-10,
+        "php_string": "2.5E-10",
+        "json_encode": "2.5e-10"
+    },
+    {
+        "input": 41.5,
+        "php_string": "41.5",
+        "json_encode": "41.5"
+    },
+    {
+        "input": 400.48,
+        "php_string": "400.48",
+        "json_encode": "400.48"
+    },
+    {
+        "input": 199.99,
+        "php_string": "199.99",
+        "json_encode": "199.99"
+    },
+    {
+        "input": 1500.55,
+        "php_string": "1500.55",
+        "json_encode": "1500.55"
+    },
+    {
+        "input": 250.75,
+        "php_string": "250.75",
+        "json_encode": "250.75"
+    },
+    {
+        "input": 15234.56,
+        "php_string": "15234.56",
+        "json_encode": "15234.56"
+    },
+    {
+        "input": 2.220446049250313e-16,
+        "php_string": "2.2204460492503E-16",
+        "json_encode": "2.220446049250313e-16"
+    },
+    {
+        "input": 1.7976931348623157e+308,
+        "php_string": "1.7976931348623E+308",
+        "json_encode": "1.7976931348623157e+308"
+    },
+    {
+        "input": 9007199254740992.0,
+        "php_string": "9.007199254741E+15",
+        "json_encode": "9007199254740992"
+    },
+    {
+        "input": 0,
+        "php_string": "0",
+        "json_encode": "0"
+    },
+    {
+        "input": 1,
+        "php_string": "1",
+        "json_encode": "1"
+    },
+    {
+        "input": 100,
+        "php_string": "100",
+        "json_encode": "100"
+    },
+    {
+        "input": -5,
+        "php_string": "-5",
+        "json_encode": "-5"
+    },
+    {
+        "input": 1100,
+        "php_string": "1100",
+        "json_encode": "1100"
+    },
+    {
+        "input": 1700000000,
+        "php_string": "1700000000",
+        "json_encode": "1700000000"
+    },
+    {
+        "input": 9223372036854775807,
+        "php_string": "9223372036854775807",
+        "json_encode": "9223372036854775807"
+    },
+    {
+        "input": -9223372036854775808,
+        "php_string": "-9223372036854775808",
+        "json_encode": "-9223372036854775808"
+    },
+    {
+        "input": "100",
+        "php_string": "100",
+        "json_encode": "\"100\""
+    },
+    {
+        "input": "100.00",
+        "php_string": "100.00",
+        "json_encode": "\"100.00\""
+    },
+    {
+        "input": "1e3",
+        "php_string": "1e3",
+        "json_encode": "\"1e3\""
+    },
+    {
+        "input": " 100",
+        "php_string": " 100",
+        "json_encode": "\" 100\""
+    },
+    {
+        "input": "0100",
+        "php_string": "0100",
+        "json_encode": "\"0100\""
+    },
+    {
+        "input": "",
+        "php_string": "",
+        "json_encode": "\"\""
+    },
+    {
+        "input": "abc",
+        "php_string": "abc",
+        "json_encode": "\"abc\""
+    },
+    {
+        "input": "Тарас",
+        "php_string": "Тарас",
+        "json_encode": "\"\\u0422\\u0430\\u0440\\u0430\\u0441\""
+    },
+    {
+        "input": "/",
+        "php_string": "/",
+        "json_encode": "\"\\/\""
+    },
+    {
+        "input": "https://example.com/a/b",
+        "php_string": "https://example.com/a/b",
+        "json_encode": "\"https:\\/\\/example.com\\/a\\/b\""
+    },
+    {
+        "input": "😀",
+        "php_string": "😀",
+        "json_encode": "\"\\ud83d\\ude00\""
+    },
+    {
+        "input": "\"quoted\"",
+        "php_string": "\"quoted\"",
+        "json_encode": "\"\\\"quoted\\\"\""
+    },
+    {
+        "input": "it's",
+        "php_string": "it's",
+        "json_encode": "\"it's\""
+    },
+    {
+        "input": "<>&",
+        "php_string": "<>&",
+        "json_encode": "\"<>&\""
+    },
+    {
+        "input": "€",
+        "php_string": "€",
+        "json_encode": "\"\\u20ac\""
+    },
+    {
+        "input": "line\nbreak\ttab",
+        "php_string": "line\nbreak\ttab",
+        "json_encode": "\"line\\nbreak\\ttab\""
+    },
+    {
+        "input": "\u0001",
+        "php_string": "\u0001",
+        "json_encode": "\"\\u0001\""
+    },
+    {
+        "input": "Їxxx",
+        "php_string": "Їxxx",
+        "json_encode": "\"\\u0407xxx\""
+    },
+    {
+        "input": true,
+        "php_string": "1",
+        "json_encode": "true"
+    },
+    {
+        "input": false,
+        "php_string": "",
+        "json_encode": "false"
+    },
+    {
+        "input": null,
+        "php_string": "",
+        "json_encode": "null"
+    },
+    {
+        "input": [
+            1,
+            2.5,
+            "a",
+            null,
+            true
+        ],
+        "php_string": "Array",
+        "json_encode": "[1,2.5,\"a\",null,true]"
+    },
+    {
+        "input": {
+            "name": "Київ",
+            "nested": {
+                "price": 100.0,
+                "list": [
+                    "/",
+                    "😀"
+                ]
+            }
+        },
+        "php_string": "Array",
+        "json_encode": "{\"name\":\"\\u041a\\u0438\\u0457\\u0432\",\"nested\":{\"price\":100,\"list\":[\"\\/\",\"\\ud83d\\ude00\"]}}"
+    },
+    {
+        "input": [],
+        "php_string": "Array",
+        "json_encode": "[]"
+    }
+]

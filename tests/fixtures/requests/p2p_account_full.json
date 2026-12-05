@@ -1,0 +1,44 @@
+{
+    "call": "p2pAccount",
+    "args": {
+        "transfer": {
+            "orderReference": "P2A-2",
+            "amount": 1500.55,
+            "currency": "UAH",
+            "iban": "UA213223130000026007233566001",
+            "okpo": "1234567890",
+            "accountName": "ФОП Іваненко",
+            "description": "Виплата за договором №5",
+            "serviceUrl": "https://shop.example.com/wayforpay/webhook",
+            "recipientLastName": "Іваненко",
+            "recipientPhone": "+380501234567",
+            "recipientEmail": "ivanenko@example.com"
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"transactionStatus\":\"Approved\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"transactionType\":\"P2P_ACCOUNT\",\"merchantAccount\":\"test_merch_n1\",\"apiVersion\":1,\"orderReference\":\"P2A-2\",\"amount\":1500.55,\"currency\":\"UAH\",\"iban\":\"UA213223130000026007233566001\",\"okpo\":\"1234567890\",\"accountName\":\"\\u0424\\u041e\\u041f \\u0406\\u0432\\u0430\\u043d\\u0435\\u043d\\u043a\\u043e\",\"description\":\"\\u0412\\u0438\\u043f\\u043b\\u0430\\u0442\\u0430 \\u0437\\u0430 \\u0434\\u043e\\u0433\\u043e\\u0432\\u043e\\u0440\\u043e\\u043c \\u21165\",\"serviceUrl\":\"https:\\/\\/shop.example.com\\/wayforpay\\/webhook\",\"recipientLastName\":\"\\u0406\\u0432\\u0430\\u043d\\u0435\\u043d\\u043a\\u043e\",\"recipientPhone\":\"+380501234567\",\"recipientEmail\":\"ivanenko@example.com\",\"merchantSignature\":\"a0d16d05da19a95b9db8b678411b5ccb\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "transactionStatus": "Approved"
+    },
+    "error": null
+}

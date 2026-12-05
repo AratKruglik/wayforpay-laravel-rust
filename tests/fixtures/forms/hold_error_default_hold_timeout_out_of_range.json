@@ -1,0 +1,33 @@
+{
+    "call": "hold",
+    "data_call": "getHoldFormData",
+    "args": {
+        "transaction": {
+            "orderReference": "ORD-1001",
+            "amount": 100.0,
+            "currency": "UAH",
+            "orderDate": 1700000000,
+            "products": [
+                {
+                    "name": "Test product",
+                    "price": 100.0,
+                    "count": 1
+                }
+            ]
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": 30,
+        "debug": false
+    },
+    "html": null,
+    "form_data": null,
+    "error": {
+        "class": "InvalidArgumentException",
+        "message": "Hold timeout must be between 60 and 1728000 seconds. Check Transaction::$holdTimeout or the wayforpay.default_hold_timeout config value."
+    }
+}

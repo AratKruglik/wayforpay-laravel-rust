@@ -1,0 +1,32 @@
+{
+    "call": "verify",
+    "data_call": "getVerifyFormData",
+    "args": {
+        "orderReference": "VERIFY-ПОВНИЙ",
+        "returnUrl": "https://shop.example.com/return",
+        "serviceUrl": "https://shop.example.com/wayforpay/webhook",
+        "currency": "USD"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "html": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"utf-8\">\n    <title>Redirecting to payment...</title>\n</head>\n<body>\n    <form id=\"wayforpay_form\" method=\"POST\" action=\"https://secure.wayforpay.com/verify\" accept-charset=\"utf-8\">\n        <input type=\"hidden\" name=\"merchantAccount\" value=\"test_merch_n1\" />\n<input type=\"hidden\" name=\"merchantDomainName\" value=\"www.market.ua\" />\n<input type=\"hidden\" name=\"apiVersion\" value=\"1\" />\n<input type=\"hidden\" name=\"orderReference\" value=\"VERIFY-ПОВНИЙ\" />\n<input type=\"hidden\" name=\"amount\" value=\"0\" />\n<input type=\"hidden\" name=\"currency\" value=\"USD\" />\n<input type=\"hidden\" name=\"paymentSystem\" value=\"lookupCard\" />\n<input type=\"hidden\" name=\"returnUrl\" value=\"https://shop.example.com/return\" />\n<input type=\"hidden\" name=\"serviceUrl\" value=\"https://shop.example.com/wayforpay/webhook\" />\n<input type=\"hidden\" name=\"merchantSignature\" value=\"144302d1cf7ec0815e89ed43f59fc73d\" />\n\n    </form>\n    <script type=\"text/javascript\">\n        document.getElementById('wayforpay_form').submit();\n    </script>\n</body>\n</html>",
+    "form_data": {
+        "merchantAccount": "test_merch_n1",
+        "merchantDomainName": "www.market.ua",
+        "apiVersion": 1,
+        "orderReference": "VERIFY-ПОВНИЙ",
+        "amount": 0,
+        "currency": "USD",
+        "paymentSystem": "lookupCard",
+        "returnUrl": "https://shop.example.com/return",
+        "serviceUrl": "https://shop.example.com/wayforpay/webhook",
+        "merchantSignature": "144302d1cf7ec0815e89ed43f59fc73d"
+    },
+    "error": null
+}
