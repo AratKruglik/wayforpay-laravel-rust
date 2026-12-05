@@ -78,7 +78,7 @@ fn previous_of(err: &Error) -> &Error {
 async fn failure_of(app: &Application, response: Value) -> (String, Option<ReasonCode>, Value) {
     let _http = fake(response);
     let service = app.resolve::<WayForPayService>().await;
-    wayforpay(service.get_currency_rates(1519885604, None).await.unwrap_err())
+    wayforpay(service.currency_rates(1519885604, None).await.unwrap_err())
 }
 
 #[laravel::test(app = common::create)]
@@ -86,7 +86,7 @@ async fn ac_1_sends_correct_request_payload(app: Application) {
     let http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    service.get_currency_rates(1519885604, None).await.unwrap();
+    service.currency_rates(1519885604, None).await.unwrap();
 
     http.assert_sent(|request| {
         let data = body(request);
@@ -103,7 +103,7 @@ async fn ac_2_signs_request_with_the_correct_signature(app: Application) {
     let http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    service.get_currency_rates(1519885604, None).await.unwrap();
+    service.currency_rates(1519885604, None).await.unwrap();
 
     let expected = expected_signature();
     http.assert_sent(|request| body(request)["merchantSignature"] == expected.as_str());
@@ -114,7 +114,7 @@ async fn ac_3_signature_is_unaffected_by_currency_filter(app: Application) {
     let http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    service.get_currency_rates(1519885604, Some("USD")).await.unwrap();
+    service.currency_rates(1519885604, Some("USD")).await.unwrap();
 
     let expected = expected_signature();
     http.assert_sent(|request| body(request)["merchantSignature"] == expected.as_str());
@@ -125,7 +125,7 @@ async fn ac_4_currency_key_omitted_when_not_provided(app: Application) {
     let http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    service.get_currency_rates(1519885604, None).await.unwrap();
+    service.currency_rates(1519885604, None).await.unwrap();
 
     http.assert_sent(|request| body(request).get("currency").is_none());
 }
@@ -135,10 +135,10 @@ async fn ac_4_currency_is_sent_uppercased(app: Application) {
     let http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    service.get_currency_rates(1519885604, Some("CHF")).await.unwrap();
+    service.currency_rates(1519885604, Some("CHF")).await.unwrap();
     http.assert_sent(|request| body(request)["currency"] == "CHF");
 
-    service.get_currency_rates(1519885604, Some("usd")).await.unwrap();
+    service.currency_rates(1519885604, Some("usd")).await.unwrap();
     http.assert_sent(|request| body(request)["currency"] == "USD");
 }
 
@@ -147,7 +147,7 @@ async fn ac_5_returns_all_rates_as_floats(app: Application) {
     let _http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, None).await.unwrap();
+    let rates = service.currency_rates(1519885604, None).await.unwrap();
 
     assert_eq!(rates.rates().len(), 15);
     assert_eq!(rates.rates()["EUR"], json!(29.76));
@@ -161,7 +161,7 @@ async fn ac_6_rates_date_comes_from_ratesdate_not_order_date(app: Application) {
     let _http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, None).await.unwrap();
+    let rates = service.currency_rates(1519885604, None).await.unwrap();
 
     assert_eq!(rates.rates_date(), 1519115604);
     assert_ne!(rates.rates_date(), 1519885604);
@@ -172,7 +172,7 @@ async fn currency_filter_returns_exactly_the_requested_currency(app: Application
     let _http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, Some("USD")).await.unwrap();
+    let rates = service.currency_rates(1519885604, Some("USD")).await.unwrap();
 
     assert_eq!(Value::Object(rates.rates().clone()), json!({"USD": 26.45}));
 }
@@ -182,7 +182,7 @@ async fn currency_filter_returns_empty_map_when_currency_is_absent_from_rates(ap
     let _http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, Some("ZZZ")).await.unwrap();
+    let rates = service.currency_rates(1519885604, Some("ZZZ")).await.unwrap();
 
     assert!(rates.rates().is_empty());
 }
@@ -192,7 +192,7 @@ async fn missing_rates_returns_empty_map(app: Application) {
     let _http = fake(json!({"REASONCODE": 1100, "REASON": "OK", "RATESDATE": 1519115604}));
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, None).await.unwrap();
+    let rates = service.currency_rates(1519885604, None).await.unwrap();
 
     assert!(rates.rates().is_empty());
 }
@@ -202,7 +202,7 @@ async fn null_rates_returns_empty_map(app: Application) {
     let _http = fake(json!({"REASONCODE": 1100, "REASON": "OK", "RATESDATE": 1519115604, "RATES": null}));
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, None).await.unwrap();
+    let rates = service.currency_rates(1519885604, None).await.unwrap();
 
     assert!(rates.rates().is_empty());
 }
@@ -212,7 +212,7 @@ async fn empty_object_rates_returns_empty_map(app: Application) {
     let _http = fake(json!({"REASONCODE": 1100, "REASON": "OK", "RATESDATE": 1519115604, "RATES": []}));
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, None).await.unwrap();
+    let rates = service.currency_rates(1519885604, None).await.unwrap();
 
     assert!(rates.rates().is_empty());
 }
@@ -243,7 +243,7 @@ async fn a_non_numeric_rate_value_throws_way_for_pay_exception(app: Application)
 async fn a_malformed_currency_code_that_survives_normalization_is_rethrown_as_way_for_pay_exception(app: Application) {
     let _http = fake(json!({"REASONCODE": 1100, "REASON": "OK", "RATESDATE": 1519115604, "RATES": {"US": 1.0}}));
     let service = app.resolve::<WayForPayService>().await;
-    let err = service.get_currency_rates(1519885604, None).await.unwrap_err();
+    let err = service.currency_rates(1519885604, None).await.unwrap_err();
 
     match previous_of(&err) {
         Error::InvalidArgument(message) => {
@@ -302,7 +302,7 @@ async fn camel_case_reason_code_1124_is_also_treated_as_a_failure(app: Applicati
     let _http = fake(json!({"reasonCode": 1124, "reason": "Signature is wrong"}));
     let service = app.resolve::<WayForPayService>().await;
 
-    let err = service.get_currency_rates(1519885604, None).await.unwrap_err();
+    let err = service.currency_rates(1519885604, None).await.unwrap_err();
 
     assert!(matches!(err, Error::WayForPay { .. }));
 }
@@ -354,7 +354,7 @@ async fn ac_9_http_500_throws_way_for_pay_exception_with_status_in_response_data
     let _http = fake_raw(500, "Internal Server Error");
     let service = app.resolve::<WayForPayService>().await;
 
-    let (message, _, response_data) = wayforpay(service.get_currency_rates(1519885604, None).await.unwrap_err());
+    let (message, _, response_data) = wayforpay(service.currency_rates(1519885604, None).await.unwrap_err());
 
     assert_eq!(message, "API request failed");
     assert_eq!(response_data["status"], 500);
@@ -365,7 +365,7 @@ async fn non_json_200_response_throws_way_for_pay_exception_not_type_error(app: 
     let _http = fake_raw(200, "<html>Not JSON</html>");
     let service = app.resolve::<WayForPayService>().await;
 
-    let (message, ..) = wayforpay(service.get_currency_rates(1519885604, None).await.unwrap_err());
+    let (message, ..) = wayforpay(service.currency_rates(1519885604, None).await.unwrap_err());
 
     assert_eq!(message, "Malformed currency rates response");
 }
@@ -378,7 +378,7 @@ async fn infinite_rate_value_in_raw_response_throws_way_for_pay_exception(app: A
     );
     let service = app.resolve::<WayForPayService>().await;
 
-    let err = service.get_currency_rates(1519885604, None).await.unwrap_err();
+    let err = service.currency_rates(1519885604, None).await.unwrap_err();
 
     match previous_of(&err) {
         Error::InvalidArgument(message) => {
@@ -396,7 +396,7 @@ async fn ac_10_order_date_zero_throws_invalid_argument_exception_and_sends_nothi
     let http = client::fake().prevent_stray_requests();
     let service = app.resolve::<WayForPayService>().await;
 
-    let err = service.get_currency_rates(0, None).await.unwrap_err();
+    let err = service.currency_rates(0, None).await.unwrap_err();
 
     assert!(matches!(err, Error::InvalidArgument(_)));
     assert_eq!(err.to_string(), "orderDate must be a positive unix timestamp");
@@ -408,7 +408,7 @@ async fn ac_10_negative_order_date_throws_invalid_argument_exception_and_sends_n
     let http = client::fake().prevent_stray_requests();
     let service = app.resolve::<WayForPayService>().await;
 
-    let err = service.get_currency_rates(-1, None).await.unwrap_err();
+    let err = service.currency_rates(-1, None).await.unwrap_err();
 
     assert!(matches!(err, Error::InvalidArgument(_)));
     assert_eq!(err.to_string(), "orderDate must be a positive unix timestamp");
@@ -419,10 +419,7 @@ async fn assert_invalid_currency_code(app: &Application, currency: &str) {
     let http = client::fake().prevent_stray_requests();
     let service = app.resolve::<WayForPayService>().await;
 
-    let err = service
-        .get_currency_rates(1519885604, Some(currency))
-        .await
-        .unwrap_err();
+    let err = service.currency_rates(1519885604, Some(currency)).await.unwrap_err();
 
     assert!(matches!(err, Error::InvalidArgument(_)));
     assert_eq!(err.to_string(), "Currency must be a 3-letter code");
@@ -460,7 +457,7 @@ async fn assert_valid_currency_code(app: &Application, currency: &str) {
     let http = fake(fake_currency_rates_response());
     let service = app.resolve::<WayForPayService>().await;
 
-    service.get_currency_rates(1519885604, Some(currency)).await.unwrap();
+    service.currency_rates(1519885604, Some(currency)).await.unwrap();
 
     let expected = currency.to_ascii_uppercase();
     http.assert_sent(|request| body(request)["currency"] == expected.as_str());
@@ -487,7 +484,7 @@ async fn ratesdate_accepts_numeric_strings_and_casts_them_like_php(app: Applicat
         let _http = fake(json!({"REASONCODE": 1100, "RATESDATE": raw, "RATES": {}}));
         let service = app.resolve::<WayForPayService>().await;
 
-        let rates = service.get_currency_rates(1519885604, None).await.unwrap();
+        let rates = service.currency_rates(1519885604, None).await.unwrap();
 
         assert_eq!(rates.rates_date(), expected, "{raw}");
     }
@@ -519,7 +516,7 @@ async fn lowercase_rate_keys_are_uppercased_and_reason_code_strings_are_cast(app
     }));
     let service = app.resolve::<WayForPayService>().await;
 
-    let rates = service.get_currency_rates(1519885604, None).await.unwrap();
+    let rates = service.currency_rates(1519885604, None).await.unwrap();
 
     assert_eq!(rates.rates_date(), 1700000000);
     assert_eq!(

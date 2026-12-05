@@ -29,7 +29,7 @@ The `CURRENCY_RATES` response is unlike the other operations (wiki: <https://wik
 ## Decision
 
 - `CurrencyRates::new(rates_date: i64, rates: Map<String, Value>) -> Result<Self, Error>` validates the invariants only (`rates_date > 0`, every key matches `^[A-Z]{3}\z`, every value is a finite, non-negative float, so an integer must be converted first, as PHP `is_float` demands) and exposes `rates_date()` and `rates()`.
-- `WayForPayService::get_currency_rates(order_date, currency)` does not call `parse_response`. It validates the input, builds and signs the payload, and parses the response locally in `parse_currency_rates_response` and `build_currency_rates`. It reads `REASONCODE`/`REASON` first and falls back to `reasonCode`/`reason`. Normalization (uppercase keys, integer rates as floats, filtering to the requested currency) happens before the DTO is built.
+- `WayForPayService::currency_rates(order_date, currency)` does not call `parse_response`. It validates the input, builds and signs the payload, and parses the response locally in `parse_currency_rates_response` and `build_currency_rates`. It reads `REASONCODE`/`REASON` first and falls back to `reasonCode`/`reason`. Normalization (uppercase keys, integer rates as floats, filtering to the requested currency) happens before the DTO is built.
 
 | Case | Behavior |
 |---|---|

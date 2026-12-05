@@ -37,7 +37,7 @@ impl WayForPay {
         charge_with_token(tx: &Transaction, token: &CardToken, service_url: Option<&str>) -> Value => await;
         hold_charge_with_token(tx: &Transaction, token: &CardToken, service_url: Option<&str>) -> Value => await;
         check_status(order_reference: &str) -> Value => await;
-        get_currency_rates(order_date: i64, currency: Option<&str>) -> CurrencyRates => await;
+        currency_rates(order_date: i64, currency: Option<&str>) -> CurrencyRates => await;
         refund(order_reference: &str, amount: f64, currency: &str, comment: &str) -> Value => await;
         p2p_credit(
             order_reference: &str,

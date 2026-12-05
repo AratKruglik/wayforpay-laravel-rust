@@ -57,7 +57,7 @@ pub trait WayForPayApi: Send + Sync {
 
     async fn check_status(&self, order_reference: &str) -> Result<Value, Error>;
 
-    async fn get_currency_rates(&self, order_date: i64, currency: Option<&str>) -> Result<CurrencyRates, Error>;
+    async fn currency_rates(&self, order_date: i64, currency: Option<&str>) -> Result<CurrencyRates, Error>;
 
     async fn refund(&self, order_reference: &str, amount: f64, currency: &str, comment: &str) -> Result<Value, Error>;
 
@@ -189,8 +189,8 @@ impl WayForPayApi for WayForPayService {
         Self::check_status(self, order_reference).await
     }
 
-    async fn get_currency_rates(&self, order_date: i64, currency: Option<&str>) -> Result<CurrencyRates, Error> {
-        Self::get_currency_rates(self, order_date, currency).await
+    async fn currency_rates(&self, order_date: i64, currency: Option<&str>) -> Result<CurrencyRates, Error> {
+        Self::currency_rates(self, order_date, currency).await
     }
 
     async fn refund(&self, order_reference: &str, amount: f64, currency: &str, comment: &str) -> Result<Value, Error> {

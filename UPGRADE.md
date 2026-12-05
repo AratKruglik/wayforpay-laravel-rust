@@ -31,7 +31,7 @@ Every facade function is `async` and returns `Result<_, wayforpay_laravel::Error
 | `WayForPay::chargeWithToken($tx, $token)` | `WayForPay::charge_with_token(&tx, &token, None).await?` |
 | `WayForPay::holdChargeWithToken($tx, $token)` | `WayForPay::hold_charge_with_token(&tx, &token, None).await?` |
 | `WayForPay::checkStatus($ref)` | `WayForPay::check_status(ref).await?` |
-| `WayForPay::getCurrencyRates($date, 'usd')` | `WayForPay::get_currency_rates(date, Some("usd")).await?` |
+| `WayForPay::getCurrencyRates($date, 'usd')` | `WayForPay::currency_rates(date, Some("usd")).await?` |
 | `WayForPay::refund($ref, 50.0, 'UAH', 'comment')` | `WayForPay::refund(ref, 50.0, "UAH", "comment").await?` |
 | `WayForPay::cancelHold($ref, $amount, 'UAH')` | `WayForPay::cancel_hold(ref, amount, "UAH", None).await?` |
 | `WayForPay::settle($ref, $amount, 'UAH', $products)` | `WayForPay::settle(ref, amount, "UAH", Some(&products)).await?` |
@@ -65,6 +65,7 @@ Most PHP names become their plain `snake_case` form (`chargeWithToken` → `char
 | `getPurchaseFormData` | `purchase_form_data` | No `get_` prefix on a method that builds a value |
 | `getHoldFormData` | `hold_form_data` | Same |
 | `getVerifyFormData` | `verify_form_data` | Same |
+| `getCurrencyRates` | `currency_rates` | No `get_` prefix on a method that fetches a value |
 | `Transaction::getProducts` | `Transaction::products` | No `get_` prefix on a getter |
 | `CardToken::getRecToken` | `CardToken::rec_token` | Same |
 | `ReasonCode::getDescription` | `ReasonCode::description` | Same |

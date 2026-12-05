@@ -222,7 +222,7 @@ async fn call(service: &WayForPayService, mms: &MmsService, name: &str, args: &V
         }
         "getCurrencyRates" => {
             let rates = service
-                .get_currency_rates(args["orderDate"].as_i64().unwrap(), text("currency"))
+                .currency_rates(args["orderDate"].as_i64().unwrap(), text("currency"))
                 .await?;
             Ok(json!({"ratesDate": rates.rates_date(), "rates": rates.rates()}))
         }

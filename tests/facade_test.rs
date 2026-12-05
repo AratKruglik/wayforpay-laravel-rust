@@ -114,7 +114,7 @@ async fn facade_cancel_hold_sends_the_given_comment(app: Application) {
 }
 
 #[laravel::test(app = common::create)]
-async fn facade_resolves_get_currency_rates(app: Application) {
+async fn facade_resolves_currency_rates(app: Application) {
     let _http = fake(
         "api.wayforpay.com/api",
         json!({
@@ -126,7 +126,7 @@ async fn facade_resolves_get_currency_rates(app: Application) {
     );
 
     let rates = app
-        .scope(async || WayForPay::get_currency_rates(1519885604, None).await)
+        .scope(async || WayForPay::currency_rates(1519885604, None).await)
         .await
         .unwrap();
 

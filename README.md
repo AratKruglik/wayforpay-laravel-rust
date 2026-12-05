@@ -445,12 +445,12 @@ let transaction_status = status["transactionStatus"].as_str();
 Fetch WayForPay's exchange rates for a date, optionally filtered to one currency.
 
 ```rust
-let rates = WayForPay::get_currency_rates(1519885604, None).await?;
+let rates = WayForPay::currency_rates(1519885604, None).await?;
 
 let rates_date: i64 = rates.rates_date();
 let usd = rates.rates().get("USD").and_then(|rate| rate.as_f64());
 
-let only_usd = WayForPay::get_currency_rates(1519885604, Some("usd")).await?;
+let only_usd = WayForPay::currency_rates(1519885604, Some("usd")).await?;
 ```
 
 1. `rates_date` can differ from the requested `order_date`: WayForPay returns the nearest available rates.
@@ -736,6 +736,7 @@ Most PHP names become their plain `snake_case` form (`chargeWithToken` → `char
 | `getPurchaseFormData` | `purchase_form_data` | No `get_` prefix on a method that builds a value |
 | `getHoldFormData` | `hold_form_data` | Same |
 | `getVerifyFormData` | `verify_form_data` | Same |
+| `getCurrencyRates` | `currency_rates` | No `get_` prefix on a method that fetches a value |
 | `Transaction::getProducts` | `Transaction::products` | No `get_` prefix on a getter |
 | `CardToken::getRecToken` | `CardToken::rec_token` | Same |
 | `ReasonCode::getDescription` | `ReasonCode::description` | Same |
@@ -763,9 +764,9 @@ The port aims at the same wire behaviour. These are the places where it differs,
 **API shape**
 
 - **Async facades, no named arguments.** `laravel::resolve` is async, so every facade function is `async` and needs `.await`; there is no synchronous static call. PHP's named and default arguments become explicit `Option` arguments (`None` for "not given") and `*Init` structs with `..Default::default()` ([ADR 0004](docs/adr/0004-constructor-validated-immutable-dtos.md)).
-- **`Value` results.** API operations return `serde_json::Value` where PHP returns an array; `get_currency_rates` returns a `CurrencyRates` whose rates are `serde_json::Value` floats. HTML-returning methods return `String`.
+- **`Value` results.** API operations return `serde_json::Value` where PHP returns an array; `currency_rates` returns a `CurrencyRates` whose rates are `serde_json::Value` floats. HTML-returning methods return `String`.
 - **Typed lists, no runtime type checks.** `set_products` takes `Vec<Product>` and `settle` takes `Option<&[Product]>`, so PHP's `All items must be instances of Product` cannot occur ([ADR 0011](docs/adr/0011-rust-type-system-replaces-runtime-type-checks.md)).
-- **Errors are one enum**, not an exception hierarchy (see [Errors](#errors)); PHP's `getPrevious()` is `std::error::Error::source()` on `Error::WayForPay`, which holds the `Error::InvalidArgument` that `get_currency_rates` passes on for a malformed response. `Error` is `#[non_exhaustive]`, so a `match` on it needs a catch-all arm.
+- **Errors are one enum**, not an exception hierarchy (see [Errors](#errors)); PHP's `getPrevious()` is `std::error::Error::source()` on `Error::WayForPay`, which holds the `Error::InvalidArgument` that `currency_rates` passes on for a malformed response. `Error` is `#[non_exhaustive]`, so a `match` on it needs a catch-all arm.
 - **A response body that is not a JSON array or string** is `Error::UnexpectedResponse`, the counterpart of the `TypeError` PHP throws ([ADR 0015](docs/adr/0015-non-json-api-response.md)).
 - **Listener errors.** A `WayForPayCallbackReceived` listener that returns a WayForPay error gets the same 400 or 403 response as an error the package raises; any other listener error goes to the application's error handler ([ADR 0012](docs/adr/0012-queueable-callback-event.md)).
 
