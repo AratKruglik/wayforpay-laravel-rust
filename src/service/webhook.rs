@@ -93,10 +93,17 @@ impl WayForPayService {
 /// PHP `decodeWebhookPayload`, with `content_type` as the client sent it.
 pub(crate) fn decode_webhook_payload(request: &Request, content_type: &str) -> Value {
     let content: &[u8] = request.content().map_or(&[], |bytes| bytes);
+    let max_input_vars = laravel::config().server.max_input_vars;
 
-    let mut all = body_input(request, content_type, content);
+    let mut all = body_input(request, content_type, content, max_input_vars);
+    // `php://input` is empty for a multipart body, so `getContent()` gives PHP nothing to decode.
+    let content = if sapi_media_type(content_type) == "multipart/form-data" {
+        &[]
+    } else {
+        content
+    };
     if let Some(query) = request.uri().query() {
-        for (key, value) in php::parse_str(query.as_bytes()) {
+        for (key, value) in php::parse_str(query.as_bytes(), max_input_vars) {
             all.entry(key).or_insert(value);
         }
     }
@@ -120,7 +127,7 @@ pub(crate) fn decode_webhook_payload(request: &Request, content_type: &str) -> V
 
 /// The body part of Laravel's `$request->all()`: the JSON bag for a JSON content type, otherwise `$_POST` as the PHP
 /// SAPI fills it.
-fn body_input(request: &Request, content_type: &str, content: &[u8]) -> Map<String, Value> {
+fn body_input(request: &Request, content_type: &str, content: &[u8], max_input_vars: usize) -> Map<String, Value> {
     if content_type.contains("/json") || content_type.contains("+json") {
         // `(array) json_decode($content, true)`: a list keeps its integer keys, a scalar becomes key 0.
         return match json_decode(content) {
@@ -136,7 +143,12 @@ fn body_input(request: &Request, content_type: &str, content: &[u8]) -> Map<Stri
     }
 
     match sapi_media_type(content_type).as_str() {
-        "application/x-www-form-urlencoded" => php::parse_str(content),
+        "application/x-www-form-urlencoded" => php::parse_str(content, max_input_vars),
+        "multipart/form-data" if request.content().is_some() => {
+            php::parse_multipart_form_data(content, content_type, max_input_vars)
+        }
+        // A multipart request whose body the framework parsed (see `handle_webhook_request`) keeps no raw bytes, so its
+        // fields come from the framework input, after any input middleware such as `TrimStrings`.
         "multipart/form-data" => request
             .parse::<Map<String, Value>>()
             .unwrap_or_default()

@@ -24,18 +24,15 @@ pub fn create() -> Application {
 
 pub const WEBHOOK_PATH: &str = "/api/wayforpay/callback";
 
-/// The webhook route as an application registers it, without `TrimStrings` and `ConvertEmptyStringsToNull`: the PHP
-/// fixtures were recorded with application middleware disabled.
+/// The webhook route as an application registers it, with the default middleware (`TrimStrings` and
+/// `ConvertEmptyStringsToNull` included): the controller must still match the PHP fixtures, which were recorded with
+/// those middleware disabled.
 pub fn webhook_app() -> Application {
     configure()
         .with_routing(|routing, _| {
             routing.api(|route| {
                 route.post("/wayforpay/callback", wayforpay_laravel::webhook_controller);
             });
-        })
-        .with_middleware(|middleware, _| {
-            middleware.remove::<laravel::http::middleware::TrimStrings>();
-            middleware.remove::<laravel::http::middleware::ConvertEmptyStringsToNull>();
         })
         .create()
 }

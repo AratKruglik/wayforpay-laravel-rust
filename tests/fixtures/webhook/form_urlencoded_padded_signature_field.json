@@ -1,0 +1,32 @@
+{
+    "content_type": "application/x-www-form-urlencoded",
+    "raw_body": "merchantAccount=test_merch_n1&orderReference=ORD123&merchantSignature=3c88eecc04a286c8b1600b0b9ba983de&amount=100.00&currency=UAH&authCode=%20541963%20&email=client%40example.com&phone=380501234567&createdDate=1700000100&processingDate=1700000105&cardPan=41%2A%2A%2A%2A1111&cardType=Visa&issuerBankCountry=Ukraine&issuerBankName=Privatbank&recToken=&transactionStatus=Approved&reason=Ok&reasonCode=1100&fee=2.1&paymentSystem=card",
+    "status": 200,
+    "response_without_time": {
+        "orderReference": "ORD123",
+        "status": "accept"
+    },
+    "dispatched": true,
+    "event_data": {
+        "merchantAccount": "test_merch_n1",
+        "orderReference": "ORD123",
+        "merchantSignature": "3c88eecc04a286c8b1600b0b9ba983de",
+        "amount": "100.00",
+        "currency": "UAH",
+        "authCode": " 541963 ",
+        "email": "client@example.com",
+        "phone": "380501234567",
+        "createdDate": "1700000100",
+        "processingDate": "1700000105",
+        "cardPan": "41****1111",
+        "cardType": "Visa",
+        "issuerBankCountry": "Ukraine",
+        "issuerBankName": "Privatbank",
+        "recToken": "",
+        "transactionStatus": "Approved",
+        "reason": "Ok",
+        "reasonCode": "1100",
+        "fee": "2.1",
+        "paymentSystem": "card"
+    }
+}

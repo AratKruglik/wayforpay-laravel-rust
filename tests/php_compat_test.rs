@@ -2,8 +2,8 @@ mod common;
 
 use serde_json::{Value, json};
 use wayforpay_laravel::php::{
-    filter_validate_email, filter_validate_url, htmlspecialchars, implode, json_encode, parse_str, parse_url_scheme,
-    php_float_to_string, to_php_int, to_php_string,
+    filter_validate_email, filter_validate_url, htmlspecialchars, implode, json_encode, parse_multipart_form_data,
+    parse_str, parse_url_scheme, php_float_to_string, to_php_int, to_php_string,
 };
 
 fn rows(value: &Value) -> &Vec<Value> {
@@ -189,7 +189,7 @@ fn parse_str_matches_php() {
     for row in rows(&fixture) {
         let input = row["input"].as_str().unwrap();
         let expected: Value = serde_json::from_str(row["result"].as_str().unwrap()).unwrap();
-        let parsed = force_object(Value::Object(parse_str(input.as_bytes())));
+        let parsed = force_object(Value::Object(parse_str(input.as_bytes(), 1000)));
         assert_eq!(parsed, expected, "{input}");
         assert_eq!(
             parsed.as_object().unwrap().keys().collect::<Vec<_>>(),
@@ -202,7 +202,61 @@ fn parse_str_matches_php() {
 #[test]
 fn parse_str_turns_php_lists_into_json_arrays() {
     assert_eq!(
-        Value::Object(parse_str(b"a[]=1&a[]=2&b[x][]=3&c[0]=4&c[2]=5")),
+        Value::Object(parse_str(b"a[]=1&a[]=2&b[x][]=3&c[0]=4&c[2]=5", 1000)),
         json!({"a": ["1", "2"], "b": {"x": ["3"]}, "c": {"0": "4", "2": "5"}})
     );
+}
+
+#[test]
+fn parse_str_limits_match_php() {
+    let fixture = common::fixture("parse_str_limits.json");
+    let max_input_vars = usize::try_from(fixture["max_input_vars"].as_u64().unwrap()).unwrap();
+    for row in rows(&fixture["rows"]) {
+        let input = row["input"].as_str().unwrap();
+        let expected: Value = serde_json::from_str(row["result"].as_str().unwrap()).unwrap();
+        let parsed = force_object(Value::Object(parse_str(input.as_bytes(), max_input_vars)));
+        assert_eq!(parsed, expected, "{}", &input[..input.len().min(60)]);
+    }
+}
+
+#[test]
+fn parse_str_stops_at_max_input_vars_in_linear_time() {
+    let input = "a[]=1&".repeat(100_000);
+    let started = std::time::Instant::now();
+
+    let parsed = parse_str(input.as_bytes(), 1000);
+
+    assert_eq!(parsed["a"].as_array().unwrap().len(), 1000);
+    let big = parse_str(input.as_bytes(), usize::MAX);
+    assert_eq!(big["a"].as_array().unwrap().len(), 100_000);
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(2),
+        "{:?}",
+        started.elapsed()
+    );
+}
+
+#[test]
+fn parse_str_drops_an_append_after_the_largest_index() {
+    assert_eq!(
+        Value::Object(parse_str(b"a[9223372036854775807]=x&a[]=y", 1000)),
+        json!({"a": {"9223372036854775807": "x"}})
+    );
+}
+
+#[test]
+fn multipart_text_fields_follow_php_rules() {
+    let body = "preamble\r\n--XyZ\r\nContent-Disposition: form-data; name=\"a.b\"\r\n\r\n  one  \r\n\
+                --XyZ\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.txt\"\r\nContent-Type: text/plain\r\n\r\nskip\r\n\
+                --XyZ\r\ncontent-disposition: form-data; name=list[]\r\n\r\n\r\n\
+                --XyZ\r\nContent-Disposition: form-data; name=\"list[]\"\r\n\r\nline\r\nbreak\r\n--XyZ--\r\n";
+
+    let fields = parse_multipart_form_data(body.as_bytes(), "multipart/form-data; boundary=\"XyZ\"", 1000);
+
+    assert_eq!(
+        Value::Object(fields),
+        json!({"a_b": "  one  ", "list": ["", "line\r\nbreak"]})
+    );
+    assert!(parse_multipart_form_data(body.as_bytes(), "multipart/form-data; boundary=XyZ", 1).len() == 1);
+    assert!(parse_multipart_form_data(body.as_bytes(), "multipart/form-data", 1000).is_empty());
 }

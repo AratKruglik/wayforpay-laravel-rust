@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use crate::Error;
 use crate::php::json_encode;
 use crate::service::WayForPayService;
-use crate::service::webhook::{decode_webhook_payload, sapi_media_type};
+use crate::service::webhook::decode_webhook_payload;
 
 /// Handles WayForPay's `serviceUrl` callback. Register it in the `api` group, which has no CSRF check:
 ///
@@ -18,6 +18,17 @@ use crate::service::webhook::{decode_webhook_payload, sapi_media_type};
 ///
 /// It takes the raw request because the `Request` extractor rejects an invalid JSON body with its own 400 before the
 /// handler runs, while PHP treats such a body as empty and answers with the missing-field error.
+///
+/// Every body (JSON, form-urlencoded, multipart, anything else) is decoded from its raw bytes with PHP's rules, so
+/// input middleware such as `TrimStrings` and `ConvertEmptyStringsToNull` never change the payload: padded and empty
+/// strings reach the signature check and `WayForPayCallbackReceived` as sent. This matches the PHP fixtures, which
+/// were recorded with those middleware disabled (the default Testbench kernel would otherwise run them globally).
+/// Form and multipart bodies keep at most `SERVER_MAX_INPUT_VARS` fields (default 1000, PHP's `max_input_vars`).
+///
+/// Known differences from PHP:
+/// - An array in a signature field (`amount[]=1`) gives 403 here; PHP 500s on the "Array to string conversion" warning.
+/// - A listener that returns a WayForPay error surfaces as that framework error (`Error::Dispatch`), not PHP's 400.
+/// - JSON nested deeper than 128 levels is undecodable here (serde_json); PHP's `json_decode` allows 512.
 pub async fn webhook_controller(service: Inject<WayForPayService>, request: RawRequest) -> laravel::Result<Response> {
     let content_type = request
         .headers()
@@ -27,11 +38,8 @@ pub async fn webhook_controller(service: Inject<WayForPayService>, request: RawR
         .to_owned();
 
     let (mut parts, body) = request.into_parts();
-    // Only multipart needs the framework's parser; every other body is decoded from its bytes, which the framework
-    // reads without parsing (and within the route's body limit) once it no longer sees a JSON content type.
-    if sapi_media_type(&content_type) != "multipart/form-data" {
-        parts.headers.remove(header::CONTENT_TYPE);
-    }
+    // Without a content type the framework reads the bytes within the route's body limit and parses nothing.
+    parts.headers.remove(header::CONTENT_TYPE);
     let mut request = Request::from_http(laravel::axum::http::Request::from_parts(parts, body));
     request.load_input().await?;
 

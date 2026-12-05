@@ -38,6 +38,8 @@ Fixtures are written with `JSON_PRESERVE_ZERO_FRACTION`, so a PHP float `100.0` 
   `json_encode` is `json_encode($input)` without flags.
 - `parse_str.json`: `[{input, result}]`, where `result` is `json_encode` of `parse_str($input)` with
   `JSON_FORCE_OBJECT`, so PHP lists appear as objects keyed by index.
+- `parse_str_limits.json`: `{max_input_vars, rows: [{input, result}]}` like `parse_str.json`, for inputs past
+  `max_input_vars` and past the largest integer index.
 - `json_decode_strings.json`: `[{json, php_string}]`, where `php_string` is `(string) json_decode($json, true)` for
   integers at and beyond the i64 range.
 - `html.json`: `[{input, escaped}]`, where `escaped` is `htmlspecialchars($input, ENT_QUOTES, 'UTF-8')`.

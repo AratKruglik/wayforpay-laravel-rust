@@ -616,6 +616,16 @@ function webhookScenarios(): array
     $flatPayload = webhookPayload(['amount' => '100'], ['email', 'fee']);
     $s['form_urlencoded_json_key_with_equals'] = [$form, jsonBody($flatPayload) . '='];
     $s['form_urlencoded_json_key_with_equals_mangled_dots'] = [$form, jsonBody(webhookPayload()) . '='];
+    // Whitespace and empty strings reach the package untouched: the generator runs without TrimStrings and
+    // ConvertEmptyStringsToNull, which the default Testbench kernel would otherwise apply globally.
+    $padded = ['reason' => '  padded  ', 'cardType' => ''];
+    $s['json_padded_fields'] = [$json, jsonBody(webhookPayload($padded))];
+    $s['form_urlencoded_padded_fields'] = [$form, urlencodedBody($signedStrings($padded))];
+    $s['multipart_padded_fields'] = [$multipart, multipartBody($signedStrings($padded))];
+    $paddedSignatureField = ['authCode' => ' 541963 '];
+    $s['json_padded_signature_field'] = [$json, jsonBody(webhookPayload($paddedSignatureField))];
+    $s['form_urlencoded_padded_signature_field'] = [$form, urlencodedBody($signedStrings($paddedSignatureField))];
+    $s['multipart_padded_signature_field'] = [$multipart, multipartBody($signedStrings($paddedSignatureField))];
     $s['multipart'] = [$multipart, multipartBody($signedStrings())];
     $s['multipart_missing_field'] = [$multipart, multipartBody(array_diff_key($signedStrings(), ['transactionStatus' => true]))];
 
@@ -765,6 +775,24 @@ test('php parse_str', function () {
     }
 
     writeFixture('parse_str.json', $rows);
+    expect($rows)->not->toBeEmpty();
+});
+
+test('php parse_str limits', function () {
+    $inputs = [
+        str_repeat('a[]=1&', 1500),
+        str_repeat('=x&', 999) . 'b=1&c=2',
+        str_repeat('k&&', 999) . 'k1=1&k2=2',
+        'a[9223372036854775807]=x&a[]=y&a[b]=z',
+        'a[3]=x&a[]=y&a[1]=z&a[]=w',
+    ];
+    $rows = [];
+    foreach ($inputs as $input) {
+        @parse_str($input, $result);
+        $rows[] = ['input' => $input, 'result' => json_encode($result, JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)];
+    }
+
+    writeFixture('parse_str_limits.json', ['max_input_vars' => (int) ini_get('max_input_vars'), 'rows' => $rows]);
     expect($rows)->not->toBeEmpty();
 });
 

@@ -20,27 +20,186 @@ pub fn to_php_string(value: &Value) -> String {
 }
 
 /// PHP `parse_str($input, $result)`: the variable-name rules of `php_register_variable_ex` (leading spaces dropped,
-/// `.` and space in the base name become `_`, `a[b]` and `a[]` nest, an unclosed `[` becomes `_`). Nested PHP lists
-/// become JSON arrays; the top level stays an object, as `$request->all()` does.
-pub fn parse_str(input: &[u8]) -> Map<String, Value> {
-    let mut result = Map::new();
-    for pair in input.split(|&b| b == b'&').filter(|pair| !pair.is_empty()) {
+/// `.` and space in the base name become `_`, `a[b]` and `a[]` nest, an unclosed `[` becomes `_`). Like PHP it stops
+/// after `max_input_vars` pairs. Nested PHP lists become JSON arrays; the top level stays an object, as
+/// `$request->all()` does.
+pub fn parse_str(input: &[u8], max_input_vars: usize) -> Map<String, Value> {
+    let pairs = input.split(|&b| b == b'&').filter(|pair| !pair.is_empty()).map(|pair| {
         let (name, value) = match pair.iter().position(|&b| b == b'=') {
             Some(eq) => (&pair[..eq], &pair[eq + 1..]),
             None => (pair, &b""[..]),
         };
-        register_variable(&mut result, &url_decode(name), url_decode(value));
+        (url_decode(name), url_decode(value))
+    });
+    register_variables(pairs, max_input_vars)
+}
+
+/// The text fields of a `multipart/form-data` body as the PHP SAPI puts them in `$_POST` (rfc1867.c): file parts go
+/// to `$_FILES` and are skipped, names follow the `parse_str` rules, and at most `max_input_vars` fields count.
+pub fn parse_multipart_form_data(body: &[u8], content_type: &str, max_input_vars: usize) -> Map<String, Value> {
+    let Some(boundary) = multipart_boundary(content_type) else {
+        return Map::new();
+    };
+    let delimiter = [b"--", boundary.as_bytes()].concat();
+    let mut fields = Vec::new();
+    let mut rest = match find_bytes(body, &delimiter) {
+        Some(at) => &body[at + delimiter.len()..],
+        None => body,
+    };
+    let part_end = [b"\r\n", delimiter.as_slice()].concat();
+    while !rest.starts_with(b"--") {
+        let Some(part) = rest.strip_prefix(b"\r\n") else { break };
+        let Some(end) = find_bytes(part, &part_end) else { break };
+        let (headers, value) = match find_bytes(&part[..end], b"\r\n\r\n") {
+            Some(split) => (&part[..split], &part[split + 4..end]),
+            None => break,
+        };
+        if let Some(name) = form_data_name(headers) {
+            fields.push((name, String::from_utf8_lossy(value).into_owned()));
+        }
+        rest = &part[end + part_end.len()..];
     }
-    for value in result.values_mut() {
-        lists_to_arrays(value);
+    register_variables(fields.into_iter(), max_input_vars)
+}
+
+fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    haystack.windows(needle.len()).position(|window| window == needle)
+}
+
+/// The `boundary` parameter, unquoted, cut at `,` or `;` when unquoted, as rfc1867.c reads it.
+fn multipart_boundary(content_type: &str) -> Option<String> {
+    let after = &content_type[content_type.find("boundary")?..];
+    let value = &after[after.find('=')? + 1..];
+    let boundary = match value.strip_prefix('"') {
+        Some(quoted) => &quoted[..quoted.find('"')?],
+        None => value.split([',', ';']).next().unwrap_or_default(),
+    };
+    // shortcut: boundaries over RFC 2046's 70 bytes are refused (PHP accepts them) so the byte search stays linear.
+    (!boundary.is_empty() && boundary.len() <= 70).then(|| boundary.to_string())
+}
+
+/// The `name` of a `Content-Disposition: form-data` part that is not a file upload.
+fn form_data_name(headers: &[u8]) -> Option<String> {
+    let headers = String::from_utf8_lossy(headers);
+    let disposition = headers.split("\r\n").find_map(|line| {
+        let (name, value) = line.split_once(':')?;
+        name.trim().eq_ignore_ascii_case("content-disposition").then_some(value)
+    })?;
+    let mut name = None;
+    for param in disposition.split(';').map(str::trim) {
+        let Some((key, value)) = param.split_once('=') else {
+            continue;
+        };
+        let value = value.trim();
+        let value = value
+            .strip_prefix('"')
+            .and_then(|v| v.strip_suffix('"'))
+            .unwrap_or(value);
+        match key.trim().to_ascii_lowercase().as_str() {
+            "filename" => return None,
+            "name" => name = Some(value.to_string()),
+            _ => {}
+        }
     }
-    result
+    name
 }
 
 /// PHP `max_input_nesting_level`.
 const MAX_INPUT_NESTING_LEVEL: usize = 64;
 
-fn register_variable(result: &mut Map<String, Value>, name: &str, value: String) {
+/// A PHP array under construction: insertion-ordered, with O(1) lookup and PHP's next free index.
+struct PhpArray {
+    positions: std::collections::HashMap<String, usize>,
+    entries: Vec<(String, PhpValue)>,
+    /// `None` once the index passed `i64::MAX`, where PHP refuses `[]` appends.
+    next_index: Option<i64>,
+}
+
+enum PhpValue {
+    String(String),
+    Array(PhpArray),
+}
+
+impl PhpArray {
+    fn new() -> Self {
+        Self {
+            positions: std::collections::HashMap::new(),
+            entries: Vec::new(),
+            next_index: Some(0),
+        }
+    }
+
+    /// The slot for `key`, or for the next index when `key` is `None`; `None` when PHP drops the element.
+    fn slot(&mut self, key: Option<String>) -> Option<&mut PhpValue> {
+        let key = match key {
+            Some(key) => key,
+            None => self.next_index?.to_string(),
+        };
+        if is_php_integer_key(&key)
+            && let (Ok(index), Some(next)) = (key.parse::<i64>(), self.next_index)
+            && index >= next
+        {
+            self.next_index = index.checked_add(1);
+        }
+        let position = *self.positions.entry(key.clone()).or_insert_with(|| {
+            self.entries.push((key, PhpValue::String(String::new())));
+            self.entries.len() - 1
+        });
+        Some(&mut self.entries[position].1)
+    }
+
+    fn insert(&mut self, key: Option<String>, rest: &[Option<String>], value: String) {
+        let Some(slot) = self.slot(key) else { return };
+        let Some((next, rest)) = rest.split_first() else {
+            *slot = PhpValue::String(value);
+            return;
+        };
+        if !matches!(slot, PhpValue::Array(_)) {
+            *slot = PhpValue::Array(Self::new());
+        }
+        if let PhpValue::Array(child) = slot {
+            child.insert(next.clone(), rest, value);
+        }
+    }
+
+    fn into_map(self) -> Map<String, Value> {
+        self.entries
+            .into_iter()
+            .map(|(key, value)| (key, value.into_value()))
+            .collect()
+    }
+}
+
+impl PhpValue {
+    fn into_value(self) -> Value {
+        match self {
+            Self::String(s) => Value::String(s),
+            Self::Array(array) => {
+                let is_list = array
+                    .entries
+                    .iter()
+                    .enumerate()
+                    .all(|(i, (key, _))| *key == i.to_string());
+                let map = array.into_map();
+                if is_list && !map.is_empty() {
+                    Value::Array(map.into_iter().map(|(_, v)| v).collect())
+                } else {
+                    Value::Object(map)
+                }
+            }
+        }
+    }
+}
+
+fn register_variables(pairs: impl Iterator<Item = (String, String)>, max_input_vars: usize) -> Map<String, Value> {
+    let mut result = PhpArray::new();
+    for (name, value) in pairs.take(max_input_vars) {
+        register_variable(&mut result, &name, value);
+    }
+    result.into_map()
+}
+
+fn register_variable(result: &mut PhpArray, name: &str, value: String) {
     let name = name.trim_start_matches(' ');
     let (base, mut rest) = name.find('[').map_or((name, None), |i| (&name[..i], Some(&name[i..])));
     let mut base = base.replace([' ', '.'], "_");
@@ -69,41 +228,7 @@ fn register_variable(result: &mut Map<String, Value>, name: &str, value: String)
     if base.is_empty() {
         return;
     }
-    insert_variable(result, Some(base), &indices, value);
-}
-
-fn insert_variable(target: &mut Map<String, Value>, key: Option<String>, rest: &[Option<String>], value: String) {
-    let key = key.unwrap_or_else(|| next_index(target).to_string());
-    let Some((next, rest)) = rest.split_first() else {
-        target.insert(key, Value::String(value));
-        return;
-    };
-    let child = target.entry(key).or_insert(Value::Null);
-    if !child.is_object() {
-        *child = Value::Object(Map::new());
-    }
-    if let Value::Object(child) = child {
-        insert_variable(child, next.clone(), rest, value);
-    }
-}
-
-/// PHP's next free index of an array: one past its largest non-negative integer key.
-fn next_index(map: &Map<String, Value>) -> i64 {
-    map.keys()
-        .filter(|key| is_php_integer_key(key))
-        .filter_map(|key| key.parse::<i64>().ok())
-        .filter(|index| *index >= 0)
-        .max()
-        .map_or(0, |max| max + 1)
-}
-
-fn lists_to_arrays(value: &mut Value) {
-    if let Value::Object(map) = value {
-        map.values_mut().for_each(lists_to_arrays);
-        if map.keys().enumerate().all(|(i, key)| *key == i.to_string()) && !map.is_empty() {
-            *value = Value::Array(std::mem::take(map).into_iter().map(|(_, v)| v).collect());
-        }
-    }
+    result.insert(Some(base), &indices, value);
 }
 
 /// Whether PHP stores this array key as an integer (`ZEND_HANDLE_NUMERIC_STR`): canonical decimal within i64.
