@@ -29,7 +29,7 @@ WayForPay's documentation has no direct statement. Three documented facts imply 
 - The hold-timeout guard and injection of ADR 0007 apply to the token methods unchanged.
 - `HOLD_TIMEOUT_NOT_ALLOWED_MESSAGE` points to `hold_charge_with_token` and keeps the original text as its prefix.
 - `SignatureGenerator` is unchanged: `recToken` is never signed, and `generate_for_charge` appends card fields only when the payload has a `card` key.
-- `clientIpAddress` is sent only when the transaction has a `Client`. Without a request context (a queue or a command) it falls back to `127.0.0.1`, like the PHP console (ADR 0014). To send a meaningful address for fraud scoring, attach a `Client` and the IP captured when the token was created, or call from a request.
+- `clientIpAddress` is sent only when the transaction has a `Client`, and `Client` has no IP field: the value is the IP of the current request (ADR 0014) or, with no request context (a queue or a command), `127.0.0.1`, like the PHP console. The package cannot send an address captured earlier. To send a meaningful address for fraud scoring, attach a `Client` and charge from a request.
 
 ## Consequences
 
