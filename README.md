@@ -69,7 +69,7 @@ WAYFORPAY_HOLD_TIMEOUT=1728000
 | Variable | Default | Meaning |
 |---|---|---|
 | `WAYFORPAY_MERCHANT_ACCOUNT` | empty | Merchant login |
-| `WAYFORPAY_SECRET_KEY` | empty | Secret key for signatures and the recurring API |
+| `WAYFORPAY_SECRET_KEY` | empty | Secret key for signatures and the recurring API; an empty or whitespace-only key rejects every webhook |
 | `WAYFORPAY_MERCHANT_DOMAIN` | empty | Merchant domain name |
 | `WAYFORPAY_TIMEOUT` | `30` | HTTP timeout in whole seconds |
 | `WAYFORPAY_HOLD_TIMEOUT` | unset | Default `hold_timeout` in seconds for `hold()`, `hold_charge()` and the token hold, used when the transaction has none |
@@ -786,6 +786,7 @@ The port aims at the same wire behaviour. These are the places where it differs,
 - **Raw bodies, no `TrimStrings`.** The built-in handler decodes every body (JSON, form-urlencoded, multipart, other) from its raw bytes, so input middleware such as `TrimStrings` and `ConvertEmptyStringsToNull` never change the payload. Padded and empty strings reach the signature check and the event as sent. That matches the PHP fixtures, which were recorded with those middleware disabled; in a PHP application that keeps `TrimStrings` enabled the values may be trimmed before the signature check (not verified here).
 - **`parse_str` and field limit.** Form and multipart bodies are parsed with a port of PHP's `parse_str` rules and keep only the first `server.max_input_vars` fields (`SERVER_MAX_INPUT_VARS`, default 1000, like PHP's `max_input_vars`). In `a[-5]=x&a[]=y` PHP 8.3 and later gives the second value index `-4`; the port gives `0`.
 - **The multipart parser approximates PHP's `rfc1867`.** It accepts CRLF line endings only, looks for `boundary` case-sensitively, refuses boundaries longer than 70 bytes (PHP accepts them) and cuts a field name at a `;` even inside quotes.
+- **Empty secret key.** With an empty or whitespace-only `WAYFORPAY_SECRET_KEY` every webhook gets 403 `Invalid signature` and no event is dispatched, whereas PHP accepts a signature computed with the empty key. Outgoing requests are signed as before.
 - **JSON depth.** `json_decode`'s default depth of 512 is reproduced: a value may sit inside at most 511 arrays and objects, and deeper bodies are treated as invalid JSON, as in PHP.
 - **Queued listeners.** *Unverified:* a queued listener may fail to decode event data nested deeper than about 128 levels, the default recursion limit of the `serde_json` the framework uses. Inline listeners see the full 511 levels.
 - **Array-valued fields.** An array in a signed field other than `merchantSignature` answers 500 ("Array to string conversion"), as in PHP; an array `merchantSignature` counts as missing and answers 400.

@@ -206,4 +206,4 @@ A complete example is in the README's [Testing](README.md#testing) section.
 
 ## Behaviour that differs
 
-The README's [Differences from PHP](README.md#differences-from-php) section covers these in detail: the client IP is recorded by a middleware on the `web` and `api` groups only; form and multipart webhook bodies are read from their raw bytes and capped at `server.max_input_vars` fields; webhook JSON deeper than 511 levels is invalid; a response body that is not a JSON array or string is `Error::UnexpectedResponse`.
+The README's [Differences from PHP](README.md#differences-from-php) section covers these in detail: the client IP is recorded by a middleware on the `web` and `api` groups only; form and multipart webhook bodies are read from their raw bytes and capped at `server.max_input_vars` fields; webhook JSON deeper than 511 levels is invalid; a response body that is not a JSON array or string is `Error::UnexpectedResponse`; with an empty or whitespace-only secret key every webhook is rejected with 403 (PHP accepts a signature computed with the empty key), so test suites that sign webhooks with an empty secret now get 403.

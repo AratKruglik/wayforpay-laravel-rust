@@ -33,6 +33,39 @@ fn create_valid_webhook_data() -> Value {
     )
 }
 
+fn empty_secret_app() -> Application {
+    common::configure()
+        .with_envs([("WAYFORPAY_SECRET_KEY", "")])
+        .with_routing(|routing, _| {
+            routing.api(|route| {
+                route.post(
+                    "/wayforpay/callback",
+                    wayforpay_laravel::http::handlers::webhook::handle,
+                );
+            });
+        })
+        .create()
+}
+
+fn signed_with_empty_key() -> Value {
+    let mut data = json!({
+        "merchantAccount": "test_merch_n1",
+        "orderReference": "ORD123",
+        "amount": "100.00",
+        "currency": "UAH",
+        "authCode": "123456",
+        "cardPan": "4111****1111",
+        "transactionStatus": "Approved",
+        "reasonCode": "1100",
+    })
+    .as_object()
+    .unwrap()
+    .clone();
+    let signature = SignatureGenerator::new("").generate_for_service_url(&data);
+    data.insert("merchantSignature".into(), json!(signature));
+    Value::Object(data)
+}
+
 async fn assert_missing_field(app: &Application, data: Value, field: &str) {
     let service = app.resolve::<WayForPayService>().await;
     let err = service.handle_webhook(data).await.unwrap_err();
@@ -74,6 +107,33 @@ async fn webhook_throws_signature_mismatch_exception_for_invalid_signature(app: 
 
     assert!(matches!(err, Error::SignatureMismatch(_)));
     assert_eq!(err.to_string(), "Invalid webhook signature");
+}
+
+#[laravel::test(app = empty_secret_app)]
+async fn webhook_with_empty_secret_rejects_payload_signed_with_empty_key(app: Application) {
+    let events = event::fake();
+    let service = app.resolve::<WayForPayService>().await;
+
+    let err = service.handle_webhook(signed_with_empty_key()).await.unwrap_err();
+
+    assert!(matches!(err, Error::SignatureMismatch(_)), "{err:?}");
+    events.assert_not_dispatched::<WayForPayCallbackReceived>();
+}
+
+#[laravel::test(app = empty_secret_app)]
+async fn webhook_with_empty_secret_returns_403(app: Application) {
+    let events = event::fake();
+
+    let response = app
+        .post(common::WEBHOOK_PATH)
+        .header("content-type", "application/json")
+        .body(signed_with_empty_key().to_string())
+        .await;
+
+    response
+        .assert_forbidden()
+        .assert_exact_json(json!({"status": "error", "message": "Invalid signature"}));
+    events.assert_not_dispatched::<WayForPayCallbackReceived>();
 }
 
 #[laravel::test(app = common::create)]

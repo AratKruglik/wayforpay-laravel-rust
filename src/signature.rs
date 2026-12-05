@@ -76,8 +76,10 @@ impl SignatureGenerator {
     }
 
     /// Compares in constant time, like PHP `hash_equals`: only the lowercase hex that `generate` produces matches.
+    /// Unlike PHP, an empty or whitespace-only key never verifies: a signature anyone can compute proves nothing.
     pub fn verify(&self, params: &[Value], signature: &str) -> bool {
-        decode_lowercase_hex(signature).is_some_and(|tag| self.mac(params).verify_slice(&tag).is_ok())
+        !self.secret_key.trim().is_empty()
+            && decode_lowercase_hex(signature).is_some_and(|tag| self.mac(params).verify_slice(&tag).is_ok())
     }
 
     fn generate_from(&self, data: &Map<String, Value>, keys: &[&str]) -> String {

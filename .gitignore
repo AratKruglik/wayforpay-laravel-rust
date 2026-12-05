@@ -2,3 +2,4 @@
 **/*.rs.bk
 .superpowers/
 .DS_Store
+docs/plans/
