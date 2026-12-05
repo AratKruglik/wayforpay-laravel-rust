@@ -1,0 +1,107 @@
+use serde_json::{Value, json};
+
+use crate::Error;
+use crate::domain::object_without_nulls;
+use crate::domain::validate::{self, COUNTRY, invalid, is_match};
+
+/// Constructor arguments of [`Client`].
+#[derive(Debug, Clone, Default)]
+pub struct ClientInit {
+    pub name_first: Option<String>,
+    pub name_last: Option<String>,
+    pub email: Option<String>,
+    pub phone: Option<String>,
+    pub address: Option<String>,
+    pub city: Option<String>,
+    pub country: Option<String>,
+}
+
+/// PHP `Client`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Client {
+    name_first: Option<String>,
+    name_last: Option<String>,
+    email: Option<String>,
+    phone: Option<String>,
+    address: Option<String>,
+    city: Option<String>,
+    country: Option<String>,
+}
+
+impl Client {
+    pub fn new(init: ClientInit) -> Result<Self, Error> {
+        if let Some(email) = &init.email {
+            validate::assert_valid_email(email)?;
+        }
+        if let Some(phone) = &init.phone {
+            validate::assert_valid_phone(phone)?;
+        }
+        validate_string_length(init.name_first.as_deref(), "First name", 100)?;
+        validate_string_length(init.name_last.as_deref(), "Last name", 100)?;
+        if init
+            .country
+            .as_deref()
+            .is_some_and(|country| !is_match(&COUNTRY, country))
+        {
+            return Err(invalid("Country must be a 2-3 letter ISO code"));
+        }
+        Ok(Self {
+            name_first: init.name_first,
+            name_last: init.name_last,
+            email: init.email,
+            phone: init.phone,
+            address: init.address,
+            city: init.city,
+            country: init.country,
+        })
+    }
+
+    pub fn name_first(&self) -> Option<&str> {
+        self.name_first.as_deref()
+    }
+
+    pub fn name_last(&self) -> Option<&str> {
+        self.name_last.as_deref()
+    }
+
+    pub fn email(&self) -> Option<&str> {
+        self.email.as_deref()
+    }
+
+    pub fn phone(&self) -> Option<&str> {
+        self.phone.as_deref()
+    }
+
+    pub fn address(&self) -> Option<&str> {
+        self.address.as_deref()
+    }
+
+    pub fn city(&self) -> Option<&str> {
+        self.city.as_deref()
+    }
+
+    pub fn country(&self) -> Option<&str> {
+        self.country.as_deref()
+    }
+
+    pub fn to_array(&self) -> Value {
+        Value::Object(object_without_nulls([
+            ("clientFirstName", json!(self.name_first)),
+            ("clientLastName", json!(self.name_last)),
+            ("clientEmail", json!(self.email)),
+            ("clientPhone", json!(self.phone)),
+            ("clientAddress", json!(self.address)),
+            ("clientCity", json!(self.city)),
+            ("clientCountry", json!(self.country)),
+        ]))
+    }
+}
+
+fn validate_string_length(value: Option<&str>, field_name: &str, max_length: usize) -> Result<(), Error> {
+    match value {
+        Some(value) if value.len() > max_length => Err(invalid(format!(
+            "{field_name} is too long (max {max_length} characters)"
+        ))),
+        _ => Ok(()),
+    }
+}
