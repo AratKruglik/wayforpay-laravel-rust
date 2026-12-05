@@ -23,6 +23,55 @@ pub fn php_float_to_string(value: f64) -> String {
     zend_gcvt(value, Some(14), 'E')
 }
 
+/// PHP `(int) $value`.
+pub fn to_php_int(value: &Value) -> i64 {
+    match value {
+        Value::Null | Value::Bool(false) => 0,
+        Value::Bool(true) => 1,
+        Value::Number(n) => n
+            .as_i64()
+            .unwrap_or_else(|| float_to_php_int(n.as_f64().unwrap_or_default())),
+        Value::String(s) => string_to_php_int(s),
+        Value::Array(items) => i64::from(!items.is_empty()),
+        Value::Object(map) => i64::from(!map.is_empty()),
+    }
+}
+
+/// PHP `zend_dval_to_lval`: out-of-range floats wrap modulo 2^64.
+fn float_to_php_int(d: f64) -> i64 {
+    const TWO_POW_63: f64 = 9_223_372_036_854_775_808.0;
+    const TWO_POW_64: f64 = 18_446_744_073_709_551_616.0;
+    if !d.is_finite() {
+        return 0;
+    }
+    if (-TWO_POW_63..TWO_POW_63).contains(&d) {
+        return d as i64;
+    }
+    let mut wrapped = d % TWO_POW_64;
+    if wrapped < 0.0 {
+        wrapped += TWO_POW_64;
+    }
+    if wrapped >= TWO_POW_63 {
+        wrapped -= TWO_POW_64;
+    }
+    wrapped as i64
+}
+
+/// PHP `(int) $string`: the leading numeric prefix, saturating on overflow.
+fn string_to_php_int(s: &str) -> i64 {
+    static NUMERIC_PREFIX: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^[ \t\n\r\x0b\x0c]*([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)").unwrap()
+    });
+
+    let Some(captures) = NUMERIC_PREFIX.captures(s.as_bytes()) else {
+        return 0;
+    };
+    let number = std::str::from_utf8(&captures[1]).unwrap_or_default();
+    number
+        .parse::<i64>()
+        .unwrap_or_else(|_| number.parse::<f64>().map_or(0, |d| d as i64))
+}
+
 /// PHP `implode($sep, $values)`.
 pub fn implode(sep: &str, values: &[Value]) -> String {
     values.iter().map(to_php_string).collect::<Vec<_>>().join(sep)

@@ -24,6 +24,9 @@ pub enum Error {
     /// PHP `SignatureMismatchException`, a subclass of `WayForPayException`.
     #[error("{0}")]
     SignatureMismatch(String),
+    /// PHP `TypeError` from `parseResponse`, whose return type is `array|string`. See ADR 0015.
+    #[error("{0}")]
+    UnexpectedResponse(String),
     /// Transport failures that Laravel raises as `ConnectionException` and friends.
     #[error(transparent)]
     Http(#[from] laravel::http::client::Error),

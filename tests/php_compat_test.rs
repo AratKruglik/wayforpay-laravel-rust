@@ -3,7 +3,7 @@ mod common;
 use serde_json::{Value, json};
 use wayforpay_laravel::php::{
     filter_validate_email, filter_validate_url, htmlspecialchars, implode, json_encode, parse_url_scheme,
-    php_float_to_string, to_php_string,
+    php_float_to_string, to_php_int, to_php_string,
 };
 
 fn rows(value: &Value) -> &Vec<Value> {
@@ -125,4 +125,35 @@ fn parse_url_scheme_matches_php_parse_url() {
     assert_eq!(parse_url_scheme("//example.com"), None);
     assert_eq!(parse_url_scheme("example.com:80"), None);
     assert_eq!(parse_url_scheme("http:"), Some("http".to_string()));
+}
+
+#[test]
+fn to_php_int_casts_like_php() {
+    let cases: [(Value, i64); 22] = [
+        (json!(1101), 1101),
+        (json!(-5), -5),
+        (json!(1101.9), 1101),
+        (json!(-1.9), -1),
+        (json!(1e19), -8_446_744_073_709_551_616),
+        (json!(18_446_744_073_709_551_615_u64), 0),
+        (json!("1101"), 1101),
+        (json!(" \t1101abc"), 1101),
+        (json!("+7"), 7),
+        (json!("-7.9"), -7),
+        (json!("1e3"), 1000),
+        (json!(".5"), 0),
+        (json!("abc"), 0),
+        (json!(""), 0),
+        (json!("9999999999999999999"), i64::MAX),
+        (json!("-9999999999999999999"), i64::MIN),
+        (json!(true), 1),
+        (json!(false), 0),
+        (Value::Null, 0),
+        (json!([]), 0),
+        (json!([0]), 1),
+        (json!({"a": 1}), 1),
+    ];
+    for (input, expected) in cases {
+        assert_eq!(to_php_int(&input), expected, "(int) of {input}");
+    }
 }
