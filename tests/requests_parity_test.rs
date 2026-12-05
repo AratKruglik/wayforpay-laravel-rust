@@ -13,7 +13,7 @@ use wayforpay_laravel::domain::{
 use wayforpay_laravel::service::WayForPayService;
 use wayforpay_laravel::{Error, SignatureGenerator};
 
-/// Calls this port implements so far; Tasks 11-12 move their calls from `DEFERRED` into it.
+/// Calls this port implements so far; Task 12 moves its calls from `DEFERRED` into it.
 const IMPLEMENTED: &[&str] = &[
     "createInvoice",
     "removeInvoice",
@@ -31,11 +31,11 @@ const IMPLEMENTED: &[&str] = &[
     "resumeRecurring",
     "removeRecurring",
     "p2pAccount",
+    "getCurrencyRates",
 ];
 
-/// Calls owned by Tasks 11-12. A fixture whose call is in none of the three lists panics.
+/// Calls owned by Task 12. A fixture whose call is in none of the three lists panics.
 const DEFERRED: &[&str] = &[
-    "getCurrencyRates",
     "addPartner",
     "partnerInfo",
     "updatePartner",
@@ -185,6 +185,12 @@ async fn call(service: &WayForPayService, name: &str, args: &Value) -> Result<Va
             let transfer = account_transfer(&args["transfer"])?;
             service.p2p_account(&transfer).await
         }
+        "getCurrencyRates" => {
+            let rates = service
+                .get_currency_rates(args["orderDate"].as_i64().unwrap(), text("currency"))
+                .await?;
+            Ok(json!({"ratesDate": rates.rates_date(), "rates": rates.rates()}))
+        }
         "verifyCard" => {
             #[expect(
                 deprecated,
@@ -286,7 +292,7 @@ async fn requests_match_php() {
         checked += 1;
     }
 
-    assert_eq!(checked, 50, "request fixtures checked");
+    assert_eq!(checked, 72, "request fixtures checked");
 }
 
 fn transaction_with_client() -> Transaction {

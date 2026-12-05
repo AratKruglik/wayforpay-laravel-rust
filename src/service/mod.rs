@@ -13,6 +13,7 @@ use crate::php;
 use crate::signature::SignatureGenerator;
 
 mod charge;
+mod currency_rates;
 mod forms;
 mod invoice;
 mod operations;

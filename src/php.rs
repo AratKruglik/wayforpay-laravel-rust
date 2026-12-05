@@ -72,6 +72,21 @@ fn string_to_php_int(s: &str) -> i64 {
         .unwrap_or_else(|_| number.parse::<f64>().map_or(0, |d| d as i64))
 }
 
+/// PHP `is_numeric($value)` for a decoded JSON value: numbers, and strings in PHP numeric-string syntax (leading and
+/// trailing whitespace allowed, no hex).
+pub fn is_numeric(value: &Value) -> bool {
+    static NUMERIC_STRING: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"^[ \t\n\r\x0b\x0c]*[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[ \t\n\r\x0b\x0c]*\z")
+            .unwrap()
+    });
+
+    match value {
+        Value::Number(_) => true,
+        Value::String(s) => NUMERIC_STRING.is_match(s.as_bytes()),
+        _ => false,
+    }
+}
+
 /// PHP `implode($sep, $values)`.
 pub fn implode(sep: &str, values: &[Value]) -> String {
     values.iter().map(to_php_string).collect::<Vec<_>>().join(sep)
