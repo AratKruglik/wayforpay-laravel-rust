@@ -720,3 +720,122 @@ fn account_transfer_debug_info_masks_sensitive_data() {
     assert!(debug.contains(r#"okpo: "******78""#), "{debug}");
     assert!(!debug.contains(IBAN));
 }
+
+// Debug masking of init structs and token-holding DTOs
+
+const TOKEN: &str = "550e8400-e29b-41d4-a716-446655440000";
+
+fn masked_token() -> String {
+    format!("550e84{}0000", "*".repeat(TOKEN.len() - 10))
+}
+
+#[test]
+fn compensation_card_init_debug_masks_card_number_and_cvv() {
+    let init = CompensationCardInit {
+        card_number: "4111-1111-1111-1111".into(),
+        cvv: Some("123".into()),
+        ..Default::default()
+    };
+    let debug = format!("{init:?}");
+    assert!(debug.contains(r#"card_number: "************1111""#), "{debug}");
+    assert!(debug.contains(r#"cvv: Some("***")"#), "{debug}");
+    assert!(!debug.contains("4111"), "{debug}");
+    assert!(!debug.contains("123\""), "{debug}");
+}
+
+#[test]
+fn account_transfer_init_debug_masks_iban_and_okpo() {
+    let debug = format!("{:?}", base_transfer());
+    assert!(
+        debug.contains(&format!("iban: \"UA21{}6001\"", "*".repeat(21))),
+        "{debug}"
+    );
+    assert!(debug.contains(r#"okpo: "******78""#), "{debug}");
+    assert!(!debug.contains(IBAN), "{debug}");
+    assert!(!debug.contains("12345678"), "{debug}");
+}
+
+#[test]
+fn partner_init_debug_masks_compensation_card_token() {
+    let init = PartnerInit {
+        partner_code: "P001".into(),
+        compensation_card_token: Some(TOKEN.into()),
+        compensation_card: Some(card_only("4111111111111111").unwrap()),
+        ..Default::default()
+    };
+    let debug = format!("{init:?}");
+    assert!(debug.contains(&masked_token()), "{debug}");
+    assert!(!debug.contains(TOKEN), "{debug}");
+    assert!(!debug.contains("4111111111111111"), "{debug}");
+}
+
+#[test]
+fn partner_debug_masks_compensation_card_token() {
+    let partner = Partner::new(PartnerInit {
+        partner_code: "P001".into(),
+        site: "https://example.com".into(),
+        phone: "+380501234567".into(),
+        email: "test@example.com".into(),
+        compensation_card_token: Some(TOKEN.into()),
+        ..Default::default()
+    })
+    .unwrap();
+    let debug = format!("{partner:?}");
+    assert!(debug.contains(&masked_token()), "{debug}");
+    assert!(!debug.contains(TOKEN), "{debug}");
+}
+
+#[test]
+fn merchant_init_debug_masks_compensation_card_token() {
+    let init = MerchantInit {
+        site: "https://shop.com".into(),
+        compensation_card_token: Some(TOKEN.into()),
+        compensation_account: Some(account(IBAN, "12345678", "Test", None).unwrap()),
+        ..Default::default()
+    };
+    let debug = format!("{init:?}");
+    assert!(debug.contains(&masked_token()), "{debug}");
+    assert!(!debug.contains(TOKEN), "{debug}");
+    assert!(!debug.contains(IBAN), "{debug}");
+}
+
+#[test]
+fn merchant_debug_masks_compensation_card_token() {
+    let merchant = Merchant::new(MerchantInit {
+        site: "https://shop.com".into(),
+        phone: "+380501234567".into(),
+        email: "shop@example.com".into(),
+        compensation_card_token: Some(TOKEN.into()),
+        ..Default::default()
+    })
+    .unwrap();
+    let debug = format!("{merchant:?}");
+    assert!(debug.contains(&masked_token()), "{debug}");
+    assert!(!debug.contains(TOKEN), "{debug}");
+}
+
+#[test]
+fn debug_token_mask_does_not_panic_on_multibyte_tokens() {
+    let partner = Partner::new(PartnerInit {
+        partner_code: "P001".into(),
+        site: "https://example.com".into(),
+        phone: "+380501234567".into(),
+        email: "test@example.com".into(),
+        compensation_card_token: Some("ї".repeat(8)),
+        ..Default::default()
+    })
+    .unwrap();
+    let debug = format!("{partner:?}");
+    assert!(debug.contains("******"), "{debug}");
+    assert!(!debug.contains("їїїїї"), "{debug}");
+    assert!(
+        format!(
+            "{:?}",
+            MerchantInit {
+                compensation_card_token: Some("її".into()),
+                ..Default::default()
+            }
+        )
+        .contains("****")
+    );
+}

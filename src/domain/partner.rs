@@ -1,11 +1,13 @@
+use std::fmt;
+
 use serde_json::{Value, json};
 
 use crate::Error;
-use crate::domain::validate::{self, invalid, is_blank};
+use crate::domain::validate::{self, invalid, is_blank, mask_token};
 use crate::domain::{CompensationAccount, CompensationCard, object_without_nulls, union};
 
 /// Constructor arguments of [`Partner`].
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct PartnerInit {
     pub partner_code: String,
     pub site: String,
@@ -17,8 +19,44 @@ pub struct PartnerInit {
     pub compensation_card_token: Option<String>,
 }
 
+impl fmt::Debug for PartnerInit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PartnerInit")
+            .field("partner_code", &self.partner_code)
+            .field("site", &self.site)
+            .field("phone", &self.phone)
+            .field("email", &self.email)
+            .field("description", &self.description)
+            .field("compensation_card", &self.compensation_card)
+            .field("compensation_account", &self.compensation_account)
+            .field(
+                "compensation_card_token",
+                &self.compensation_card_token.as_deref().map(mask_token),
+            )
+            .finish()
+    }
+}
+
+impl fmt::Debug for Partner {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Partner")
+            .field("partner_code", &self.partner_code)
+            .field("site", &self.site)
+            .field("phone", &self.phone)
+            .field("email", &self.email)
+            .field("description", &self.description)
+            .field("compensation_card", &self.compensation_card)
+            .field("compensation_account", &self.compensation_account)
+            .field(
+                "compensation_card_token",
+                &self.compensation_card_token.as_deref().map(mask_token),
+            )
+            .finish()
+    }
+}
+
 /// PHP `Partner`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Partner {
     partner_code: String,
     site: String,

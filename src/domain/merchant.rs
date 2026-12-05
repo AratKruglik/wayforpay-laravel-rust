@@ -1,11 +1,13 @@
+use std::fmt;
+
 use serde_json::{Value, json};
 
 use crate::Error;
-use crate::domain::validate;
+use crate::domain::validate::{self, mask_token};
 use crate::domain::{CompensationAccount, CompensationCard, object_without_nulls, union};
 
 /// Constructor arguments of [`Merchant`].
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct MerchantInit {
     pub site: String,
     pub phone: String,
@@ -16,8 +18,42 @@ pub struct MerchantInit {
     pub compensation_card_token: Option<String>,
 }
 
+impl fmt::Debug for MerchantInit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MerchantInit")
+            .field("site", &self.site)
+            .field("phone", &self.phone)
+            .field("email", &self.email)
+            .field("description", &self.description)
+            .field("compensation_card", &self.compensation_card)
+            .field("compensation_account", &self.compensation_account)
+            .field(
+                "compensation_card_token",
+                &self.compensation_card_token.as_deref().map(mask_token),
+            )
+            .finish()
+    }
+}
+
+impl fmt::Debug for Merchant {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Merchant")
+            .field("site", &self.site)
+            .field("phone", &self.phone)
+            .field("email", &self.email)
+            .field("description", &self.description)
+            .field("compensation_card", &self.compensation_card)
+            .field("compensation_account", &self.compensation_account)
+            .field(
+                "compensation_card_token",
+                &self.compensation_card_token.as_deref().map(mask_token),
+            )
+            .finish()
+    }
+}
+
 /// PHP `Merchant`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Merchant {
     site: String,
     phone: String,

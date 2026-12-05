@@ -7,13 +7,25 @@ use crate::domain::object_without_nulls;
 use crate::domain::validate::{self, mask_card_number, strip_non_digits};
 
 /// Constructor arguments of [`CompensationCard`].
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct CompensationCardInit {
     pub card_number: String,
     pub exp_month: Option<String>,
     pub exp_year: Option<String>,
     pub cvv: Option<String>,
     pub holder_name: Option<String>,
+}
+
+impl fmt::Debug for CompensationCardInit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CompensationCardInit")
+            .field("card_number", &mask_card_number(&strip_non_digits(&self.card_number)))
+            .field("exp_month", &self.exp_month)
+            .field("exp_year", &self.exp_year)
+            .field("cvv", &self.cvv.as_ref().map(|_| "***"))
+            .field("holder_name", &self.holder_name)
+            .finish()
+    }
 }
 
 /// PHP `CompensationCard`. `Debug` masks the number and the CVV like `__debugInfo`.

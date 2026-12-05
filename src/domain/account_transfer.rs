@@ -7,7 +7,7 @@ use crate::domain::validate::{self, invalid, is_blank};
 use crate::domain::{CompensationAccount, object_without_nulls};
 
 /// Constructor arguments of [`AccountTransfer`].
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct AccountTransferInit {
     pub order_reference: String,
     pub amount: f64,
@@ -20,6 +20,24 @@ pub struct AccountTransferInit {
     pub recipient_last_name: Option<String>,
     pub recipient_phone: Option<String>,
     pub recipient_email: Option<String>,
+}
+
+impl fmt::Debug for AccountTransferInit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AccountTransferInit")
+            .field("order_reference", &self.order_reference)
+            .field("amount", &self.amount)
+            .field("currency", &self.currency)
+            .field("iban", &CompensationAccount::mask_iban(&self.iban))
+            .field("okpo", &CompensationAccount::mask_okpo(&self.okpo))
+            .field("account_name", &self.account_name)
+            .field("description", &self.description)
+            .field("service_url", &self.service_url)
+            .field("recipient_last_name", &self.recipient_last_name)
+            .field("recipient_phone", &self.recipient_phone)
+            .field("recipient_email", &self.recipient_email)
+            .finish()
+    }
 }
 
 /// PHP `AccountTransfer`. `Debug` masks IBAN and OKPO like `__debugInfo`.

@@ -3,7 +3,7 @@ use std::fmt;
 use serde_json::{Value, json};
 
 use crate::Error;
-use crate::domain::validate::{CARD_TOKEN, invalid, is_blank, is_match};
+use crate::domain::validate::{CARD_TOKEN, invalid, is_blank, is_match, mask_token};
 
 /// PHP `CardToken`. `Debug` masks the token like `__debugInfo`.
 #[derive(Clone, PartialEq)]
@@ -35,23 +35,12 @@ impl CardToken {
     pub fn to_array(&self) -> Value {
         json!({"recToken": self.rec_token})
     }
-
-    fn masked(&self) -> String {
-        let length = self.rec_token.len();
-        if length <= 10 {
-            return "*".repeat(length);
-        }
-        format!(
-            "{}{}{}",
-            &self.rec_token[..6],
-            "*".repeat(length - 10),
-            &self.rec_token[length - 4..]
-        )
-    }
 }
 
 impl fmt::Debug for CardToken {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("CardToken").field("rec_token", &self.masked()).finish()
+        f.debug_struct("CardToken")
+            .field("rec_token", &mask_token(&self.rec_token))
+            .finish()
     }
 }

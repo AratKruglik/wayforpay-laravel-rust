@@ -72,6 +72,22 @@ pub(crate) fn mask_card_number(clean: &str) -> String {
     format!("{}{}", "*".repeat(tail), &clean[tail..])
 }
 
+/// Masks a token like PHP `CardToken::maskToken`: all `*` up to 10 bytes, else first 6 bytes, `*`, last 4 bytes.
+/// Works on bytes without slicing the `str`, so unvalidated multi-byte input cannot panic.
+pub(crate) fn mask_token(token: &str) -> String {
+    let bytes = token.as_bytes();
+    let length = bytes.len();
+    if length <= 10 {
+        return "*".repeat(length);
+    }
+    format!(
+        "{}{}{}",
+        String::from_utf8_lossy(&bytes[..6]),
+        "*".repeat(length - 10),
+        String::from_utf8_lossy(&bytes[length - 4..])
+    )
+}
+
 pub fn assert_valid_order_reference(order_reference: &str) -> Result<(), Error> {
     if is_blank(order_reference) {
         return Err(invalid("Order reference cannot be empty"));
