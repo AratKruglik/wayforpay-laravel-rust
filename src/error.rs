@@ -14,12 +14,13 @@ pub enum Error {
     /// PHP `LogicException`.
     #[error("{0}")]
     Logic(String),
-    /// PHP `WayForPayException`.
+    /// PHP `WayForPayException`. `source` is PHP's `getPrevious()`.
     #[error("{message}")]
     WayForPay {
         message: String,
         reason_code: Option<ReasonCode>,
         response_data: Value,
+        source: Option<Box<dyn std::error::Error + Send + Sync>>,
     },
     /// PHP `SignatureMismatchException`, a subclass of `WayForPayException`.
     #[error("{0}")]

@@ -61,10 +61,10 @@ fn parse_currency_rates_response(response: &Response) -> Result<Value, Error> {
             message: "API request failed".into(),
             reason_code: None,
             response_data: status_and_body(),
+            source: None,
         });
     }
 
-    // A body that serde_json cannot read (for example `1e400`, which PHP decodes to INF) is malformed here.
     let json = match response.json::<Value>() {
         Ok(json @ (Value::Object(_) | Value::Array(_))) => json,
         _ => {
@@ -72,6 +72,7 @@ fn parse_currency_rates_response(response: &Response) -> Result<Value, Error> {
                 message: "Malformed currency rates response".into(),
                 reason_code: None,
                 response_data: status_and_body(),
+                source: out_of_range_number_cause(&response.text()),
             });
         }
     };
@@ -86,10 +87,23 @@ fn parse_currency_rates_response(response: &Response) -> Result<Value, Error> {
             message,
             reason_code: raw_code.and_then(|code| ReasonCode::try_from_i64(php::to_php_int(code))),
             response_data: json,
+            source: None,
         });
     }
 
     Ok(json)
+}
+
+/// PHP decodes `1e400` to INF, which `CurrencyRates` then rejects with an `InvalidArgumentException` that becomes the
+/// previous exception. serde_json fails on such a number instead, so that failure stands in for the INF rate.
+fn out_of_range_number_cause(body: &str) -> Option<Box<dyn std::error::Error + Send + Sync>> {
+    let failure = serde_json::from_str::<Value>(body).err()?;
+    let out_of_range = failure.to_string().starts_with("number out of range");
+    out_of_range.then(|| {
+        Box::from(Error::InvalidArgument(
+            "Currency rate value must be a finite non-negative float".into(),
+        ))
+    })
 }
 
 fn build_currency_rates(json: Value, currency: Option<&str>) -> Result<CurrencyRates, Error> {
@@ -103,6 +117,7 @@ fn build_currency_rates(json: Value, currency: Option<&str>) -> Result<CurrencyR
             message: "Missing or invalid RATESDATE in currency rates response".into(),
             reason_code: Some(ReasonCode::Ok),
             response_data: json,
+            source: None,
         });
     };
 
@@ -114,10 +129,11 @@ fn build_currency_rates(json: Value, currency: Option<&str>) -> Result<CurrencyR
             .unwrap_or_default();
     }
 
-    CurrencyRates::new(rates_date, rates).map_err(|_| Error::WayForPay {
+    CurrencyRates::new(rates_date, rates).map_err(|invalid| Error::WayForPay {
         message: "Malformed currency rates response".into(),
         reason_code: None,
         response_data: json,
+        source: Some(Box::new(invalid)),
     })
 }
 
@@ -148,5 +164,6 @@ fn invalid_rates(json: &Value) -> Error {
         message: "Invalid RATES in currency rates response".into(),
         reason_code: None,
         response_data: json.clone(),
+        source: None,
     }
 }

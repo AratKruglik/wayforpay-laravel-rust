@@ -143,7 +143,11 @@ match WayForPay::refund(reference, 50.0, "UAH", "comment").await {
 | `ConnectionException` | `Error::Http(..)` |
 | an exception thrown by an event listener | `Error::Dispatch(..)`, or the WayForPay error itself when the listener returns one |
 
-`getPrevious()` has no counterpart.
+`getPrevious()` is `std::error::Error::source()`, which `Error::WayForPay` fills where PHP passes a previous exception (a malformed currency rates response):
+
+```rust
+let cause = std::error::Error::source(&error).and_then(|source| source.downcast_ref::<Error>());
+```
 
 ## Webhooks and events
 

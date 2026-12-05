@@ -63,9 +63,16 @@ fn wayforpay(err: Error) -> (String, Option<ReasonCode>, Value) {
             message,
             reason_code,
             response_data,
+            ..
         } => (message, reason_code, response_data),
         other => panic!("expected Error::WayForPay, got {other:?}"),
     }
+}
+
+fn previous_of(err: &Error) -> &Error {
+    std::error::Error::source(err)
+        .and_then(|source| source.downcast_ref::<Error>())
+        .expect("the error carries an Error as its cause, like PHP's getPrevious()")
 }
 
 async fn failure_of(app: &Application, response: Value) -> (String, Option<ReasonCode>, Value) {
@@ -234,11 +241,17 @@ async fn a_non_numeric_rate_value_throws_way_for_pay_exception(app: Application)
 
 #[laravel::test(app = common::create)]
 async fn a_malformed_currency_code_that_survives_normalization_is_rethrown_as_way_for_pay_exception(app: Application) {
-    let (message, reason_code, response_data) = failure_of(
-        &app,
-        json!({"REASONCODE": 1100, "REASON": "OK", "RATESDATE": 1519115604, "RATES": {"US": 1.0}}),
-    )
-    .await;
+    let _http = fake(json!({"REASONCODE": 1100, "REASON": "OK", "RATESDATE": 1519115604, "RATES": {"US": 1.0}}));
+    let service = app.resolve::<WayForPayService>().await;
+    let err = service.get_currency_rates(1519885604, None).await.unwrap_err();
+
+    match previous_of(&err) {
+        Error::InvalidArgument(message) => {
+            assert_eq!(message, "Currency rate key must be a 3-letter uppercase code")
+        }
+        other => panic!("expected Error::InvalidArgument as the cause, got {other:?}"),
+    }
+    let (message, reason_code, response_data) = wayforpay(err);
 
     assert_eq!(message, "Malformed currency rates response");
     assert_eq!(reason_code, None);
@@ -365,7 +378,15 @@ async fn infinite_rate_value_in_raw_response_throws_way_for_pay_exception(app: A
     );
     let service = app.resolve::<WayForPayService>().await;
 
-    let (message, ..) = wayforpay(service.get_currency_rates(1519885604, None).await.unwrap_err());
+    let err = service.get_currency_rates(1519885604, None).await.unwrap_err();
+
+    match previous_of(&err) {
+        Error::InvalidArgument(message) => {
+            assert_eq!(message, "Currency rate value must be a finite non-negative float")
+        }
+        other => panic!("expected Error::InvalidArgument as the cause, got {other:?}"),
+    }
+    let (message, ..) = wayforpay(err);
 
     assert_eq!(message, "Malformed currency rates response");
 }

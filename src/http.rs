@@ -31,6 +31,7 @@ pub(crate) fn parse_response(
             message: format!("{error_prefix} request failed"),
             reason_code: None,
             response_data: json!({"status": response.status().as_u16(), "body": response.text()}),
+            source: None,
         });
     }
 
@@ -54,6 +55,7 @@ pub(crate) fn parse_response(
             message,
             reason_code: Some(code),
             response_data: json,
+            source: None,
         });
     }
 
@@ -66,6 +68,7 @@ pub(crate) fn parse_response(
                     message: format!("Failed to retrieve {key} from API response"),
                     reason_code,
                     response_data: json,
+                    source: None,
                 });
             }
             None => return Err(unexpected()),
@@ -121,6 +124,7 @@ mod tests {
                 message,
                 reason_code,
                 response_data,
+                ..
             } => (message, reason_code, response_data),
             other => panic!("expected Error::WayForPay, got {other:?}"),
         }

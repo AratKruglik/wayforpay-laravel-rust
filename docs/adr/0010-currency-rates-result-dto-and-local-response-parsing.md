@@ -43,6 +43,7 @@ The `CURRENCY_RATES` response is unlike the other operations (wiki: <https://wik
 | non-positive `order_date` | `Error::InvalidArgument`, nothing sent |
 | non-JSON 200 body | `Error::WayForPay` |
 
+- A response that `CurrencyRates::new` rejects, or that holds a number serde_json cannot read (`1e400`, which PHP decodes to INF), becomes `Error::WayForPay` with the message `Malformed currency rates response`, and its `source()` is the `Error::InvalidArgument` that stands for the one PHP passes to `WayForPayException` as `previous`.
 - `generate_for_currency_rates` signs `[merchantAccount, orderDate]` only; the currency is never signed.
 - WayForPay does not sign the response. Trust rests on TLS alone, unlike webhooks.
 

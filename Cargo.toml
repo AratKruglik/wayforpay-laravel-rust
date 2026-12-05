@@ -8,7 +8,7 @@ description = "WayForPay payment gateway integration for Laravel Rust."
 readme = "README.md"
 keywords = ["wayforpay", "payments", "laravel"]
 categories = ["web-programming", "api-bindings"]
-exclude = ["/tools", "/.github", "/.superpowers", "/tests/fixtures", "/docs/superpowers"]
+exclude = ["/tools", "/.github", "/.superpowers", "/docs/superpowers"]
 
 [lib]
 name = "wayforpay_laravel"

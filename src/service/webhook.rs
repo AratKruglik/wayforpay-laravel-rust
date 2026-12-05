@@ -53,6 +53,7 @@ impl WayForPayService {
                     message: format!("Missing required webhook field: {field}"),
                     reason_code: None,
                     response_data: json!({}),
+                    source: None,
                 });
             }
         }
@@ -103,10 +104,12 @@ fn listener_error(error: laravel::Error) -> Error {
             message,
             reason_code,
             response_data,
+            ..
         }) => Error::WayForPay {
             message: message.clone(),
             reason_code: *reason_code,
             response_data: response_data.clone(),
+            source: None,
         },
         Some(Error::SignatureMismatch(message)) => Error::SignatureMismatch(message.clone()),
         _ => Error::Dispatch(error),

@@ -35,6 +35,7 @@ fn way_for_pay_exception_exposes_reason_code_and_response_data() {
         message: "Declined by Bank".into(),
         reason_code: Some(ReasonCode::DeclinedByIssuer),
         response_data: response.clone(),
+        source: None,
     };
 
     assert_eq!(error.to_string(), "Declined by Bank");
@@ -49,6 +50,7 @@ fn way_for_pay_exception_defaults_to_no_reason_code_and_empty_response_data() {
         message: "API request failed".into(),
         reason_code: None,
         response_data: json!({}),
+        source: None,
     };
 
     assert_eq!(error.reason_code(), None);
