@@ -7,6 +7,7 @@ use crate::enums::ReasonCode;
 /// `laravel::Error` already converts from any `std::error::Error`, so `?` turns this into a
 /// `laravel::Error` without a dedicated `From` impl (which would overlap that blanket impl).
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     /// PHP `InvalidArgumentException`.
     #[error("{0}")]
