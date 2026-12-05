@@ -34,6 +34,6 @@ Its `Debug` output hides the secret key. A field missing from the map counts as 
 
 ## Consequences
 
-- The field order of each operation is explicit and checked against `tests/fixtures/signatures.json`, which the PHP generator produced.
+- The field order of each operation is explicit and checked against `tests/fixtures/signatures.json`, recorded from the PHP package.
 - Fields that WayForPay does not sign (`merchantTransactionType`, `holdTimeout`, `recToken`) never reach the generator, so adding them to a request cannot change a signature (ADR 0007, ADR 0008).
 - Duplicated field lists across methods are intentional: each operation has its own list in the WayForPay documentation.

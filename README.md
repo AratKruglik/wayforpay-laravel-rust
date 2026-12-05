@@ -792,11 +792,11 @@ The port aims at the same wire behaviour. These are the places where it differs,
 
 **Parity fixtures**
 
-- The fixtures in `tests/fixtures` were generated with PHP 8.5, and the CI job that regenerates them runs PHP 8.5 too. The Composer lock still resolves for PHP 8.2 (`config.platform.php`), the lowest version the PHP package supports.
+- The fixtures in `tests/fixtures` were recorded once from the PHP package 3.2.0 (on PHP 8.5) and are frozen: they are not regenerated and never edited by hand.
 
 ## Parity with PHP
 
-Behaviour is checked against fixtures that the PHP package itself generates in `tools/parity`; see [`tools/parity/README.md`](tools/parity/README.md). The port also carries the PHP test suite, one Rust test per PHP test (PHP's `settle` non-`Product` test is the one without a counterpart, see ADR 0011).
+Behaviour is checked against fixtures recorded from the PHP package 3.2.0 itself and kept frozen in `tests/fixtures`. The port also carries the PHP test suite, one Rust test per PHP test (PHP's `settle` non-`Product` test is the one without a counterpart, see ADR 0011).
 
 ## Architecture decisions
 

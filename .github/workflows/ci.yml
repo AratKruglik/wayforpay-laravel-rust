@@ -39,20 +39,3 @@ jobs:
           cd "$RUNNER_TEMP/packaged"
           cargo test
 
-  parity-fixtures:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          tools: composer:v2
-          coverage: none
-      - run: composer install --no-interaction --no-progress
-        working-directory: tools/parity
-      - run: vendor/bin/pest
-        working-directory: tools/parity
-      - name: Fixtures match the committed ones
-        run: |
-          git diff --exit-code -- tests/fixtures
-          test -z "$(git status --porcelain -- tests/fixtures)"

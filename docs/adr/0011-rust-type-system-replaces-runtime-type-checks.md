@@ -7,7 +7,7 @@ The PHP package accepts untyped arrays where a list of `Product` objects is mean
 - `Transaction::setProducts(array $products)` throws `InvalidArgumentException('All items must be instances of Product')` for any element that is not a `Product`.
 - `WayForPayService::settle(.., ?array $products)` throws the same exception for a non-product item in `$products`.
 
-The fixture `tests/fixtures/requests/settle_error_non_product.json`, which the PHP generator produced, records the second case.
+The fixture `tests/fixtures/requests/settle_error_non_product.json`, recorded from the PHP package, records the second case.
 
 ## Decision
 
