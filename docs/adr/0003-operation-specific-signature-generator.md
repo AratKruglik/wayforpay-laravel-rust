@@ -26,7 +26,7 @@ WayForPay authenticates requests with an HMAC-MD5 signature over an ordered list
 `SignatureGenerator` (`src/signature.rs`) holds the secret key and offers:
 
 - `generate(&self, params: &[Value]) -> String`: joins the values with `;` using PHP's string conversion (`php::to_php_string`, `php::implode`) and returns the lowercase hex HMAC-MD5 (the `hmac` and `md-5` crates).
-- `verify(&self, params: &[Value], signature: &str) -> bool`: compares in constant time and accepts only lowercase hex, like PHP's `hash_equals` against `hash_hmac`'s output.
+- `verify(&self, params: &[Value], signature: &str) -> bool`: compares in constant time and accepts only lowercase hex, like PHP's `hash_equals` against `hash_hmac`'s output. An empty or whitespace-only key never verifies, a deliberate deviation from PHP (fail closed).
 - One `generate_for_*` method per operation (`generate_for_purchase`, `generate_for_refund`, `generate_for_charge`, `generate_for_service_url`, the MMS ones and so on), each taking the request as a `serde_json::Map` and picking the fields in the documented order.
 - `generate_response_signature(order_reference, status, time)` for the webhook acknowledgment.
 
