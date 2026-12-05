@@ -12,6 +12,7 @@ pub struct Product {
 }
 
 impl Product {
+    /// Builds the product, validating every field as PHP's constructor does.
     pub fn new(name: impl Into<String>, price: f64, count: i64) -> Result<Self, Error> {
         let name = name.into();
         if is_blank(&name) {
@@ -29,18 +30,22 @@ impl Product {
         Ok(Self { name, price, count })
     }
 
+    /// The name.
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// The price.
     pub fn price(&self) -> f64 {
         self.price
     }
 
+    /// The count.
     pub fn count(&self) -> i64 {
         self.count
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         json!({"name": self.name, "price": self.price, "count": self.count})
     }

@@ -9,12 +9,19 @@ use crate::domain::{CompensationAccount, CompensationCard, object_without_nulls,
 /// Constructor arguments of [`Merchant`].
 #[derive(Clone, Default)]
 pub struct MerchantInit {
+    /// The merchant site.
     pub site: String,
+    /// The phone.
     pub phone: String,
+    /// The email.
     pub email: String,
+    /// The description, if set.
     pub description: Option<String>,
+    /// The compensation card, if set.
     pub compensation_card: Option<CompensationCard>,
+    /// The compensation account, if set.
     pub compensation_account: Option<CompensationAccount>,
+    /// The compensation card token, if set.
     pub compensation_card_token: Option<String>,
 }
 
@@ -65,6 +72,7 @@ pub struct Merchant {
 }
 
 impl Merchant {
+    /// Builds the merchant, validating every field as PHP's constructor does.
     pub fn new(init: MerchantInit) -> Result<Self, Error> {
         validate::validate_url(&init.site, "Site")?;
         validate::validate_phone(&init.phone)?;
@@ -80,34 +88,42 @@ impl Merchant {
         })
     }
 
+    /// The merchant site.
     pub fn site(&self) -> &str {
         &self.site
     }
 
+    /// The phone.
     pub fn phone(&self) -> &str {
         &self.phone
     }
 
+    /// The email.
     pub fn email(&self) -> &str {
         &self.email
     }
 
+    /// The description, if set.
     pub fn description(&self) -> Option<&str> {
         self.description.as_deref()
     }
 
+    /// The compensation card, if set.
     pub fn compensation_card(&self) -> Option<&CompensationCard> {
         self.compensation_card.as_ref()
     }
 
+    /// The compensation account, if set.
     pub fn compensation_account(&self) -> Option<&CompensationAccount> {
         self.compensation_account.as_ref()
     }
 
+    /// The compensation card token, if set.
     pub fn compensation_card_token(&self) -> Option<&str> {
         self.compensation_card_token.as_deref()
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         let mut data = object_without_nulls([
             ("site", json!(self.site)),

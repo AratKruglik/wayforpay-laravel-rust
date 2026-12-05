@@ -35,6 +35,7 @@ impl WayForPayService {
         self.handle_webhook(decode_webhook_payload(request, content_type)).await
     }
 
+    /// Verifies a decoded webhook payload, dispatches the event and builds the signed acknowledgment.
     pub async fn handle_webhook(&self, data: Value) -> Result<Value, Error> {
         let empty = Map::new();
         // PHP takes `array $data`; a JSON list has only integer keys, so it lacks every required field.
@@ -101,15 +102,49 @@ fn listener_error(error: laravel::Error) -> Error {
             message,
             reason_code,
             response_data,
-            ..
+            source,
         }) => Error::WayForPay {
             message: message.clone(),
             reason_code: *reason_code,
             response_data: response_data.clone(),
-            source: None,
+            source: source
+                .is_some()
+                .then(|| Box::new(ListenerCause(error.clone())) as Box<dyn std::error::Error + Send + Sync>),
         },
         Some(Error::SignatureMismatch(message)) => Error::SignatureMismatch(message.clone()),
         _ => Error::Dispatch(error),
+    }
+}
+
+// The cause of a listener's `Error::WayForPay`, which cannot be cloned: it reads the cause through the shared error.
+struct ListenerCause(laravel::Error);
+
+impl ListenerCause {
+    fn cause(&self) -> &(dyn std::error::Error + Send + Sync + 'static) {
+        match self.0.downcast_ref::<Error>() {
+            Some(Error::WayForPay {
+                source: Some(source), ..
+            }) => &**source,
+            _ => unreachable!("a ListenerCause is built only from a WayForPay error that has a source"),
+        }
+    }
+}
+
+impl std::fmt::Display for ListenerCause {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self.cause(), formatter)
+    }
+}
+
+impl std::fmt::Debug for ListenerCause {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(self.cause(), formatter)
+    }
+}
+
+impl std::error::Error for ListenerCause {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.cause().source()
     }
 }
 
@@ -237,6 +272,7 @@ mod tests {
     use serde_json::json;
 
     use super::WayForPayService;
+    use crate::Error;
     use crate::config::WayForPayConfig;
     use crate::signature::SignatureGenerator;
     use crate::test_support::fixture;
@@ -275,6 +311,29 @@ mod tests {
                 row["expected"]
             )
         );
+    }
+
+    #[test]
+    fn listener_error_keeps_the_cause_chain() {
+        let cause = Error::InvalidArgument("deepest".into());
+        let listener = Error::WayForPay {
+            message: "listener failed".into(),
+            reason_code: None,
+            response_data: json!({"a": 1}),
+            source: Some(Box::new(Error::WayForPay {
+                message: "inner".into(),
+                reason_code: None,
+                response_data: json!({}),
+                source: Some(Box::new(cause)),
+            })),
+        };
+
+        let error = super::listener_error(laravel::Error::from(listener));
+
+        assert_eq!(error.to_string(), "listener failed");
+        let first = std::error::Error::source(&error).unwrap();
+        assert_eq!(first.to_string(), "inner");
+        assert_eq!(first.source().unwrap().to_string(), "deepest");
     }
 
     #[test]

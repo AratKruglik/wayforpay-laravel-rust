@@ -10,6 +10,7 @@ use crate::php::{implode, to_php_string};
 
 const MISSING: &Value = &Value::Null;
 
+/// Signs requests and verifies webhooks with HMAC_MD5 (ADR 0003).
 pub struct SignatureGenerator {
     secret_key: String,
 }
@@ -50,6 +51,7 @@ fn decode_lowercase_hex(hex: &str) -> Option<Vec<u8>> {
 }
 
 impl SignatureGenerator {
+    /// Builds a generator that signs with the given secret key.
     pub fn new(secret_key: impl Into<String>) -> Self {
         Self {
             secret_key: secret_key.into(),
@@ -63,6 +65,7 @@ impl SignatureGenerator {
         mac
     }
 
+    /// Signs the given values joined with `;`.
     pub fn generate(&self, params: &[Value]) -> String {
         self.mac(params)
             .finalize()
@@ -103,26 +106,32 @@ impl SignatureGenerator {
         .collect()
     }
 
+    /// Signs the purchase payload.
     pub fn generate_for_purchase(&self, data: &Map<String, Value>) -> String {
         self.generate_with_products(data, Self::order_header(data))
     }
 
+    /// Signs the refund payload.
     pub fn generate_for_refund(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "orderReference", "amount", "currency"])
     }
 
+    /// Signs the check status payload.
     pub fn generate_for_check_status(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "orderReference"])
     }
 
+    /// Signs the currency rates payload.
     pub fn generate_for_currency_rates(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "orderDate"])
     }
 
+    /// Signs the remove invoice payload.
     pub fn generate_for_remove_invoice(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "orderReference"])
     }
 
+    /// Signs the p2p credit payload.
     pub fn generate_for_p2p_credit(&self, data: &Map<String, Value>) -> String {
         self.generate_from(
             data,
@@ -137,10 +146,12 @@ impl SignatureGenerator {
         )
     }
 
+    /// Signs the settle payload.
     pub fn generate_for_settle(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "orderReference", "amount", "currency"])
     }
 
+    /// Signs the verify payload.
     pub fn generate_for_verify(&self, data: &Map<String, Value>) -> String {
         self.generate_from(
             data,
@@ -154,6 +165,7 @@ impl SignatureGenerator {
         )
     }
 
+    /// Signs the charge payload.
     pub fn generate_for_charge(&self, data: &Map<String, Value>) -> String {
         let mut fields = Self::order_header(data);
         if !field(data, "card").is_null() {
@@ -164,6 +176,7 @@ impl SignatureGenerator {
         self.generate_with_products(data, fields)
     }
 
+    /// Signs the service url payload.
     pub fn generate_for_service_url(&self, data: &Map<String, Value>) -> String {
         self.generate_from(
             data,
@@ -180,30 +193,37 @@ impl SignatureGenerator {
         )
     }
 
+    /// Signs the acknowledgment that answers a webhook.
     pub fn generate_response_signature(&self, order_reference: &str, status: &str, time: i64) -> String {
         self.generate(&[Value::from(order_reference), Value::from(status), Value::from(time)])
     }
 
+    /// Signs the add partner payload.
     pub fn generate_for_add_partner(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "partnerCode", "phone", "email"])
     }
 
+    /// Signs the partner info payload.
     pub fn generate_for_partner_info(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "partnerCode"])
     }
 
+    /// Signs the update partner payload.
     pub fn generate_for_update_partner(&self, data: &Map<String, Value>) -> String {
         self.generate_for_partner_info(data)
     }
 
+    /// Signs the add merchant payload.
     pub fn generate_for_add_merchant(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount", "site", "phone", "email"])
     }
 
+    /// Signs the merchant balance payload.
     pub fn generate_for_merchant_balance(&self, data: &Map<String, Value>) -> String {
         self.generate_from(data, &["merchantAccount"])
     }
 
+    /// Signs the p2p account payload.
     pub fn generate_for_p2p_account(&self, data: &Map<String, Value>) -> String {
         self.generate_from(
             data,

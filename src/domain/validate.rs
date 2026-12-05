@@ -8,6 +8,7 @@ use crate::Error;
 use crate::domain::Card;
 use crate::php;
 
+/// The currency codes WayForPay accepts.
 pub const VALID_CURRENCIES: [&str; 5] = ["UAH", "USD", "EUR", "PLN", "GBP"];
 
 // PCRE without `/D` lets `$` match before one trailing "\n", which is `\n?\z` here; `/D` is plain `\z`.
@@ -61,6 +62,7 @@ pub fn is_blank(s: &str) -> bool {
     s.bytes().all(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0B))
 }
 
+/// Drops every character that is not an ASCII digit.
 pub fn strip_non_digits(s: &str) -> String {
     s.chars().filter(char::is_ascii_digit).collect()
 }
@@ -85,6 +87,7 @@ pub(crate) fn mask_token(token: &str) -> String {
     )
 }
 
+/// Fails with `Error::InvalidArgument` unless the order reference is valid.
 pub fn validate_order_reference(order_reference: &str) -> Result<(), Error> {
     if is_blank(order_reference) {
         return Err(invalid("Order reference cannot be empty"));
@@ -95,6 +98,7 @@ pub fn validate_order_reference(order_reference: &str) -> Result<(), Error> {
     Ok(())
 }
 
+/// Fails with `Error::InvalidArgument` unless the currency is valid.
 pub fn validate_currency(currency: &str) -> Result<(), Error> {
     if VALID_CURRENCIES.contains(&currency) {
         return Ok(());
@@ -105,6 +109,7 @@ pub fn validate_currency(currency: &str) -> Result<(), Error> {
     )))
 }
 
+/// Fails with `Error::InvalidArgument` unless the phone is valid.
 pub fn validate_phone(phone: &str) -> Result<(), Error> {
     if is_match(&PHONE, phone) {
         return Ok(());
@@ -112,6 +117,7 @@ pub fn validate_phone(phone: &str) -> Result<(), Error> {
     Err(invalid("Invalid phone format"))
 }
 
+/// Fails with `Error::InvalidArgument` unless the email is valid.
 pub fn validate_email(email: &str) -> Result<(), Error> {
     if php::filter_validate_email(email) {
         return Ok(());
@@ -119,6 +125,7 @@ pub fn validate_email(email: &str) -> Result<(), Error> {
     Err(invalid("Invalid email format"))
 }
 
+/// Fails with `Error::InvalidArgument` unless the url is valid.
 pub fn validate_url(url: &str, field_name: &str) -> Result<(), Error> {
     if php::filter_validate_url(url) {
         return Ok(());
@@ -138,6 +145,7 @@ pub fn validate_card_number(clean_number: &str) -> Result<(), Error> {
     Ok(())
 }
 
+/// Fails with `Error::InvalidArgument` unless the exp month is valid.
 pub fn validate_exp_month(exp_month: &str) -> Result<(), Error> {
     if is_match(&MONTH, exp_month) {
         return Ok(());
@@ -145,6 +153,7 @@ pub fn validate_exp_month(exp_month: &str) -> Result<(), Error> {
     Err(invalid("Expiration month must be between 01 and 12"))
 }
 
+/// Fails with `Error::InvalidArgument` unless the exp year is valid.
 pub fn validate_exp_year(exp_year: &str) -> Result<(), Error> {
     if is_match(&YEAR, exp_year) {
         return Ok(());
@@ -152,6 +161,7 @@ pub fn validate_exp_year(exp_year: &str) -> Result<(), Error> {
     Err(invalid("Expiration year must be 2 digits"))
 }
 
+/// Fails with `Error::InvalidArgument` unless the cvv is valid.
 pub fn validate_cvv(cvv: &str) -> Result<(), Error> {
     if is_match(&CVV, cvv) {
         return Ok(());
@@ -159,6 +169,7 @@ pub fn validate_cvv(cvv: &str) -> Result<(), Error> {
     Err(invalid("CVV must be 3 or 4 digits"))
 }
 
+/// Fails with `Error::InvalidArgument` unless the holder name is valid.
 pub fn validate_holder_name(holder_name: &str) -> Result<(), Error> {
     if holder_name.len() > 100 {
         return Err(invalid("Card holder name is too long"));

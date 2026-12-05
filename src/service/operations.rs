@@ -7,6 +7,7 @@ use crate::Error;
 use crate::domain::{AccountTransfer, Product};
 
 impl WayForPayService {
+    /// Fetches the status of a transaction.
     pub async fn check_status(&self, order_reference: &str) -> Result<Value, Error> {
         let mut data = Map::new();
         data.insert("transactionType".into(), json!("CHECK_STATUS"));
@@ -20,6 +21,7 @@ impl WayForPayService {
         self.send_request(Value::Object(data)).await
     }
 
+    /// Refunds a transaction.
     pub async fn refund(
         &self,
         order_reference: &str,
@@ -53,6 +55,7 @@ impl WayForPayService {
         self.refund(order_reference, amount, currency, comment).await
     }
 
+    /// Credits a card (P2P payout).
     pub async fn p2p_credit(
         &self,
         order_reference: &str,
@@ -77,6 +80,7 @@ impl WayForPayService {
         self.send_request(Value::Object(data)).await
     }
 
+    /// Settles a held transaction.
     pub async fn settle(
         &self,
         order_reference: &str,
@@ -113,6 +117,7 @@ impl WayForPayService {
         self.send_request(Value::Object(data)).await
     }
 
+    /// Transfers money to a bank account.
     pub async fn p2p_account(&self, transfer: &AccountTransfer) -> Result<Value, Error> {
         let mut data = Map::new();
         data.insert("transactionType".into(), json!("P2P_ACCOUNT"));

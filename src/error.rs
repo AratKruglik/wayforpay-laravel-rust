@@ -1,3 +1,5 @@
+//! The error type of the package.
+
 use serde_json::{Value, json};
 
 use crate::enums::ReasonCode;
@@ -12,12 +14,16 @@ pub enum Error {
     /// PHP `LogicException`.
     #[error("{0}")]
     Logic(String),
-    /// PHP `WayForPayException`. `source` is PHP's `getPrevious()`.
+    /// PHP `WayForPayException`.
     #[error("{message}")]
     WayForPay {
+        /// The message of the error.
         message: String,
+        /// The reason code WayForPay answered with, if it is a known one.
         reason_code: Option<ReasonCode>,
+        /// The response body, or what is known of it.
         response_data: Value,
+        /// PHP's `getPrevious()`.
         source: Option<Box<dyn std::error::Error + Send + Sync>>,
     },
     /// PHP `SignatureMismatchException`, a subclass of `WayForPayException`.
@@ -41,10 +47,12 @@ pub enum Error {
 }
 
 impl Error {
+    /// Whether the error is PHP's `WayForPayException` or one of its subclasses.
     pub fn is_wayforpay_error(&self) -> bool {
         matches!(self, Self::WayForPay { .. } | Self::SignatureMismatch(_))
     }
 
+    /// The reason code of a `WayForPay` error.
     pub fn reason_code(&self) -> Option<ReasonCode> {
         match self {
             Self::WayForPay { reason_code, .. } => *reason_code,
@@ -52,6 +60,7 @@ impl Error {
         }
     }
 
+    /// The response data of a `WayForPay` error, an empty object for any other.
     pub fn response_data(&self) -> Value {
         match self {
             Self::WayForPay { response_data, .. } => response_data.clone(),

@@ -11,6 +11,7 @@ macro_rules! delegate {
     ($service:ty { $( $(#[$meta:meta])* $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $(=> $aw:tt)?; )* }) => {
         $(
             $(#[$meta])*
+            #[doc = concat!("Calls `", stringify!($service), "::", stringify!($name), "` on the service from the container.")]
             pub async fn $name($($arg: $ty),*) -> Result<$ret, Error> {
                 laravel::resolve::<$service>()
                     .await
@@ -94,4 +95,5 @@ impl Mms {
     });
 }
 
+/// The PHP name of the [`Mms`] facade.
 pub type WayForPayMms = Mms;

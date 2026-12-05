@@ -25,13 +25,27 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build
 
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo package
+      - name: Tests pass from the packaged crate
+        run: |
+          mkdir "$RUNNER_TEMP/packaged"
+          tar -xzf target/package/wayforpay-laravel-*.crate -C "$RUNNER_TEMP/packaged" --strip-components=1
+          cd "$RUNNER_TEMP/packaged"
+          cargo test
+
   parity-fixtures:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.5'
           tools: composer:v2
           coverage: none
       - run: composer install --no-interaction --no-progress

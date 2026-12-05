@@ -1,19 +1,30 @@
 /// Transaction status reported by WayForPay.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TransactionStatus {
+    /// The payment went through.
     Approved,
+    /// The payment was declined.
     Declined,
+    /// The payment is being processed.
     InProcessing,
+    /// The payment expired.
     Expired,
+    /// The payment is pending.
     Pending,
+    /// The payment was refunded.
     Refunded,
+    /// The payment was voided.
     Voided,
+    /// The payment waits for the amount to be confirmed (`WaitingAmountConfirm`).
     WaitingConfirm,
+    /// The hold waits to be settled.
     WaitingAuthComplete,
+    /// The acknowledgment status of a webhook (`accept`).
     Accept,
 }
 
 impl TransactionStatus {
+    /// Parses the wire value, or `None` when it is unknown.
     pub fn try_from_str(value: &str) -> Option<Self> {
         match value {
             "Approved" => Some(Self::Approved),
@@ -30,6 +41,7 @@ impl TransactionStatus {
         }
     }
 
+    /// The wire value.
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Approved => "Approved",
@@ -45,6 +57,7 @@ impl TransactionStatus {
         }
     }
 
+    /// Whether the status can no longer change.
     pub fn is_final(&self) -> bool {
         matches!(
             self,
@@ -52,10 +65,12 @@ impl TransactionStatus {
         )
     }
 
+    /// Whether the status counts as a success.
     pub fn is_success(&self) -> bool {
         matches!(self, Self::Approved | Self::Refunded | Self::Accept)
     }
 
+    /// Whether the status belongs to a hold.
     pub fn is_hold(&self) -> bool {
         matches!(self, Self::WaitingAuthComplete | Self::WaitingConfirm)
     }

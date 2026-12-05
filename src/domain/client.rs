@@ -7,12 +7,19 @@ use crate::domain::validate::{self, COUNTRY, invalid, is_match};
 /// Constructor arguments of [`Client`].
 #[derive(Debug, Clone, Default)]
 pub struct ClientInit {
+    /// The name first, if set.
     pub name_first: Option<String>,
+    /// The name last, if set.
     pub name_last: Option<String>,
+    /// The email, if set.
     pub email: Option<String>,
+    /// The phone, if set.
     pub phone: Option<String>,
+    /// The address, if set.
     pub address: Option<String>,
+    /// The city, if set.
     pub city: Option<String>,
+    /// The country, if set.
     pub country: Option<String>,
 }
 
@@ -29,6 +36,7 @@ pub struct Client {
 }
 
 impl Client {
+    /// Builds the client, validating every field as PHP's constructor does.
     pub fn new(init: ClientInit) -> Result<Self, Error> {
         if let Some(email) = &init.email {
             validate::validate_email(email)?;
@@ -56,34 +64,42 @@ impl Client {
         })
     }
 
+    /// The name first, if set.
     pub fn name_first(&self) -> Option<&str> {
         self.name_first.as_deref()
     }
 
+    /// The name last, if set.
     pub fn name_last(&self) -> Option<&str> {
         self.name_last.as_deref()
     }
 
+    /// The email, if set.
     pub fn email(&self) -> Option<&str> {
         self.email.as_deref()
     }
 
+    /// The phone, if set.
     pub fn phone(&self) -> Option<&str> {
         self.phone.as_deref()
     }
 
+    /// The address, if set.
     pub fn address(&self) -> Option<&str> {
         self.address.as_deref()
     }
 
+    /// The city, if set.
     pub fn city(&self) -> Option<&str> {
         self.city.as_deref()
     }
 
+    /// The country, if set.
     pub fn country(&self) -> Option<&str> {
         self.country.as_deref()
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("clientFirstName", json!(self.name_first)),

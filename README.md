@@ -1,6 +1,6 @@
 # wayforpay-laravel
 
-WayForPay payment gateway integration for Laravel for Rust (the `laravel-rust` crate on crates.io). It is a port of the PHP package [`aratkruglik/wayforpay-laravel`](https://github.com/AratKruglik/wayforpay-laravel) 3.2.0 and sends the same requests, signatures, webhook responses and error messages. It uses the framework's HTTP client with no external SDK, validates its data transfer objects when they are built, signs requests with HMAC_MD5 and verifies webhooks.
+WayForPay payment gateway integration for Laravel for Rust (the `laravel-rust` crate on crates.io). It is a port of the PHP package [`aratkruglik/wayforpay-laravel`](https://github.com/AratKruglik/wayforpay-laravel) 3.2.0 and sends the same requests, signatures, webhook responses and error messages, except where [Differences from PHP](#differences-from-php) says otherwise. It uses the framework's HTTP client with no external SDK, validates its data transfer objects when they are built, signs requests with HMAC_MD5 and verifies webhooks.
 
 Requires `laravel-rust` 0.2 and Rust 1.99 (edition 2024). Every facade function is `async`, so each example below uses `.await`.
 
@@ -530,16 +530,18 @@ Laravel discovers `#[listener]` functions in your application crate. `#[listener
 
 **Option B: manual handling in your own handler**
 
-Use `handle_webhook_request(&request)` rather than decoding the body yourself: it reads the raw bytes with PHP's rules, so a body without a JSON `Content-Type` is not corrupted.
+Use `handle_webhook_request(&request)` rather than decoding the body yourself: it reads the raw bytes with PHP's rules, so a body without a JSON `Content-Type` is not corrupted. The exception is a multipart body the framework has already parsed for your handler: its fields then come from the framework input, after any input middleware such as `TrimStrings`. A `Request` extractor also answers an invalid JSON body with the framework's 400 before `handle_webhook_request` runs ([ADR 0005](docs/adr/0005-event-driven-webhook-processing.md)).
 
 ```rust
-use laravel::http::{IntoResponse, Json, Request, Response, StatusCode};
+use laravel::http::{IntoResponse, Json, Request, Response, StatusCode, header};
 use serde_json::json;
-use wayforpay_laravel::WayForPay;
+use wayforpay_laravel::{WayForPay, php};
 
 pub async fn handle(request: Request) -> laravel::Result<Response> {
     match WayForPay::handle_webhook_request(&request).await {
-        Ok(acknowledgment) => Ok(Json(acknowledgment).into_response()),
+        Ok(acknowledgment) => {
+            Ok(([(header::CONTENT_TYPE, "application/json")], php::json_encode(&acknowledgment)).into_response())
+        }
         Err(error) if error.is_wayforpay_error() => {
             Ok((StatusCode::BAD_REQUEST, Json(json!({"status": "error"}))).into_response())
         }
@@ -548,7 +550,7 @@ pub async fn handle(request: Request) -> laravel::Result<Response> {
 }
 ```
 
-`WayForPay::handle_webhook(value)` takes an already decoded payload.
+`php::json_encode` escapes `/` and non-ASCII characters as PHP's `response()->json()` does; `Json` leaves them as they are, which WayForPay also parses. `WayForPay::handle_webhook(value)` takes an already decoded payload.
 
 ---
 
@@ -773,7 +775,7 @@ The port aims at the same wire behaviour. These are the places where it differs,
 **Setup and configuration**
 
 - **No `vendor:publish`.** There is no config file to publish. `laravel wayforpay:install` appends the environment variables to `.env.example` ([ADR 0013](docs/adr/0013-install-command-instead-of-vendor-publish.md)).
-- **Environment edge cases.** An empty `WAYFORPAY_TIMEOUT` or `WAYFORPAY_HOLD_TIMEOUT` counts as unset. A value that is not a whole number (`abc`, `5.5`, `12abc`, ` 7 `) makes the application refuse to start with "the environment is invalid", where PHP casts it with `(int)` (`abc` becomes 0, `5.5` becomes 5). A whole number outside 60..1728000 still fails at call time with `Error::InvalidArgument`.
+- **Environment edge cases.** An empty `WAYFORPAY_TIMEOUT` or `WAYFORPAY_HOLD_TIMEOUT` counts as unset. A value that is not a whole number (`abc`, `5.5`, `12abc`, ` 7 `) makes the application refuse to start with "the environment is invalid", where PHP casts it with `(int)` (`abc` becomes 0, `5.5` becomes 5). A whole number outside 60..1728000 still fails at call time with `Error::InvalidArgument`. A `WAYFORPAY_DEBUG` that is not a boolean (`maybe`) also stops the application from starting.
 
 **Client IP**
 
@@ -781,7 +783,7 @@ The port aims at the same wire behaviour. These are the places where it differs,
 
 **Webhooks**
 
-- **Raw bodies, no `TrimStrings`.** The handler decodes every body (JSON, form-urlencoded, multipart, other) from its raw bytes, so input middleware such as `TrimStrings` and `ConvertEmptyStringsToNull` never change the payload. Padded and empty strings reach the signature check and the event as sent. That matches the PHP fixtures, which were recorded with those middleware disabled; in a PHP application that keeps `TrimStrings` enabled the values may be trimmed before the signature check (not verified here).
+- **Raw bodies, no `TrimStrings`.** The built-in handler decodes every body (JSON, form-urlencoded, multipart, other) from its raw bytes, so input middleware such as `TrimStrings` and `ConvertEmptyStringsToNull` never change the payload. Padded and empty strings reach the signature check and the event as sent. That matches the PHP fixtures, which were recorded with those middleware disabled; in a PHP application that keeps `TrimStrings` enabled the values may be trimmed before the signature check (not verified here).
 - **`parse_str` and field limit.** Form and multipart bodies are parsed with a port of PHP's `parse_str` rules and keep only the first `server.max_input_vars` fields (`SERVER_MAX_INPUT_VARS`, default 1000, like PHP's `max_input_vars`). In `a[-5]=x&a[]=y` PHP 8.3 and later gives the second value index `-4`; the port gives `0`.
 - **The multipart parser approximates PHP's `rfc1867`.** It accepts CRLF line endings only, looks for `boundary` case-sensitively, refuses boundaries longer than 70 bytes (PHP accepts them) and cuts a field name at a `;` even inside quotes.
 - **JSON depth.** `json_decode`'s default depth of 512 is reproduced: a value may sit inside at most 511 arrays and objects, and deeper bodies are treated as invalid JSON, as in PHP.
@@ -790,7 +792,7 @@ The port aims at the same wire behaviour. These are the places where it differs,
 
 **Parity fixtures**
 
-- The fixtures in `tests/fixtures` were generated with PHP 8.5, while the CI job that regenerates them runs PHP 8.2. Differences between the two PHP versions, such as the `parse_str` index above, can make that job report a difference.
+- The fixtures in `tests/fixtures` were generated with PHP 8.5, and the CI job that regenerates them runs PHP 8.5 too. The Composer lock still resolves for PHP 8.2 (`config.platform.php`), the lowest version the PHP package supports.
 
 ## Parity with PHP
 

@@ -18,6 +18,7 @@ pub struct Card {
 }
 
 impl Card {
+    /// Builds the card, validating every field as PHP's constructor does.
     pub fn new(
         card_number: impl Into<String>,
         exp_month: impl Into<String>,
@@ -68,26 +69,32 @@ impl Card {
         sum.is_multiple_of(10)
     }
 
+    /// The card number.
     pub fn card_number(&self) -> &str {
         &self.card_number
     }
 
+    /// The expiry month.
     pub fn exp_month(&self) -> &str {
         &self.exp_month
     }
 
+    /// The expiry year.
     pub fn exp_year(&self) -> &str {
         &self.exp_year
     }
 
+    /// The CVV.
     pub fn cvv(&self) -> &str {
         &self.cvv
     }
 
+    /// The holder name, if set.
     pub fn holder_name(&self) -> Option<&str> {
         self.holder_name.as_deref()
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("card", json!(self.clean_card_number)),

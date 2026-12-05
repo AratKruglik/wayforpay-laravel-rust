@@ -17,6 +17,7 @@ enum Payable<'a> {
 }
 
 impl WayForPayService {
+    /// Charges a card directly (host-to-host).
     pub async fn charge(
         &self,
         transaction: &Transaction,
@@ -27,6 +28,7 @@ impl WayForPayService {
             .await
     }
 
+    /// Holds the amount on a card directly (host-to-host).
     pub async fn hold_charge(
         &self,
         transaction: &Transaction,
@@ -37,6 +39,7 @@ impl WayForPayService {
             .await
     }
 
+    /// Charges a stored card token.
     pub async fn charge_with_token(
         &self,
         transaction: &Transaction,
@@ -47,6 +50,7 @@ impl WayForPayService {
             .await
     }
 
+    /// Holds the amount on a stored card token.
     pub async fn hold_charge_with_token(
         &self,
         transaction: &Transaction,

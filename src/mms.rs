@@ -34,6 +34,7 @@ const ALLOWED_UPDATE_FIELDS: [&str; 15] = [
     "compensationAccountName",
 ];
 
+/// The marketplace (MMS) API client.
 pub struct MmsService {
     signature: Arc<SignatureGenerator>,
     merchant_account: String,
@@ -41,6 +42,7 @@ pub struct MmsService {
 }
 
 impl MmsService {
+    /// Builds the service from a signature generator and the configuration.
     pub fn new(signature: Arc<SignatureGenerator>, config: &WayForPayConfig) -> Self {
         Self {
             signature,
@@ -49,6 +51,7 @@ impl MmsService {
         }
     }
 
+    /// Registers a partner.
     pub async fn add_partner(&self, partner: &Partner) -> Result<Value, Error> {
         let mut data = self.account_data();
         data.extend(object(partner.to_value()));
@@ -64,6 +67,7 @@ impl MmsService {
         self.send_mms_request("addPartner.php", data).await
     }
 
+    /// Fetches a partner by its code.
     pub async fn partner_info(&self, partner_code: &str) -> Result<Value, Error> {
         let mut data = self.account_data();
         data.insert("partnerCode".into(), json!(partner_code));
@@ -73,6 +77,7 @@ impl MmsService {
         self.send_mms_request("partnerInfo.php", data).await
     }
 
+    /// Updates the given fields of a partner.
     pub async fn update_partner(&self, partner_code: &str, updates: &Map<String, Value>) -> Result<Value, Error> {
         let mut data: Map<String, Value> = updates
             .iter()
@@ -91,6 +96,7 @@ impl MmsService {
         self.send_mms_request("updatePartner.php", data).await
     }
 
+    /// Registers a merchant.
     pub async fn add_merchant(&self, merchant: &Merchant) -> Result<Value, Error> {
         let mut data = self.account_data();
         data.extend(object(merchant.to_value()));
@@ -106,6 +112,7 @@ impl MmsService {
         self.send_mms_request("addMerchant.php", data).await
     }
 
+    /// Fetches the information of a merchant.
     pub async fn merchant_info(&self, merchant_account_info: &str, secret_key: &str) -> Result<Value, Error> {
         let mut data = self.account_data();
         data.insert("merchantAccountInfo".into(), json!(merchant_account_info));
@@ -114,6 +121,7 @@ impl MmsService {
         self.send_mms_request("merchantInfo.php", data).await
     }
 
+    /// Fetches the merchant balance up to a date.
     pub async fn merchant_balance(&self, to_date: Option<&str>) -> Result<Value, Error> {
         let mut data = self.account_data();
         let signature = self.signature.generate_for_merchant_balance(&data);

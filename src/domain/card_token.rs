@@ -14,6 +14,7 @@ pub struct CardToken {
 impl CardToken {
     const MAX_LENGTH: usize = 255;
 
+    /// Builds the card token, validating every field as PHP's constructor does.
     pub fn new(rec_token: impl Into<String>) -> Result<Self, Error> {
         let rec_token = rec_token.into();
         if is_blank(&rec_token) {
@@ -28,10 +29,12 @@ impl CardToken {
         Ok(Self { rec_token })
     }
 
+    /// The recurring token.
     pub fn rec_token(&self) -> &str {
         &self.rec_token
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         json!({"recToken": self.rec_token})
     }

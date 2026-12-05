@@ -39,6 +39,7 @@ impl WayForPayService {
         self.send_request(Value::Object(data)).await
     }
 
+    /// Removes an invoice by its order reference.
     pub async fn remove_invoice(&self, order_reference: &str) -> Result<Value, Error> {
         let mut data = Map::new();
         data.insert("transactionType".into(), json!("REMOVE_INVOICE"));

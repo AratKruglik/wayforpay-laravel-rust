@@ -13,6 +13,7 @@ use crate::php;
 const REASON_CODE_OK: i64 = 1100;
 
 impl WayForPayService {
+    /// Fetches the currency rates for a date, optionally for one currency.
     pub async fn currency_rates(&self, order_date: i64, currency: Option<&str>) -> Result<CurrencyRates, Error> {
         let currency = validate_currency_rates_input(order_date, currency)?;
 

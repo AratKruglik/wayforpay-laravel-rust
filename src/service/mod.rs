@@ -25,6 +25,7 @@ const BASE_URL: &str = "https://api.wayforpay.com/api";
 pub(crate) const HOLD_TIMEOUT_NOT_ALLOWED_MESSAGE: &str = "holdTimeout is only supported for hold (AUTH) operations. \
      Use hold(), getHoldFormData() or holdCharge(). For token-based holds use holdChargeWithToken().";
 
+/// The WayForPay API client and webhook handler.
 pub struct WayForPayService {
     signature: Arc<SignatureGenerator>,
     merchant_account: String,
@@ -35,6 +36,7 @@ pub struct WayForPayService {
 }
 
 impl WayForPayService {
+    /// Builds the service from a signature generator and the configuration.
     pub fn new(signature: Arc<SignatureGenerator>, config: &WayForPayConfig) -> Self {
         Self {
             signature,

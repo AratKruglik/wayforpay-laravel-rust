@@ -15,8 +15,10 @@ use wayforpay_laravel::mms::MmsService;
 use wayforpay_laravel::service::WayForPayService;
 use wayforpay_laravel::{Error, SignatureGenerator};
 
+// `parseResponse` fixtures are checked in `parse_response_matches_php_fixtures` (src/http/mod.rs).
 const COVERED_ELSEWHERE: &[&str] = &["parseResponse"];
 
+// A non-`Product` element cannot be built through the typed API (ADR 0011).
 const UNREPRESENTABLE: &[&str] = &["settle_error_non_product.json"];
 
 fn config(config: &Value) -> WayForPayConfig {

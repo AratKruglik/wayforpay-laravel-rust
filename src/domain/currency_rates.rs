@@ -11,6 +11,7 @@ pub struct CurrencyRates {
 }
 
 impl CurrencyRates {
+    /// Builds the currency rates, validating every field as PHP's constructor does.
     pub fn new(rates_date: i64, rates: Map<String, Value>) -> Result<Self, Error> {
         if rates_date <= 0 {
             return Err(invalid("Rates date must be a positive unix timestamp"));
@@ -26,10 +27,12 @@ impl CurrencyRates {
         Ok(Self { rates_date, rates })
     }
 
+    /// The rates date.
     pub fn rates_date(&self) -> i64 {
         self.rates_date
     }
 
+    /// The rates.
     pub fn rates(&self) -> &Map<String, Value> {
         &self.rates
     }

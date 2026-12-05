@@ -9,13 +9,21 @@ use crate::domain::{CompensationAccount, CompensationCard, object_without_nulls,
 /// Constructor arguments of [`Partner`].
 #[derive(Clone, Default)]
 pub struct PartnerInit {
+    /// The partner code.
     pub partner_code: String,
+    /// The partner's site.
     pub site: String,
+    /// The phone.
     pub phone: String,
+    /// The email.
     pub email: String,
+    /// The description, if set.
     pub description: Option<String>,
+    /// The compensation card, if set.
     pub compensation_card: Option<CompensationCard>,
+    /// The compensation account, if set.
     pub compensation_account: Option<CompensationAccount>,
+    /// The compensation card token, if set.
     pub compensation_card_token: Option<String>,
 }
 
@@ -69,6 +77,7 @@ pub struct Partner {
 }
 
 impl Partner {
+    /// Builds the partner, validating every field as PHP's constructor does.
     pub fn new(init: PartnerInit) -> Result<Self, Error> {
         if is_blank(&init.partner_code) {
             return Err(invalid("Partner code cannot be empty"));
@@ -88,38 +97,47 @@ impl Partner {
         })
     }
 
+    /// The partner code.
     pub fn partner_code(&self) -> &str {
         &self.partner_code
     }
 
+    /// The partner's site.
     pub fn site(&self) -> &str {
         &self.site
     }
 
+    /// The phone.
     pub fn phone(&self) -> &str {
         &self.phone
     }
 
+    /// The email.
     pub fn email(&self) -> &str {
         &self.email
     }
 
+    /// The description, if set.
     pub fn description(&self) -> Option<&str> {
         self.description.as_deref()
     }
 
+    /// The compensation card, if set.
     pub fn compensation_card(&self) -> Option<&CompensationCard> {
         self.compensation_card.as_ref()
     }
 
+    /// The compensation account, if set.
     pub fn compensation_account(&self) -> Option<&CompensationAccount> {
         self.compensation_account.as_ref()
     }
 
+    /// The compensation card token, if set.
     pub fn compensation_card_token(&self) -> Option<&str> {
         self.compensation_card_token.as_deref()
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         let mut data = object_without_nulls([
             ("partnerCode", json!(self.partner_code)),

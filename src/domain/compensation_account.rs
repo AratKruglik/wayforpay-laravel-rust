@@ -16,6 +16,7 @@ pub struct CompensationAccount {
 }
 
 impl CompensationAccount {
+    /// Builds the account, validating every field as PHP's constructor does.
     pub fn new(
         iban: impl Into<String>,
         okpo: impl Into<String>,
@@ -34,6 +35,7 @@ impl CompensationAccount {
         Ok(Self { iban, okpo, name, mfo })
     }
 
+    /// Fails with `Error::InvalidArgument` unless the iban is valid.
     pub fn validate_iban(iban: &str) -> Result<(), Error> {
         let cleaned = iban.to_ascii_uppercase().replace(' ', "");
         if !is_match(&IBAN, &cleaned) {
@@ -47,6 +49,7 @@ impl CompensationAccount {
         Ok(())
     }
 
+    /// Fails with `Error::InvalidArgument` unless the okpo is valid.
     pub fn validate_okpo(okpo: &str) -> Result<(), Error> {
         if is_match(&OKPO, okpo) {
             return Ok(());
@@ -54,6 +57,7 @@ impl CompensationAccount {
         Err(invalid("OKPO must be 8, 10, or 14 digits"))
     }
 
+    /// Masks all but the first and last four characters of an IBAN.
     pub fn mask_iban(iban: &str) -> String {
         let bytes = iban.as_bytes();
         let head = &bytes[..bytes.len().min(4)];
@@ -66,6 +70,7 @@ impl CompensationAccount {
         )
     }
 
+    /// Masks all but the last two characters of an OKPO.
     pub fn mask_okpo(okpo: &str) -> String {
         let bytes = okpo.as_bytes();
         format!(
@@ -75,22 +80,27 @@ impl CompensationAccount {
         )
     }
 
+    /// The IBAN.
     pub fn iban(&self) -> &str {
         &self.iban
     }
 
+    /// The OKPO.
     pub fn okpo(&self) -> &str {
         &self.okpo
     }
 
+    /// The name.
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// The MFO, if set.
     pub fn mfo(&self) -> Option<&str> {
         self.mfo.as_deref()
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("compensationAccountIban", json!(self.iban)),

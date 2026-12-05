@@ -18,6 +18,7 @@ const TRANSACTION_TYPE_AUTH: &str = "AUTH";
 const DEFAULT_VERIFY_CURRENCY: &str = "UAH";
 
 impl WayForPayService {
+    /// Builds the HTML auto-submit form for the purchase widget.
     pub fn purchase(
         &self,
         transaction: &Transaction,
@@ -28,6 +29,7 @@ impl WayForPayService {
         Ok(generate_auto_submit_form(as_map(&form_data), PAY_FORM_URL))
     }
 
+    /// Builds the signed form fields for the purchase widget.
     pub fn purchase_form_data(
         &self,
         transaction: &Transaction,
@@ -38,6 +40,7 @@ impl WayForPayService {
             .map(Value::Object)
     }
 
+    /// Builds the HTML auto-submit form for a hold (AUTH) payment.
     pub fn hold(
         &self,
         transaction: &Transaction,
@@ -48,6 +51,7 @@ impl WayForPayService {
         Ok(generate_auto_submit_form(as_map(&form_data), PAY_FORM_URL))
     }
 
+    /// Builds the signed form fields for a hold payment.
     pub fn hold_form_data(
         &self,
         transaction: &Transaction,
@@ -123,6 +127,7 @@ impl WayForPayService {
         Ok(Value::Object(data))
     }
 
+    /// Builds the HTML auto-submit form that verifies a card.
     pub fn verify(
         &self,
         order_reference: &str,
@@ -137,6 +142,7 @@ impl WayForPayService {
     #[deprecated(
         note = "never functioned: `/verify` is a browser form-POST endpoint; use verify() or verify_form_data()"
     )]
+    /// Deprecated: it never worked and always fails with `Error::Logic`.
     pub fn verify_card(&self, _order_reference: &str, _currency: Option<&str>) -> Result<Infallible, Error> {
         Err(Error::Logic(
             "verifyCard() cannot work: POST /verify is a browser form endpoint and returns no \"url\". \

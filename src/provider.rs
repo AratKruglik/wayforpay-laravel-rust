@@ -13,6 +13,7 @@ use crate::mms::MmsService;
 use crate::service::WayForPayService;
 use crate::signature::SignatureGenerator;
 
+/// Registers the services, the `wayforpay:install` command and the client IP middleware.
 pub struct WayForPayServiceProvider;
 
 impl ServiceProvider for WayForPayServiceProvider {

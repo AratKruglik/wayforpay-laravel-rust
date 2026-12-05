@@ -9,14 +9,17 @@ use crate::http::{parse_response, post_json};
 const REGULAR_API_URL: &str = "https://api.wayforpay.com/regularApi";
 
 impl WayForPayService {
+    /// Suspends a recurring payment.
     pub async fn suspend_recurring(&self, order_reference: &str) -> Result<Value, Error> {
         self.send_regular_request("SUSPEND", order_reference).await
     }
 
+    /// Resumes a recurring payment.
     pub async fn resume_recurring(&self, order_reference: &str) -> Result<Value, Error> {
         self.send_regular_request("RESUME", order_reference).await
     }
 
+    /// Removes a recurring payment.
     pub async fn remove_recurring(&self, order_reference: &str) -> Result<Value, Error> {
         self.send_regular_request("REMOVE", order_reference).await
     }

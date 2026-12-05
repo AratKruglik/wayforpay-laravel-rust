@@ -9,10 +9,15 @@ use crate::domain::validate::{self, mask_card_number, strip_non_digits};
 /// Constructor arguments of [`CompensationCard`].
 #[derive(Clone, Default)]
 pub struct CompensationCardInit {
+    /// The card number.
     pub card_number: String,
+    /// The expiry month, if set.
     pub exp_month: Option<String>,
+    /// The expiry year, if set.
     pub exp_year: Option<String>,
+    /// The CVV, if set.
     pub cvv: Option<String>,
+    /// The holder name, if set.
     pub holder_name: Option<String>,
 }
 
@@ -40,6 +45,7 @@ pub struct CompensationCard {
 }
 
 impl CompensationCard {
+    /// Builds the compensation card, validating every field as PHP's constructor does.
     pub fn new(init: CompensationCardInit) -> Result<Self, Error> {
         let clean_card_number = strip_non_digits(&init.card_number);
         validate::validate_card_number(&clean_card_number)?;
@@ -65,26 +71,32 @@ impl CompensationCard {
         })
     }
 
+    /// The card number.
     pub fn card_number(&self) -> &str {
         &self.card_number
     }
 
+    /// The expiry month, if set.
     pub fn exp_month(&self) -> Option<&str> {
         self.exp_month.as_deref()
     }
 
+    /// The expiry year, if set.
     pub fn exp_year(&self) -> Option<&str> {
         self.exp_year.as_deref()
     }
 
+    /// The CVV, if set.
     pub fn cvv(&self) -> Option<&str> {
         self.cvv.as_deref()
     }
 
+    /// The holder name, if set.
     pub fn holder_name(&self) -> Option<&str> {
         self.holder_name.as_deref()
     }
 
+    /// The JSON object PHP's `toArray` returns.
     pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("compensationCardNumber", json!(self.clean_card_number)),
