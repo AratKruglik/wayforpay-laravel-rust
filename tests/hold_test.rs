@@ -329,21 +329,28 @@ async fn cancel_hold_sends_transaction_type_refund_with_default_comment(app: App
     });
 }
 
-#[laravel::test(app = common::create)]
-async fn fixture_driven_pending_reason_codes_do_not_throw_from_parse_response(app: Application) {
+async fn assert_settle_does_not_throw(app: &Application, status: &str, code: i64) {
+    let _http = fake(json!({"transactionStatus": status, "reasonCode": code}));
     let service = app.resolve::<WayForPayService>().await;
 
-    for (status, code) in [
-        ("WaitingAuthComplete", 5100),
-        ("WaitingAuthComplete", 5105),
-        ("InProcessing", 1131),
-    ] {
-        let _http = fake(json!({"transactionStatus": status, "reasonCode": code}));
+    let response = service.settle("ORD_AUTH", 60.0, "UAH", None).await.unwrap();
 
-        let response = service.settle("ORD_AUTH", 60.0, "UAH", None).await.unwrap();
+    assert_eq!(response["reasonCode"], code);
+}
 
-        assert_eq!(response["reasonCode"], code);
-    }
+#[laravel::test(app = common::create)]
+async fn fixture_driven_reason_code_5100_does_not_throw_from_parse_response(app: Application) {
+    assert_settle_does_not_throw(&app, "WaitingAuthComplete", 5100).await;
+}
+
+#[laravel::test(app = common::create)]
+async fn fixture_driven_reason_code_5105_does_not_throw_from_parse_response(app: Application) {
+    assert_settle_does_not_throw(&app, "WaitingAuthComplete", 5105).await;
+}
+
+#[laravel::test(app = common::create)]
+async fn fixture_driven_reason_code_1131_does_not_throw_from_parse_response(app: Application) {
+    assert_settle_does_not_throw(&app, "InProcessing", 1131).await;
 }
 
 #[laravel::test(app = common::create)]

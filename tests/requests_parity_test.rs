@@ -225,6 +225,10 @@ fn assert_error_matches(name: &str, err: &Error, expected: &Value) {
 
 #[laravel::test(app = common::create)]
 async fn requests_match_php() {
+    assert!(
+        DEFERRED.iter().all(|call| !IMPLEMENTED.contains(call)),
+        "a call is listed in both IMPLEMENTED and DEFERRED"
+    );
     let mut checked = 0;
     let mut names = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/requests"))
         .unwrap()

@@ -102,5 +102,5 @@ async fn p2p_account_throws_exception_on_error_response(app: Application) {
 
     assert!(matches!(err, Error::WayForPay { .. }));
     assert_eq!(err.to_string(), "Duplicate order reference");
-    assert_eq!(err.reason_code(), ReasonCode::try_from_i64(1118));
+    assert_eq!(err.reason_code(), Some(ReasonCode::DuplicateOrderReference));
 }
