@@ -460,6 +460,9 @@ function formScenarios(): array
         'returnUrl' => 'https://shop.example.com/return?order=1&lang=uk',
         'serviceUrl' => 'https://shop.example.com/wayforpay/webhook',
     ]];
+    $s['purchase_escapes_cyrillic_and_quotes'] = ['call' => 'purchase', 'args' => [
+        'transaction' => minimalTransaction(['products' => [['name' => 'Чай "O\'Neil" <1>', 'price' => 100.0, 'count' => 1]]]),
+    ]];
     $s['purchase_return_url_empty_string'] = ['call' => 'purchase', 'args' => ['transaction' => minimalTransaction(), 'returnUrl' => '', 'serviceUrl' => '']];
     $s['purchase_return_url_zero_string'] = ['call' => 'purchase', 'args' => ['transaction' => minimalTransaction(), 'returnUrl' => '0', 'serviceUrl' => '0']];
     $s['purchase_error_hold_timeout_not_allowed'] = ['call' => 'purchase', 'args' => ['transaction' => minimalTransaction(['holdTimeout' => 3600])]];

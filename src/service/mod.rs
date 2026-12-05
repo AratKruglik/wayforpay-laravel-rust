@@ -12,15 +12,10 @@ use crate::http::{parse_response, post_json};
 use crate::php;
 use crate::signature::SignatureGenerator;
 
+mod forms;
+
 const BASE_URL: &str = "https://api.wayforpay.com/api";
 
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "the service methods that read these fields are ported in later tasks"
-    )
-)]
 pub(crate) const HOLD_TIMEOUT_NOT_ALLOWED_MESSAGE: &str = "holdTimeout is only supported for hold (AUTH) operations. \
      Use hold(), getHoldFormData() or holdCharge(). For token-based holds use holdChargeWithToken().";
 
@@ -61,13 +56,6 @@ impl WayForPayService {
         parse_response(&response, "API", None)
     }
 
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "the service methods that validate URLs are ported in later tasks"
-        )
-    )]
     pub(crate) fn validate_url(&self, url: &str, param: &str) -> Result<String, Error> {
         let scheme = php::parse_url_scheme(url).unwrap_or_default();
         if !php::filter_validate_url(url) || !matches!(scheme.as_str(), "http" | "https") {
@@ -78,13 +66,6 @@ impl WayForPayService {
         Ok(url.to_string())
     }
 
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "the service methods that build transaction payloads are ported in later tasks"
-        )
-    )]
     pub(crate) fn prepare_transaction_data(
         &self,
         transaction: &Transaction,
