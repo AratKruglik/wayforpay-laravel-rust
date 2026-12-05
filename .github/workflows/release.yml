@@ -1,34 +1,91 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Tag to publish, e.g. v0.1.0
-        required: true
+
+permissions:
+  contents: read
+
+concurrency: release
 
 jobs:
-  publish:
+  plan:
     runs-on: ubuntu-latest
-    environment: crates-io
-    env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
+      release: ${{ steps.plan.outputs.release }}
     steps:
       # actions/checkout cannot clone SHA-256 repositories
-      - name: Checkout tag
+      - name: Checkout
         run: |
-          git init --object-format=sha256 .
-          git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          git fetch --depth=1 "https://github.com/${{ github.repository }}" "refs/tags/$TAG:refs/tags/$TAG"
-          git checkout --detach "$TAG"
+          git init -q --object-format=sha256 .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch -q --depth=1 "https://github.com/${{ github.repository }}" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
         env:
           TOKEN: ${{ github.token }}
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Tag matches Cargo.toml version
-        run: test "$TAG" = "v$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - id: plan
+        run: |
+          meta=$(cargo metadata --no-deps --format-version 1)
+          name=$(jq -r '.packages[0].name' <<<"$meta")
+          version=$(jq -r '.packages[0].version' <<<"$meta")
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          status=$(curl -s -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY release workflow" "https://crates.io/api/v1/crates/$name/$version")
+          echo "publish=$([ "$status" = 404 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "release=$(gh release view "v$version" >/dev/null 2>&1 && echo false || echo true)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.publish == 'true' || needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout cannot clone SHA-256 repositories
+      - name: Checkout
+        run: |
+          git init -q --object-format=sha256 .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch -q --depth=1 "https://github.com/${{ github.repository }}" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+        env:
+          TOKEN: ${{ github.token }}
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo test
-      - run: cargo publish
+
+  # Tests ran without secrets above; only the upload sees the token.
+  publish:
+    needs: [plan, test]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment: crates-io
+    steps:
+      # actions/checkout cannot clone SHA-256 repositories
+      - name: Checkout
+        run: |
+          git init -q --object-format=sha256 .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch -q --depth=1 "https://github.com/${{ github.repository }}" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+        env:
+          TOKEN: ${{ github.token }}
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo publish --no-verify
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+  release:
+    needs: [plan, test, publish]
+    if: always() && needs.plan.outputs.release == 'true' && needs.test.result == 'success' && needs.publish.result != 'failure' && needs.publish.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
