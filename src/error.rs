@@ -27,6 +27,9 @@ pub enum Error {
     /// PHP `TypeError` from `parseResponse`, whose return type is `array|string`. See ADR 0015.
     #[error("{0}")]
     UnexpectedResponse(String),
+    /// PHP `ErrorException`, which Laravel throws for a warning such as "Array to string conversion".
+    #[error("{0}")]
+    PhpWarning(String),
     /// Transport failures that Laravel raises as `ConnectionException` and friends.
     #[error(transparent)]
     Http(#[from] laravel::http::client::Error),

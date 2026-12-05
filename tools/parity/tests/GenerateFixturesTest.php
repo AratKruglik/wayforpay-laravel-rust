@@ -14,6 +14,7 @@ use AratKruglik\WayForPay\Domain\Partner;
 use AratKruglik\WayForPay\Domain\Product;
 use AratKruglik\WayForPay\Domain\Transaction;
 use AratKruglik\WayForPay\Events\WayForPayCallbackReceived;
+use AratKruglik\WayForPay\Exceptions\SignatureMismatchException;
 use AratKruglik\WayForPay\Exceptions\WayForPayException;
 use AratKruglik\WayForPay\Services\Concerns\HandlesApiResponse;
 use AratKruglik\WayForPay\Services\MmsService;
@@ -628,6 +629,43 @@ function webhookScenarios(): array
     $s['multipart_padded_signature_field'] = [$multipart, multipartBody($signedStrings($paddedSignatureField))];
     $s['multipart'] = [$multipart, multipartBody($signedStrings())];
     $s['multipart_missing_field'] = [$multipart, multipartBody(array_diff_key($signedStrings(), ['transactionStatus' => true]))];
+    // json_decode's default depth is 512: a scalar may sit inside at most 511 arrays or objects.
+    $s['json_depth_512'] = [$json, jsonBody(webhookPayload(['nested' => nestedList(510)]))];
+    $s['json_depth_513'] = [$json, jsonBody(webhookPayload(['nested' => nestedList(511)]))];
+
+    return $s;
+}
+
+function nestedList(int $levels): array
+{
+    $value = 1;
+    for ($i = 0; $i < $levels; $i++) {
+        $value = [$value];
+    }
+
+    return $value;
+}
+
+/**
+ * Webhooks whose PHP outcome is not a plain package response: a callback listener that throws, or a 500 from an
+ * error PHP raises. Each scenario is `[content type, raw body, listener exception or null]`.
+ */
+function webhookErrorScenarios(): array
+{
+    $json = 'application/json';
+    $form = 'application/x-www-form-urlencoded';
+    $signed = fn(array $overrides) => json_encode(signWebhook(webhookPayload($overrides)), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
+
+    $s = [];
+    $s['listener_wayforpay_exception'] = [$json, jsonBody(webhookPayload()), ['WayForPayException', 'Order ORD123 is already processed']];
+    $s['listener_signature_mismatch_exception'] = [$json, jsonBody(webhookPayload()), ['SignatureMismatchException', 'Listener rejected the signature']];
+    $s['listener_runtime_exception'] = [$json, jsonBody(webhookPayload()), ['RuntimeException', 'Listener failed']];
+    // A required field that is an array fails `is_scalar` before the signature is computed.
+    $s['json_array_merchant_signature'] = [$json, $signed(['merchantSignature' => ['abc']]), null];
+    // An array in a signature field reaches `implode`, whose "Array to string conversion" warning Laravel throws.
+    $s['json_array_amount'] = [$json, $signed(['amount' => ['100.00']]), null];
+    $s['json_object_reason_code'] = [$json, $signed(['reasonCode' => ['code' => 1100]]), null];
+    $s['form_urlencoded_array_amount'] = [$form, 'merchantAccount=test_merch_n1&orderReference=ORD123&transactionStatus=Approved&merchantSignature=abc&amount[]=1', null];
 
     return $s;
 }
@@ -1034,10 +1072,11 @@ test('form fixture', function (string $name, array $scenario) {
     expect($html !== null || $error !== null)->toBeTrue();
 })->with(fn() => namedDataset(formScenarios()));
 
-test('webhook fixture', function (string $name, string $contentType, string $rawBody) {
-    Event::fake([WayForPayCallbackReceived::class]);
+/** Posts `$rawBody` to the webhook route, rebuilding the request the way the PHP SAPI fills it. */
+function postWebhook(TestCase $test, string $contentType, string $rawBody): Illuminate\Testing\TestResponse
+{
     // Application middleware (TrimStrings, ConvertEmptyStringsToNull) is not package behaviour.
-    $this->withoutMiddleware();
+    $test->withoutMiddleware();
 
     // Rebuild the request the way the PHP SAPI does: form bodies fill $_POST (with `.`/space
     // mangled to `_` by parse_str rules), multipart leaves php://input empty.
@@ -1053,7 +1092,13 @@ test('webhook fixture', function (string $name, string $contentType, string $raw
     }
 
     $server = $contentType === '' ? [] : ['CONTENT_TYPE' => $contentType];
-    $response = $this->call('POST', '/wayforpay/webhook', $parameters, [], [], $server, $content);
+
+    return $test->call('POST', '/wayforpay/webhook', $parameters, [], [], $server, $content);
+}
+
+test('webhook fixture', function (string $name, string $contentType, string $rawBody) {
+    Event::fake([WayForPayCallbackReceived::class]);
+    $response = postWebhook($this, $contentType, $rawBody);
 
     $json = $response->json();
     $withoutTime = $json;
@@ -1074,3 +1119,33 @@ test('webhook fixture', function (string $name, string $contentType, string $raw
 
     expect(in_array($response->status(), [200, 400, 403], true))->toBeTrue();
 })->with(fn() => namedDataset(webhookScenarios(), spread: true));
+
+test('webhook error fixture', function (string $name, string $contentType, string $rawBody, ?array $listener) {
+    $calls = 0;
+    Event::listen(WayForPayCallbackReceived::class, function () use (&$calls, $listener) {
+        $calls++;
+        if ($listener !== null) {
+            [$class, $message] = $listener;
+            throw match ($class) {
+                'WayForPayException' => new WayForPayException($message),
+                'SignatureMismatchException' => new SignatureMismatchException($message),
+                'RuntimeException' => new RuntimeException($message),
+            };
+        }
+    });
+    $response = postWebhook($this, $contentType, $rawBody);
+
+    // A 500 body is Laravel's error page, not package output; the exception that caused it is recorded instead.
+    $isJson = $response->headers->get('Content-Type') === 'application/json';
+    writeFixture("webhook_errors/{$name}.json", [
+        'content_type' => $contentType,
+        'raw_body' => $rawBody,
+        'listener' => $listener === null ? null : ['class' => $listener[0], 'message' => $listener[1]],
+        'status' => $response->status(),
+        'response' => $isJson ? $response->json() : null,
+        'exception' => $response->exception === null ? null : describeError($response->exception),
+        'dispatched' => $calls > 0,
+    ]);
+
+    expect($isJson || $response->status() === 500)->toBeTrue();
+})->with(fn() => namedDataset(webhookErrorScenarios(), spread: true));

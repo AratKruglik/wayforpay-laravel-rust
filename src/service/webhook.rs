@@ -3,6 +3,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use laravel::http::{Request, header};
+use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use super::WayForPayService;
@@ -60,6 +61,10 @@ impl WayForPayService {
             .iter()
             .map(|field| fields.get(*field).cloned().unwrap_or_default())
             .collect();
+        // PHP's `implode` warns on an array, and Laravel turns the warning into an exception before any check.
+        if params.iter().any(|value| value.is_array() || value.is_object()) {
+            return Err(Error::PhpWarning("Array to string conversion".into()));
+        }
         if !self
             .signature
             .verify(&params, &to_php_string(&fields["merchantSignature"]))
@@ -71,7 +76,7 @@ impl WayForPayService {
         WayForPayCallbackReceived { data }
             .dispatch()
             .await
-            .map_err(Error::Dispatch)?;
+            .map_err(listener_error)?;
 
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -87,6 +92,24 @@ impl WayForPayService {
             "time": time,
             "signature": self.signature.generate_response_signature(order_reference, status, time),
         })
+    }
+}
+
+/// PHP lets a listener's exception propagate out of `handleWebhook`, so a WayForPay error from a listener reaches the
+/// controller as itself.
+fn listener_error(error: laravel::Error) -> Error {
+    match error.downcast_ref::<Error>() {
+        Some(Error::WayForPay {
+            message,
+            reason_code,
+            response_data,
+        }) => Error::WayForPay {
+            message: message.clone(),
+            reason_code: *reason_code,
+            response_data: response_data.clone(),
+        },
+        Some(Error::SignatureMismatch(message)) => Error::SignatureMismatch(message.clone()),
+        _ => Error::Dispatch(error),
     }
 }
 
@@ -168,9 +191,47 @@ pub(crate) fn sapi_media_type(content_type: &str) -> String {
         .to_ascii_lowercase()
 }
 
-/// PHP `json_decode($json, true)`, or `None` where PHP returns `null` for invalid input.
+/// PHP `json_decode`'s default depth of 512 lets a value sit inside at most 511 arrays and objects.
+const JSON_MAX_NESTING: usize = 511;
+
+/// PHP `json_decode($json, true)`, or `None` where PHP returns `null` for invalid or too deeply nested input.
 fn json_decode(json: &[u8]) -> Option<Value> {
-    serde_json::from_slice(json).ok()
+    if json_nesting(json) > JSON_MAX_NESTING {
+        return None;
+    }
+    // serde_json only recurses through a valid prefix, whose nesting the scan above has bounded.
+    let mut deserializer = serde_json::Deserializer::from_slice(json);
+    deserializer.disable_recursion_limit();
+    let value = Value::deserialize(&mut deserializer).ok()?;
+    deserializer.end().ok()?;
+    Some(value)
+}
+
+/// The deepest nesting of arrays and objects, ignoring brackets inside strings.
+fn json_nesting(json: &[u8]) -> usize {
+    let (mut depth, mut deepest) = (0usize, 0usize);
+    let (mut in_string, mut escaped) = (false, false);
+    for &byte in json {
+        if in_string {
+            match byte {
+                _ if escaped => escaped = false,
+                b'\\' => escaped = true,
+                b'"' => in_string = false,
+                _ => {}
+            }
+            continue;
+        }
+        match byte {
+            b'"' => in_string = true,
+            b'[' | b'{' => {
+                depth += 1;
+                deepest = deepest.max(depth);
+            }
+            b']' | b'}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    deepest
 }
 
 #[cfg(test)]
@@ -218,6 +279,13 @@ mod tests {
                 row["expected"]
             )
         );
+    }
+
+    #[test]
+    fn json_nesting_ignores_brackets_in_strings() {
+        assert_eq!(super::json_nesting(br#"{"a":["[{\"]",{"b":"}}"}]}"#), 3);
+        assert_eq!(super::json_nesting(b"1"), 0);
+        assert_eq!(super::json_nesting(b"]][["), 2);
     }
 
     #[test]

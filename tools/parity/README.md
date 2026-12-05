@@ -12,7 +12,7 @@ composer install
 vendor/bin/pest
 ```
 
-Run the whole suite: it deletes `requests/`, `forms/` and `webhook/` first, so a filtered run leaves those
+Run the whole suite: it deletes `requests/`, `forms/`, `webhook/` and `webhook_errors/` first, so a filtered run leaves those
 directories incomplete. `composer.json` pins the platform to PHP 8.2 so the lock file installs on the PHP version CI
 uses.
 
@@ -64,7 +64,12 @@ Fixtures are written with `JSON_PRESERVE_ZERO_FRACTION`, so a PHP float `100.0` 
 - `webhook/<scenario>.json`: a raw body posted to `WebhookController` at `POST /wayforpay/webhook` with all
   middleware disabled, so application middleware such as `ConvertEmptyStringsToNull` does not alter the payload.
   `response_without_time` is the JSON response without `time` and `signature`; `dispatched` and `event_data`
-  describe `WayForPayCallbackReceived`.
+  describe `WayForPayCallbackReceived`. `json_depth_512` nests a value as deep as `json_decode` allows (511 arrays and
+  objects); `json_depth_513` goes one level deeper.
+- `webhook_errors/<scenario>.json`: posted the same way, with a real `WayForPayCallbackReceived` listener instead of
+  `Event::fake`. `listener` is the `{class, message}` the listener throws, or `null`. `response` is the JSON body, or
+  `null` for a 500, whose body is Laravel's error page; `exception` is then the `{class, message}` that caused it.
+  `dispatched` says whether the listener ran.
 
 ## How webhook bodies reach the controller
 

@@ -42,7 +42,11 @@ pub fn fixture(path: &str) -> serde_json::Value {
         .join("tests/fixtures")
         .join(path);
     let raw = std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {}: {e}", full.display()));
-    serde_json::from_str(&raw).unwrap_or_else(|e| panic!("invalid JSON in {}: {e}", full.display()))
+    // Some fixtures nest deeper than serde_json's default limit of 128, up to PHP's 512.
+    let mut deserializer = serde_json::Deserializer::from_str(&raw);
+    deserializer.disable_recursion_limit();
+    serde::Deserialize::deserialize(&mut deserializer)
+        .unwrap_or_else(|e| panic!("invalid JSON in {}: {e}", full.display()))
 }
 
 pub fn transaction_from_fixture(spec: &serde_json::Value) -> Result<Transaction, Error> {

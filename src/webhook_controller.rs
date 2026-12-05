@@ -25,10 +25,8 @@ use crate::service::webhook::decode_webhook_payload;
 /// were recorded with those middleware disabled (the default Testbench kernel would otherwise run them globally).
 /// Form and multipart bodies keep at most `SERVER_MAX_INPUT_VARS` fields (default 1000, PHP's `max_input_vars`).
 ///
-/// Known differences from PHP:
-/// - An array in a signature field (`amount[]=1`) gives 403 here; PHP 500s on the "Array to string conversion" warning.
-/// - A listener that returns a WayForPay error surfaces as that framework error (`Error::Dispatch`), not PHP's 400.
-/// - JSON nested deeper than 128 levels is undecodable here (serde_json); PHP's `json_decode` allows 512.
+/// A WayForPay error returned by a `WayForPayCallbackReceived` listener gets the same 400 (or 403 for a signature
+/// mismatch) as one the package raises; any other listener error propagates to the application's error handler.
 pub async fn webhook_controller(service: Inject<WayForPayService>, request: RawRequest) -> laravel::Result<Response> {
     let content_type = request
         .headers()
