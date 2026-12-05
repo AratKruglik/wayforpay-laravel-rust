@@ -1,0 +1,129 @@
+#[allow(dead_code)]
+mod common;
+
+use serde_json::{Value, json};
+use wayforpay_laravel::php::{
+    filter_validate_email, filter_validate_url, htmlspecialchars, implode, json_encode, parse_url_scheme,
+    php_float_to_string, to_php_string,
+};
+
+fn rows(value: &Value) -> &Vec<Value> {
+    value.as_array().expect("fixture rows")
+}
+
+#[test]
+fn php_strings_match_php() {
+    let fixture = common::fixture("php_strings.json");
+    for row in rows(&fixture) {
+        let input = &row["input"];
+        assert_eq!(
+            to_php_string(input),
+            row["php_string"].as_str().unwrap(),
+            "(string) of {input}"
+        );
+        assert_eq!(
+            json_encode(input),
+            row["json_encode"].as_str().unwrap(),
+            "json_encode of {input}"
+        );
+    }
+}
+
+#[test]
+fn fixture_numbers_keep_php_types() {
+    let fixture = common::fixture("php_strings.json");
+    let inputs: Vec<&Value> = rows(&fixture).iter().map(|row| &row["input"]).collect();
+    let float_100 = inputs.iter().find(|v| v.as_f64() == Some(100.0) && v.is_f64());
+    let int_100 = inputs.iter().find(|v| v.as_u64() == Some(100));
+    let negative_zero = inputs
+        .iter()
+        .find(|v| v.is_f64() && v.as_f64().unwrap().to_bits() == (-0.0f64).to_bits());
+    assert!(float_100.is_some());
+    assert!(int_100.is_some());
+    assert!(negative_zero.is_some());
+    let precise: Value = serde_json::from_str("123456789012345.67").unwrap();
+    assert_eq!(precise.as_f64().unwrap().to_bits(), 123456789012345.67f64.to_bits());
+}
+
+#[test]
+fn filters_match_php() {
+    let fixture = common::fixture("filters.json");
+    let url_rows = rows(&fixture["url"]);
+    let email_rows = rows(&fixture["email"]);
+    assert!(!url_rows.is_empty() && !email_rows.is_empty());
+    for row in url_rows {
+        let input = row["input"].as_str().unwrap();
+        assert_eq!(
+            filter_validate_url(input),
+            row["valid"].as_bool().unwrap(),
+            "url {input:?}"
+        );
+    }
+    for row in email_rows {
+        let input = row["input"].as_str().unwrap();
+        assert_eq!(
+            filter_validate_email(input),
+            row["valid"].as_bool().unwrap(),
+            "email {input:?}"
+        );
+    }
+}
+
+#[test]
+fn htmlspecialchars_matches_php() {
+    let fixture = common::fixture("html.json");
+    for row in rows(&fixture) {
+        let input = row["input"].as_str().unwrap();
+        assert_eq!(htmlspecialchars(input), row["escaped"].as_str().unwrap(), "{input:?}");
+    }
+}
+
+#[test]
+fn php_float_to_string_formats_like_php_precision_14() {
+    assert_eq!(php_float_to_string(100.0), "100");
+    assert_eq!(php_float_to_string(0.1 + 0.2), "0.3");
+    assert_eq!(php_float_to_string(1e15), "1.0E+15");
+    assert_eq!(php_float_to_string(1e-7), "1.0E-7");
+    assert_eq!(php_float_to_string(99.99), "99.99");
+    assert_eq!(php_float_to_string(1234567.891), "1234567.891");
+    assert_eq!(php_float_to_string(-0.0), "-0");
+    assert_eq!(php_float_to_string(f64::INFINITY), "INF");
+    assert_eq!(php_float_to_string(f64::NEG_INFINITY), "-INF");
+    assert_eq!(php_float_to_string(f64::NAN), "NAN");
+    assert_eq!(php_float_to_string(-703255551729005.0), "-7.0325555172900E+14");
+    assert_eq!(php_float_to_string(123456789012345.0), "1.2345678901234E+14");
+    assert_eq!(php_float_to_string(123456789012003.0), "1.23456789012E+14");
+}
+
+#[test]
+fn json_encode_escapes_like_php() {
+    assert_eq!(
+        json_encode(&json!({"name": "Тест/1"})),
+        "{\"name\":\"\\u0422\\u0435\\u0441\\u0442\\/1\"}"
+    );
+    assert_eq!(json_encode(&json!("\u{7f}\u{8}\u{c}\r\\")), "\"\u{7f}\\b\\f\\r\\\\\"");
+    assert_eq!(json_encode(&json!({})), "[]");
+    assert_eq!(json_encode(&json!(1e17)), "1.0e+17");
+    assert_eq!(json_encode(&json!(1e16)), "10000000000000000");
+    assert_eq!(json_encode(&json!(-1754687317532807.2)), "-1754687317532807.2");
+}
+
+#[test]
+fn implode_joins_php_strings() {
+    assert_eq!(
+        implode(";", &[json!("a"), json!(100.0), json!(2), json!(null), json!(true)]),
+        "a;100;2;;1"
+    );
+    assert_eq!(implode(";", &[]), "");
+}
+
+#[test]
+fn parse_url_scheme_matches_php_parse_url() {
+    assert_eq!(parse_url_scheme("https://example.com").as_deref(), Some("https"));
+    assert_eq!(parse_url_scheme("HTTP://x").as_deref(), Some("HTTP"));
+    assert_eq!(parse_url_scheme("mailto:user@example.com").as_deref(), Some("mailto"));
+    assert_eq!(parse_url_scheme("example.com"), None);
+    assert_eq!(parse_url_scheme("//example.com"), None);
+    assert_eq!(parse_url_scheme("example.com:80"), None);
+    assert_eq!(parse_url_scheme("http:"), Some("http".to_string()));
+}
