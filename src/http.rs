@@ -225,6 +225,15 @@ mod tests {
     }
 
     #[laravel::test(app = app)]
+    async fn missing_return_key_carries_both_reason_and_reason_code() {
+        let body = r#"{"reasonCode":1100,"reason":"Ok","someOtherField":"value"}"#;
+        let (_, reason_code, data) = wayforpay(parse(200, body, Some("expectedKeyThatIsMissing")).await.unwrap_err());
+        assert_eq!(reason_code, Some(ReasonCode::Ok));
+        assert_eq!(data["reason"], "Ok");
+        assert_eq!(data["someOtherField"], "value");
+    }
+
+    #[laravel::test(app = app)]
     async fn null_return_key_counts_as_missing() {
         let body = r#"{"url":null}"#;
         let (message, reason_code, _) = wayforpay(parse(200, body, Some("url")).await.unwrap_err());
