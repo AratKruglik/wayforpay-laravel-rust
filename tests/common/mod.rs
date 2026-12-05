@@ -2,10 +2,14 @@
 
 use laravel::foundation::ApplicationBuilder;
 use laravel::testing::prelude::*;
+use wayforpay_laravel::WayForPayServiceProvider;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_providers(|providers| {
+            providers.add(WayForPayServiceProvider);
+        })
         .with_envs([
             ("WAYFORPAY_MERCHANT_ACCOUNT", "test_merch_n1"),
             ("WAYFORPAY_MERCHANT_DOMAIN", "www.market.ua"),
