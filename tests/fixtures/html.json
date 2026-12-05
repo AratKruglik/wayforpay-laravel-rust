@@ -1,0 +1,74 @@
+[
+    {
+        "input": "plain",
+        "escaped": "plain"
+    },
+    {
+        "input": "Чай \"Lipton\"",
+        "escaped": "Чай &quot;Lipton&quot;"
+    },
+    {
+        "input": "it's",
+        "escaped": "it&#039;s"
+    },
+    {
+        "input": "<script>alert(1)</script>",
+        "escaped": "&lt;script&gt;alert(1)&lt;/script&gt;"
+    },
+    {
+        "input": "a & b",
+        "escaped": "a &amp; b"
+    },
+    {
+        "input": "&amp;",
+        "escaped": "&amp;amp;"
+    },
+    {
+        "input": "&#039;",
+        "escaped": "&amp;#039;"
+    },
+    {
+        "input": "&foo;",
+        "escaped": "&amp;foo;"
+    },
+    {
+        "input": "Київ",
+        "escaped": "Київ"
+    },
+    {
+        "input": "😀",
+        "escaped": "😀"
+    },
+    {
+        "input": "line\nbreak",
+        "escaped": "line\nbreak"
+    },
+    {
+        "input": "",
+        "escaped": ""
+    },
+    {
+        "input": "100",
+        "escaped": "100"
+    },
+    {
+        "input": "99.99",
+        "escaped": "99.99"
+    },
+    {
+        "input": "https://shop.example.com/return?order=1&lang=uk",
+        "escaped": "https://shop.example.com/return?order=1&amp;lang=uk"
+    },
+    {
+        "input": "`backtick`",
+        "escaped": "`backtick`"
+    },
+    {
+        "input": "tab\there",
+        "escaped": "tab\there"
+    },
+    {
+        "input": "\\",
+        "escaped": "\\"
+    }
+]

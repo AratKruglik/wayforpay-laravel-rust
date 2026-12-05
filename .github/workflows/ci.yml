@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout cannot clone SHA-256 repositories (actions/checkout issue "fails on git repos that use SHA256")
+      - name: Checkout
+        run: |
+          git init --object-format=sha256 .
+          git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch --depth=1 "https://github.com/${{ github.repository }}" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+        env:
+          TOKEN: ${{ github.token }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout cannot clone SHA-256 repositories (actions/checkout issue "fails on git repos that use SHA256")
+      - name: Checkout
+        run: |
+          git init --object-format=sha256 .
+          git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch --depth=1 "https://github.com/${{ github.repository }}" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+        env:
+          TOKEN: ${{ github.token }}
+      - uses: dtolnay/rust-toolchain@1.99
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout cannot clone SHA-256 repositories (actions/checkout issue "fails on git repos that use SHA256")
+      - name: Checkout
+        run: |
+          git init --object-format=sha256 .
+          git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch --depth=1 "https://github.com/${{ github.repository }}" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+        env:
+          TOKEN: ${{ github.token }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo package
+      - name: Tests pass from the packaged crate
+        run: |
+          mkdir "$RUNNER_TEMP/packaged"
+          tar -xzf target/package/wayforpay-laravel-*.crate -C "$RUNNER_TEMP/packaged" --strip-components=1
+          cd "$RUNNER_TEMP/packaged"
+          cargo test
+

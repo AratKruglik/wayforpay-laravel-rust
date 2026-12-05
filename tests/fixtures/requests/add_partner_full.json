@@ -1,0 +1,52 @@
+{
+    "call": "addPartner",
+    "args": {
+        "partner": {
+            "partnerCode": "partner_2",
+            "site": "https://partner.example.com/shop",
+            "phone": "+38 (050) 123-45-67",
+            "email": "partner2@example.com",
+            "description": "Партнер \"Альфа\"",
+            "compensationCard": {
+                "cardNumber": "5555 5555 5555 4444",
+                "expMonth": "06",
+                "expYear": "28",
+                "cvv": "321",
+                "holderName": "PARTNER HOLDER"
+            },
+            "compensationAccount": {
+                "iban": "UA213223130000026007233566001",
+                "okpo": "12345678",
+                "name": "ТОВ \"Ромашка\"",
+                "mfo": "322313"
+            },
+            "compensationCardToken": "comp-token-1"
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"partnerCode\":\"partner_2\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/mms/addPartner.php",
+            "content_type": "application/json",
+            "body": "{\"merchantAccount\":\"test_merch_n1\",\"partnerCode\":\"partner_2\",\"site\":\"https:\\/\\/partner.example.com\\/shop\",\"phone\":\"+38 (050) 123-45-67\",\"email\":\"partner2@example.com\",\"description\":\"\\u041f\\u0430\\u0440\\u0442\\u043d\\u0435\\u0440 \\\"\\u0410\\u043b\\u044c\\u0444\\u0430\\\"\",\"compensationCardToken\":\"comp-token-1\",\"compensationCardNumber\":\"5555555555554444\",\"compensationCardExpMonth\":\"06\",\"compensationCardExpYear\":\"28\",\"compensationCardCvv\":\"321\",\"compensationCardHolder\":\"PARTNER HOLDER\",\"compensationAccountIban\":\"UA213223130000026007233566001\",\"compensationAccountMfo\":\"322313\",\"compensationAccountOkpo\":\"12345678\",\"compensationAccountName\":\"\\u0422\\u041e\\u0412 \\\"\\u0420\\u043e\\u043c\\u0430\\u0448\\u043a\\u0430\\\"\",\"merchantSignature\":\"f1eafd04349fcc49a2a650ee74ce1422\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "partnerCode": "partner_2"
+    },
+    "error": null
+}

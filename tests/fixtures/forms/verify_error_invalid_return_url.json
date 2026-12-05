@@ -1,0 +1,22 @@
+{
+    "call": "verify",
+    "data_call": "getVerifyFormData",
+    "args": {
+        "orderReference": "VERIFY-1",
+        "returnUrl": "javascript:alert(1)"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "html": null,
+    "form_data": null,
+    "error": {
+        "class": "InvalidArgumentException",
+        "message": "Invalid returnUrl: must be a valid HTTP/HTTPS URL"
+    }
+}

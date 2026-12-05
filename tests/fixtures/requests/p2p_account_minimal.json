@@ -1,0 +1,39 @@
+{
+    "call": "p2pAccount",
+    "args": {
+        "transfer": {
+            "orderReference": "P2A-1",
+            "amount": 1500.0,
+            "currency": "UAH",
+            "iban": "UA213223130000026007233566001",
+            "okpo": "12345678",
+            "accountName": "ТОВ \"Ромашка\""
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"transactionStatus\":\"Approved\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"transactionType\":\"P2P_ACCOUNT\",\"merchantAccount\":\"test_merch_n1\",\"apiVersion\":1,\"orderReference\":\"P2A-1\",\"amount\":1500,\"currency\":\"UAH\",\"iban\":\"UA213223130000026007233566001\",\"okpo\":\"12345678\",\"accountName\":\"\\u0422\\u041e\\u0412 \\\"\\u0420\\u043e\\u043c\\u0430\\u0448\\u043a\\u0430\\\"\",\"merchantSignature\":\"4bdfe8f7896082524d57fbf6ecab96b2\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "transactionStatus": "Approved"
+    },
+    "error": null
+}

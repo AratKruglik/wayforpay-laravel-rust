@@ -1,0 +1,12 @@
+{
+    "content_type": "application/x-www-form-urlencoded",
+    "raw_body": "merchantAccount=test_merch_n1&orderReference=ORD123&transactionStatus=Approved&merchantSignature=abc&amount[]=1",
+    "listener": null,
+    "status": 500,
+    "response": null,
+    "exception": {
+        "class": "ErrorException",
+        "message": "Array to string conversion"
+    },
+    "dispatched": false
+}

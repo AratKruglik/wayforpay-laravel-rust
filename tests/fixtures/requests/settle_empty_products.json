@@ -1,0 +1,35 @@
+{
+    "call": "settle",
+    "args": {
+        "orderReference": "ORD-1001",
+        "amount": 100.0,
+        "currency": "UAH",
+        "products": []
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"transactionStatus\":\"Approved\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"transactionType\":\"SETTLE\",\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"ORD-1001\",\"amount\":100,\"currency\":\"UAH\",\"apiVersion\":1,\"merchantSignature\":\"338a37d297353235f63daf4ea9d08f38\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "transactionStatus": "Approved"
+    },
+    "error": null
+}

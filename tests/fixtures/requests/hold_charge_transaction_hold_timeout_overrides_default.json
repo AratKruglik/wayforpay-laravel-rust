@@ -1,0 +1,66 @@
+{
+    "call": "holdCharge",
+    "args": {
+        "transaction": {
+            "orderReference": "ORD-1001",
+            "amount": 100.0,
+            "currency": "UAH",
+            "orderDate": 1700000000,
+            "products": [
+                {
+                    "name": "Test product",
+                    "price": 100.0,
+                    "count": 1
+                }
+            ],
+            "holdTimeout": 1728000
+        },
+        "card": {
+            "cardNumber": "4111111111111111",
+            "expMonth": "01",
+            "expYear": "30",
+            "cvv": "999"
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": 600,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"ORD-1001\",\"merchantSignature\":\"b3a4f5d1e6c7b8a9f0e1d2c3b4a5f6e7\",\"amount\":100,\"currency\":\"UAH\",\"authCode\":\"541963\",\"createdDate\":1700000100,\"processingDate\":1700000105,\"cardPan\":\"41****1111\",\"cardType\":\"Visa\",\"issuerBankCountry\":\"Ukraine\",\"issuerBankName\":\"Privatbank\",\"recToken\":\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\",\"transactionStatus\":\"WaitingAuthComplete\",\"reason\":\"Ok\",\"reasonCode\":1100,\"fee\":2.1,\"paymentSystem\":\"card\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"merchantAccount\":\"test_merch_n1\",\"merchantDomainName\":\"www.market.ua\",\"orderReference\":\"ORD-1001\",\"orderDate\":1700000000,\"amount\":100,\"currency\":\"UAH\",\"productName\":[\"Test product\"],\"productCount\":[1],\"productPrice\":[100],\"holdTimeout\":1728000,\"transactionType\":\"CHARGE\",\"merchantTransactionType\":\"AUTH\",\"merchantTransactionSecureType\":\"AUTO\",\"apiVersion\":1,\"card\":\"4111111111111111\",\"expMonth\":\"01\",\"expYear\":\"30\",\"cardCvv\":\"999\",\"merchantSignature\":\"9d701cbe1c889bb28a1068e434eadfa5\"}"
+        }
+    ],
+    "result": {
+        "merchantAccount": "test_merch_n1",
+        "orderReference": "ORD-1001",
+        "merchantSignature": "b3a4f5d1e6c7b8a9f0e1d2c3b4a5f6e7",
+        "amount": 100,
+        "currency": "UAH",
+        "authCode": "541963",
+        "createdDate": 1700000100,
+        "processingDate": 1700000105,
+        "cardPan": "41****1111",
+        "cardType": "Visa",
+        "issuerBankCountry": "Ukraine",
+        "issuerBankName": "Privatbank",
+        "recToken": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+        "transactionStatus": "WaitingAuthComplete",
+        "reason": "Ok",
+        "reasonCode": 1100,
+        "fee": 2.1,
+        "paymentSystem": "card"
+    },
+    "error": null
+}

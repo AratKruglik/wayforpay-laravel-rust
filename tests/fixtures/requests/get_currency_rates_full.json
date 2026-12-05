@@ -1,0 +1,34 @@
+{
+    "call": "getCurrencyRates",
+    "args": {
+        "orderDate": 1700000000,
+        "currency": "usd"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"REASONCODE\":1100,\"REASON\":\"Ok\",\"RATESDATE\":1700000000,\"RATES\":{\"USD\":41.5,\"EUR\":44.75}}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"transactionType\":\"CURRENCY_RATES\",\"merchantAccount\":\"test_merch_n1\",\"apiVersion\":1,\"orderDate\":1700000000,\"currency\":\"USD\",\"merchantSignature\":\"0263e810a3c8f5ec6456d69271fc6236\"}"
+        }
+    ],
+    "result": {
+        "ratesDate": 1700000000,
+        "rates": {
+            "USD": 41.5
+        }
+    },
+    "error": null
+}

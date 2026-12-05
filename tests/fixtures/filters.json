@@ -1,0 +1,1445 @@
+{
+    "url": [
+        {
+            "input": "https://example.com",
+            "valid": true
+        },
+        {
+            "input": "http://example.com",
+            "valid": true
+        },
+        {
+            "input": "https://example.com/path?x=1&y=2#frag",
+            "valid": true
+        },
+        {
+            "input": "https://shop.example.com/return",
+            "valid": true
+        },
+        {
+            "input": "https://user:pass@example.com",
+            "valid": true
+        },
+        {
+            "input": "https://user@example.com",
+            "valid": true
+        },
+        {
+            "input": "http://user:p@ss@example.com",
+            "valid": false
+        },
+        {
+            "input": "http://user@:80",
+            "valid": false
+        },
+        {
+            "input": "https://example.com:8080/p",
+            "valid": true
+        },
+        {
+            "input": "https://example.com:0",
+            "valid": true
+        },
+        {
+            "input": "https://example.com:65535",
+            "valid": true
+        },
+        {
+            "input": "https://example.com:65536",
+            "valid": false
+        },
+        {
+            "input": "https://example.com:99999",
+            "valid": false
+        },
+        {
+            "input": "https://example.com:abc",
+            "valid": false
+        },
+        {
+            "input": "https://example.com:",
+            "valid": true
+        },
+        {
+            "input": "http://localhost",
+            "valid": true
+        },
+        {
+            "input": "http://localhost:3000/webhook",
+            "valid": true
+        },
+        {
+            "input": "http://127.0.0.1",
+            "valid": true
+        },
+        {
+            "input": "http://256.256.256.256",
+            "valid": true
+        },
+        {
+            "input": "http://1.2.3",
+            "valid": true
+        },
+        {
+            "input": "http://[::1]/",
+            "valid": true
+        },
+        {
+            "input": "http://[2001:db8::1]:8080/path",
+            "valid": true
+        },
+        {
+            "input": "http://[::1",
+            "valid": false
+        },
+        {
+            "input": "http://[g::1]/",
+            "valid": false
+        },
+        {
+            "input": "http://[127.0.0.1]/",
+            "valid": false
+        },
+        {
+            "input": "ftp://example.com/file",
+            "valid": true
+        },
+        {
+            "input": "mailto:user@example.com",
+            "valid": true
+        },
+        {
+            "input": "news:comp.lang.php",
+            "valid": true
+        },
+        {
+            "input": "file:///etc/passwd",
+            "valid": true
+        },
+        {
+            "input": "javascript:alert(1)",
+            "valid": false
+        },
+        {
+            "input": "data:text/plain,hello",
+            "valid": false
+        },
+        {
+            "input": "tel:+380501234567",
+            "valid": false
+        },
+        {
+            "input": "urn:isbn:0451450523",
+            "valid": false
+        },
+        {
+            "input": "https://пример.укр",
+            "valid": false
+        },
+        {
+            "input": "https://xn--e1afmkfd.xn--j1amh",
+            "valid": true
+        },
+        {
+            "input": "https://example.com/путь",
+            "valid": false
+        },
+        {
+            "input": "https://example.com/%D0%BF",
+            "valid": true
+        },
+        {
+            "input": "example.com",
+            "valid": false
+        },
+        {
+            "input": "www.example.com",
+            "valid": false
+        },
+        {
+            "input": "//example.com",
+            "valid": false
+        },
+        {
+            "input": "/relative/path",
+            "valid": false
+        },
+        {
+            "input": "http:/example.com",
+            "valid": false
+        },
+        {
+            "input": "http:example.com",
+            "valid": false
+        },
+        {
+            "input": "h://x",
+            "valid": true
+        },
+        {
+            "input": "1http://x",
+            "valid": true
+        },
+        {
+            "input": "https://exa mple.com",
+            "valid": false
+        },
+        {
+            "input": "https://example.com/pa th",
+            "valid": false
+        },
+        {
+            "input": " https://example.com",
+            "valid": false
+        },
+        {
+            "input": "https://example.com ",
+            "valid": false
+        },
+        {
+            "input": "https://example.com\n",
+            "valid": false
+        },
+        {
+            "input": "https://example.com\t",
+            "valid": false
+        },
+        {
+            "input": "https://-example.com",
+            "valid": false
+        },
+        {
+            "input": "https://example-.com",
+            "valid": false
+        },
+        {
+            "input": "https://exa_mple.com",
+            "valid": false
+        },
+        {
+            "input": "https://example..com",
+            "valid": false
+        },
+        {
+            "input": "https://.example.com",
+            "valid": false
+        },
+        {
+            "input": "https://example.com.",
+            "valid": true
+        },
+        {
+            "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+            "valid": true
+        },
+        {
+            "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+            "valid": false
+        },
+        {
+            "input": "https://a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.com",
+            "valid": false
+        },
+        {
+            "input": "https://example.com?query",
+            "valid": true
+        },
+        {
+            "input": "https://example.com#",
+            "valid": true
+        },
+        {
+            "input": "https://example.com/%zz",
+            "valid": true
+        },
+        {
+            "input": "HTTPS://EXAMPLE.COM",
+            "valid": true
+        },
+        {
+            "input": "Http://Example.com",
+            "valid": true
+        },
+        {
+            "input": "http://",
+            "valid": false
+        },
+        {
+            "input": "https://",
+            "valid": false
+        },
+        {
+            "input": "http:///path",
+            "valid": false
+        },
+        {
+            "input": "",
+            "valid": false
+        },
+        {
+            "input": " ",
+            "valid": false
+        },
+        {
+            "input": "http://a",
+            "valid": true
+        },
+        {
+            "input": "http://a.b-c.d",
+            "valid": true
+        },
+        {
+            "input": "http://1.2.3.4:80/x?y#z",
+            "valid": true
+        },
+        {
+            "input": "https://exam\u0000ple.com",
+            "valid": false
+        },
+        {
+            "input": "https://example.com/<script>",
+            "valid": true
+        },
+        {
+            "input": "https://example.com/\"quote\"",
+            "valid": true
+        },
+        {
+            "input": "https://example.com/'single'",
+            "valid": true
+        },
+        {
+            "input": "https://example.com/{x}",
+            "valid": true
+        }
+    ],
+    "email": [
+        {
+            "input": "user@example.com",
+            "valid": true
+        },
+        {
+            "input": "taras@example.com",
+            "valid": true
+        },
+        {
+            "input": "first.last@example.co.uk",
+            "valid": true
+        },
+        {
+            "input": "user+tag@example.com",
+            "valid": true
+        },
+        {
+            "input": "USER@EXAMPLE.COM",
+            "valid": true
+        },
+        {
+            "input": "user@localhost",
+            "valid": false
+        },
+        {
+            "input": "user@example",
+            "valid": false
+        },
+        {
+            "input": "user@[127.0.0.1]",
+            "valid": true
+        },
+        {
+            "input": "user@[IPv6:2001:db8::1]",
+            "valid": true
+        },
+        {
+            "input": "user@[300.0.0.1]",
+            "valid": false
+        },
+        {
+            "input": "user@123.123.123.123",
+            "valid": false
+        },
+        {
+            "input": "\"quoted\"@example.com",
+            "valid": true
+        },
+        {
+            "input": "\"quoted space\"@example.com",
+            "valid": false
+        },
+        {
+            "input": "\"a\\\"b\"@example.com",
+            "valid": true
+        },
+        {
+            "input": "тарас@приклад.укр",
+            "valid": false
+        },
+        {
+            "input": "user@пример.рф",
+            "valid": false
+        },
+        {
+            "input": "тарас@example.com",
+            "valid": false
+        },
+        {
+            "input": "user@xn--e1afmkfd.xn--p1ai",
+            "valid": true
+        },
+        {
+            "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com",
+            "valid": true
+        },
+        {
+            "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com",
+            "valid": false
+        },
+        {
+            "input": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+            "valid": true
+        },
+        {
+            "input": "user@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+            "valid": false
+        },
+        {
+            "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.com",
+            "valid": true
+        },
+        {
+            "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.com",
+            "valid": false
+        },
+        {
+            "input": ".user@example.com",
+            "valid": false
+        },
+        {
+            "input": "user.@example.com",
+            "valid": false
+        },
+        {
+            "input": "us..er@example.com",
+            "valid": false
+        },
+        {
+            "input": "user@-example.com",
+            "valid": false
+        },
+        {
+            "input": "user@example-.com",
+            "valid": false
+        },
+        {
+            "input": "user@exa_mple.com",
+            "valid": false
+        },
+        {
+            "input": "user@@example.com",
+            "valid": false
+        },
+        {
+            "input": "@example.com",
+            "valid": false
+        },
+        {
+            "input": "user@",
+            "valid": false
+        },
+        {
+            "input": "user",
+            "valid": false
+        },
+        {
+            "input": "",
+            "valid": false
+        },
+        {
+            "input": " ",
+            "valid": false
+        },
+        {
+            "input": "user @example.com",
+            "valid": false
+        },
+        {
+            "input": "user@example.com\n",
+            "valid": false
+        },
+        {
+            "input": "user@example.com ",
+            "valid": false
+        },
+        {
+            "input": "o'reilly@example.com",
+            "valid": true
+        },
+        {
+            "input": "user!#$%&*+/=?^_`{|}~@example.com",
+            "valid": true
+        },
+        {
+            "input": "user@example..com",
+            "valid": false
+        },
+        {
+            "input": "user@.example.com",
+            "valid": false
+        },
+        {
+            "input": "user@example.c",
+            "valid": true
+        },
+        {
+            "input": "user@example.123",
+            "valid": false
+        },
+        {
+            "input": "a@b.co",
+            "valid": true
+        },
+        {
+            "input": "user(comment)@example.com",
+            "valid": false
+        },
+        {
+            "input": "user@sub.sub.sub.example.com",
+            "valid": true
+        },
+        {
+            "input": "ivanenko@example.com",
+            "valid": true
+        }
+    ],
+    "regex": [
+        {
+            "pattern": "/\\D/",
+            "input": "4111 1111 1111 1111",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111-1111-1111-1111",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "٤١١١",
+            "matches": true,
+            "replaced": ""
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "４１１１",
+            "matches": true,
+            "replaced": ""
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111\n1111",
+            "matches": true,
+            "replaced": "41111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111111111111111",
+            "matches": false,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111 1111 1111 1111\n",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111 1111 1111 1111\r\n",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111 1111 1111 1111\n\n",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "\n4111 1111 1111 1111",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111 1111 1111 1111 ",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": " 4111 1111 1111 1111",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "4111 1111 1111 1111\r",
+            "matches": true,
+            "replaced": "4111111111111111"
+        },
+        {
+            "pattern": "/\\D/",
+            "input": "",
+            "matches": false,
+            "replaced": ""
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "abc-123_.:",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "abc def",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "токен",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "a/b",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "a+b",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "\naaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee ",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": " aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z0-9._:\\-]+$/D",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UA",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UKR",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "ua",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "U",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UKRA",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "УК",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UA\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UA\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UA\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "\nUA",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UA ",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": " UA",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "UA\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2,3}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA213223130000026007233566001",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA21",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA211111111111111111111111111111111",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA٢١3223130000026007233566001",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "ua213223130000026007233566001",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA213223130000026007233566001\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA213223130000026007233566001\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA213223130000026007233566001\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "\nUA213223130000026007233566001",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA213223130000026007233566001 ",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": " UA213223130000026007233566001",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "UA213223130000026007233566001\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{2}\\d{2}[A-Z0-9]{4,30}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "12345678",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "1234567890",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "12345678901234",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "123456789",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "١٢٣٤٥٦٧٨",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "１２３４５６７８",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "12345678\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "12345678\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "12345678\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "\n12345678",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "12345678 ",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": " 12345678",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "12345678\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{8}$|^\\d{10}$|^\\d{14}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "322313",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "32231",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "٣٢٢٣١٣",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "322313\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "322313\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "322313\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "\n322313",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "322313 ",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": " 322313",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "322313\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{6}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "USD",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "usd",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "US",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "USDT",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "ДОЛ",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "USD\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "USD\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "USD\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "\nUSD",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "USD ",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": " USD",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "USD\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Z]{3}$/D",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "01",
+            "matches": true
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "12",
+            "matches": true
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "13",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "00",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "1",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "09",
+            "matches": true
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "٠١",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "01\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "01\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "01\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "\n01",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "01 ",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": " 01",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "01\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^(0[1-9]|1[0-2])$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "29",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "2",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "299",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "٢٩",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "29\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "29\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "29\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "\n29",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "29 ",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": " 29",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "29\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "123",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "1234",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "12",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "12345",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "١٢٣",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "123\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "123\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "123\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "\n123",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "123 ",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": " 123",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "123\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{3,4}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380501234567",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+38 (050) 123-45-67",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "12345",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380\t501234567",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380\u000b501234567",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380\f501234567",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380\r501234567",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380 501234567",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380 501234567",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380٥٠١٢٣٤٥٦٧",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "++380501234567",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+11111111111111111111",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "111111111111111111111",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "380501234567",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380501234567\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380501234567\r\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380501234567\n\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "\n+380501234567",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380501234567 ",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": " +380501234567",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "+380501234567\r",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\+?[\\d\\s\\-()]{6,20}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.2026",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "1.12.2026",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01-12-2026",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.26",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.2026x",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "٠١.١٢.٢٠٢٦",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.2026\n",
+            "matches": true
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.2026\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.2026\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "\n01.12.2026",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.2026 ",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": " 01.12.2026",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "01.12.2026\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^\\d{2}\\.\\d{2}\\.\\d{4}$/",
+            "input": "",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "usd",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "USD",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "Usd",
+            "matches": true
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "us",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "usdx",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "уса",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "usd\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "usd\r\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "usd\n\n",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "\nusd",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "usd ",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": " usd",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "usd\r",
+            "matches": false
+        },
+        {
+            "pattern": "/^[A-Za-z]{3}$/D",
+            "input": "",
+            "matches": false
+        }
+    ]
+}

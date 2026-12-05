@@ -1,5 +1,4 @@
 /target/
 **/*.rs.bk
-tools/parity/vendor/
 .superpowers/
 .DS_Store

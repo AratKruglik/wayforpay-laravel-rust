@@ -1,0 +1,36 @@
+{
+    "call": "checkStatus",
+    "args": {
+        "orderReference": "ORD-1001"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 404,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "{\"transactionType\":\"CHECK_STATUS\",\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"ORD-1001\",\"apiVersion\":1,\"merchantSignature\":\"e2cbd3bbb6dc1241fc2043e823983f47\"}"
+        }
+    ],
+    "result": null,
+    "error": {
+        "class": "WayForPayException",
+        "message": "API request failed",
+        "reason_code": null,
+        "response_data": {
+            "status": 404,
+            "body": "{\"reasonCode\":1100,\"reason\":\"Ok\"}"
+        }
+    }
+}

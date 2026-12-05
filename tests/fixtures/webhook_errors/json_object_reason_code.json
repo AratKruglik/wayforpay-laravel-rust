@@ -1,0 +1,12 @@
+{
+    "content_type": "application/json",
+    "raw_body": "{\"merchantAccount\":\"test_merch_n1\",\"orderReference\":\"ORD123\",\"merchantSignature\":\"168adbfda7ffb0c0f39f27ee9924c1ba\",\"amount\":\"100.00\",\"currency\":\"UAH\",\"authCode\":\"541963\",\"email\":\"client@example.com\",\"phone\":\"380501234567\",\"createdDate\":1700000100,\"processingDate\":1700000105,\"cardPan\":\"41****1111\",\"cardType\":\"Visa\",\"issuerBankCountry\":\"Ukraine\",\"issuerBankName\":\"Privatbank\",\"recToken\":\"\",\"transactionStatus\":\"Approved\",\"reason\":\"Ok\",\"reasonCode\":{\"code\":1100},\"fee\":2.1,\"paymentSystem\":\"card\"}",
+    "listener": null,
+    "status": 500,
+    "response": null,
+    "exception": {
+        "class": "ErrorException",
+        "message": "Array to string conversion"
+    },
+    "dispatched": false
+}

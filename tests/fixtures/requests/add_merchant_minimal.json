@@ -1,0 +1,37 @@
+{
+    "call": "addMerchant",
+    "args": {
+        "merchant": {
+            "site": "https://merchant.example.com",
+            "phone": "+380501234567",
+            "email": "merchant@example.com"
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"merchantAccount\":\"merchant_example_com\",\"secretKey\":\"abc123\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/mms/addMerchant.php",
+            "content_type": "application/json",
+            "body": "{\"merchantAccount\":\"test_merch_n1\",\"site\":\"https:\\/\\/merchant.example.com\",\"phone\":\"+380501234567\",\"email\":\"merchant@example.com\",\"merchantSignature\":\"1a6dd9d35f1ffb022a3e08e881a198be\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "merchantAccount": "merchant_example_com",
+        "secretKey": "abc123"
+    },
+    "error": null
+}

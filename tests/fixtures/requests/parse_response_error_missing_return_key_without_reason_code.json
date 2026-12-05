@@ -1,0 +1,36 @@
+{
+    "call": "parseResponse",
+    "args": {
+        "errorPrefix": "Test",
+        "returnKey": "url"
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"status\":\"ok\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/api",
+            "content_type": "application/json",
+            "body": "[]"
+        }
+    ],
+    "result": null,
+    "error": {
+        "class": "WayForPayException",
+        "message": "Failed to retrieve url from API response",
+        "reason_code": null,
+        "response_data": {
+            "status": "ok"
+        }
+    }
+}

@@ -1,0 +1,37 @@
+{
+    "call": "createInvoice",
+    "args": {
+        "transaction": {
+            "orderReference": "ORD-1001",
+            "amount": 100.0,
+            "currency": "UAH",
+            "orderDate": 1700000000,
+            "products": [
+                {
+                    "name": "Test product",
+                    "price": 100.0,
+                    "count": 1
+                }
+            ],
+            "holdTimeout": 3600
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\"}"
+    },
+    "sent": [],
+    "result": null,
+    "error": {
+        "class": "InvalidArgumentException",
+        "message": "holdTimeout is only supported for hold (AUTH) operations. Use hold(), getHoldFormData() or holdCharge(). For token-based holds use holdChargeWithToken()."
+    }
+}

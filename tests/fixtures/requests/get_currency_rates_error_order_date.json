@@ -1,0 +1,24 @@
+{
+    "call": "getCurrencyRates",
+    "args": {
+        "orderDate": 0
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\"}"
+    },
+    "sent": [],
+    "result": null,
+    "error": {
+        "class": "InvalidArgumentException",
+        "message": "orderDate must be a positive unix timestamp"
+    }
+}

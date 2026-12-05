@@ -1,0 +1,32 @@
+{
+    "content_type": "multipart/form-data; boundary=----WayForPayParityBoundary7MA4YWxkTrZu0gW",
+    "raw_body": "------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"merchantAccount\"\r\n\r\ntest_merch_n1\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"orderReference\"\r\n\r\nORD123\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"merchantSignature\"\r\n\r\n21f74054b9f23061904b00046e4df2f8\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"amount\"\r\n\r\n100.00\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"currency\"\r\n\r\nUAH\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"authCode\"\r\n\r\n541963\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"email\"\r\n\r\nclient@example.com\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"phone\"\r\n\r\n380501234567\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"createdDate\"\r\n\r\n1700000100\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"processingDate\"\r\n\r\n1700000105\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"cardPan\"\r\n\r\n41****1111\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"cardType\"\r\n\r\n\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"issuerBankCountry\"\r\n\r\nUkraine\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"issuerBankName\"\r\n\r\nPrivatbank\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"recToken\"\r\n\r\n\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"transactionStatus\"\r\n\r\nApproved\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"reason\"\r\n\r\n  padded  \r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"reasonCode\"\r\n\r\n1100\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"fee\"\r\n\r\n2.1\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"paymentSystem\"\r\n\r\ncard\r\n------WayForPayParityBoundary7MA4YWxkTrZu0gW--\r\n",
+    "status": 200,
+    "response_without_time": {
+        "orderReference": "ORD123",
+        "status": "accept"
+    },
+    "dispatched": true,
+    "event_data": {
+        "merchantAccount": "test_merch_n1",
+        "orderReference": "ORD123",
+        "merchantSignature": "21f74054b9f23061904b00046e4df2f8",
+        "amount": "100.00",
+        "currency": "UAH",
+        "authCode": "541963",
+        "email": "client@example.com",
+        "phone": "380501234567",
+        "createdDate": "1700000100",
+        "processingDate": "1700000105",
+        "cardPan": "41****1111",
+        "cardType": "",
+        "issuerBankCountry": "Ukraine",
+        "issuerBankName": "Privatbank",
+        "recToken": "",
+        "transactionStatus": "Approved",
+        "reason": "  padded  ",
+        "reasonCode": "1100",
+        "fee": "2.1",
+        "paymentSystem": "card"
+    }
+}

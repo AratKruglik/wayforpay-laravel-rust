@@ -1,0 +1,52 @@
+{
+    "call": "addMerchant",
+    "args": {
+        "merchant": {
+            "site": "https://merchant.example.com",
+            "phone": "+380501234567",
+            "email": "merchant@example.com",
+            "description": "Магазин \"Гамма\"",
+            "compensationCard": {
+                "cardNumber": "5555 5555 5555 4444",
+                "expMonth": "06",
+                "expYear": "28",
+                "cvv": "321",
+                "holderName": "PARTNER HOLDER"
+            },
+            "compensationAccount": {
+                "iban": "UA213223130000026007233566001",
+                "okpo": "12345678",
+                "name": "ТОВ \"Ромашка\"",
+                "mfo": "322313"
+            },
+            "compensationCardToken": "comp-token-3"
+        }
+    },
+    "config": {
+        "merchant_account": "test_merch_n1",
+        "merchant_domain": "www.market.ua",
+        "secret_key": "flk3409refn54t54t*FNJRET",
+        "timeout": 30,
+        "default_hold_timeout": null,
+        "debug": false
+    },
+    "fake_response": {
+        "status": 200,
+        "body": "{\"reasonCode\":1100,\"reason\":\"Ok\",\"merchantAccount\":\"merchant_example_com\",\"secretKey\":\"abc123\"}"
+    },
+    "sent": [
+        {
+            "method": "POST",
+            "url": "https://api.wayforpay.com/mms/addMerchant.php",
+            "content_type": "application/json",
+            "body": "{\"merchantAccount\":\"test_merch_n1\",\"site\":\"https:\\/\\/merchant.example.com\",\"phone\":\"+380501234567\",\"email\":\"merchant@example.com\",\"description\":\"\\u041c\\u0430\\u0433\\u0430\\u0437\\u0438\\u043d \\\"\\u0413\\u0430\\u043c\\u043c\\u0430\\\"\",\"compensationCardToken\":\"comp-token-3\",\"compensationCardNumber\":\"5555555555554444\",\"compensationCardExpMonth\":\"06\",\"compensationCardExpYear\":\"28\",\"compensationCardCvv\":\"321\",\"compensationCardHolder\":\"PARTNER HOLDER\",\"compensationAccountIban\":\"UA213223130000026007233566001\",\"compensationAccountMfo\":\"322313\",\"compensationAccountOkpo\":\"12345678\",\"compensationAccountName\":\"\\u0422\\u041e\\u0412 \\\"\\u0420\\u043e\\u043c\\u0430\\u0448\\u043a\\u0430\\\"\",\"merchantSignature\":\"1a6dd9d35f1ffb022a3e08e881a198be\"}"
+        }
+    ],
+    "result": {
+        "reasonCode": 1100,
+        "reason": "Ok",
+        "merchantAccount": "merchant_example_com",
+        "secretKey": "abc123"
+    },
+    "error": null
+}
