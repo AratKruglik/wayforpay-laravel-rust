@@ -15,7 +15,7 @@ WayForPay's hosted payment page (`https://secure.wayforpay.com/pay`) accepts the
 ### 2. Return only the form fields
 
 - **Pros:** the application controls the markup.
-- **Cons:** every caller has to build and auto-submit the form. This option stays available as `get_purchase_form_data()`.
+- **Cons:** every caller has to build and auto-submit the form. This option stays available as `purchase_form_data()`.
 
 ### 3. Return a self-submitting HTML page (chosen)
 
@@ -24,11 +24,11 @@ WayForPay's hosted payment page (`https://secure.wayforpay.com/pay`) accepts the
 
 ## Decision
 
-`purchase()` returns the complete self-submitting HTML document as a `String`; `get_purchase_form_data()` returns the form fields as a `serde_json::Value` object. `hold()`/`get_hold_form_data()` (ADR 0007) and `verify()`/`get_verify_form_data()` (ADR 0009) follow the same pairing.
+`purchase()` returns the complete self-submitting HTML document as a `String`; `purchase_form_data()` returns the form fields as a `serde_json::Value` object. `hold()`/`hold_form_data()` (ADR 0007) and `verify()`/`verify_form_data()` (ADR 0009) follow the same pairing.
 
 ```rust
 let html: String = WayForPay::purchase(&transaction, Some(return_url), Some(service_url)).await?;
-let form_data: serde_json::Value = WayForPay::get_purchase_form_data(&transaction, None, None).await?;
+let form_data: serde_json::Value = WayForPay::purchase_form_data(&transaction, None, None).await?;
 ```
 
 Every value is escaped with `php::htmlspecialchars`, the port of `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`, so the HTML is byte-identical to PHP's (the fixtures in `tests/fixtures/forms` include Cyrillic text and quotes).

@@ -88,7 +88,7 @@ pub(crate) fn mask_token(token: &str) -> String {
     )
 }
 
-pub fn assert_valid_order_reference(order_reference: &str) -> Result<(), Error> {
+pub fn validate_order_reference(order_reference: &str) -> Result<(), Error> {
     if is_blank(order_reference) {
         return Err(invalid("Order reference cannot be empty"));
     }
@@ -98,7 +98,7 @@ pub fn assert_valid_order_reference(order_reference: &str) -> Result<(), Error> 
     Ok(())
 }
 
-pub fn assert_valid_currency(currency: &str) -> Result<(), Error> {
+pub fn validate_currency(currency: &str) -> Result<(), Error> {
     if VALID_CURRENCIES.contains(&currency) {
         return Ok(());
     }
@@ -108,21 +108,21 @@ pub fn assert_valid_currency(currency: &str) -> Result<(), Error> {
     )))
 }
 
-pub fn assert_valid_phone(phone: &str) -> Result<(), Error> {
+pub fn validate_phone(phone: &str) -> Result<(), Error> {
     if is_match(&PHONE, phone) {
         return Ok(());
     }
     Err(invalid("Invalid phone format"))
 }
 
-pub fn assert_valid_email(email: &str) -> Result<(), Error> {
+pub fn validate_email(email: &str) -> Result<(), Error> {
     if php::filter_validate_email(email) {
         return Ok(());
     }
     Err(invalid("Invalid email format"))
 }
 
-pub fn assert_valid_url(url: &str, field_name: &str) -> Result<(), Error> {
+pub fn validate_url(url: &str, field_name: &str) -> Result<(), Error> {
     if php::filter_validate_url(url) {
         return Ok(());
     }
@@ -130,7 +130,7 @@ pub fn assert_valid_url(url: &str, field_name: &str) -> Result<(), Error> {
 }
 
 /// Expects a number already stripped of non-digits.
-pub fn assert_valid_card_number(clean_number: &str) -> Result<(), Error> {
+pub fn validate_card_number(clean_number: &str) -> Result<(), Error> {
     let length = clean_number.len();
     if !(13..=19).contains(&length) {
         return Err(invalid("Card number must be between 13 and 19 digits"));
@@ -141,28 +141,28 @@ pub fn assert_valid_card_number(clean_number: &str) -> Result<(), Error> {
     Ok(())
 }
 
-pub fn assert_valid_exp_month(exp_month: &str) -> Result<(), Error> {
+pub fn validate_exp_month(exp_month: &str) -> Result<(), Error> {
     if is_match(&MONTH, exp_month) {
         return Ok(());
     }
     Err(invalid("Expiration month must be between 01 and 12"))
 }
 
-pub fn assert_valid_exp_year(exp_year: &str) -> Result<(), Error> {
+pub fn validate_exp_year(exp_year: &str) -> Result<(), Error> {
     if is_match(&YEAR, exp_year) {
         return Ok(());
     }
     Err(invalid("Expiration year must be 2 digits"))
 }
 
-pub fn assert_valid_cvv(cvv: &str) -> Result<(), Error> {
+pub fn validate_cvv(cvv: &str) -> Result<(), Error> {
     if is_match(&CVV, cvv) {
         return Ok(());
     }
     Err(invalid("CVV must be 3 or 4 digits"))
 }
 
-pub fn assert_valid_holder_name(holder_name: &str) -> Result<(), Error> {
+pub fn validate_holder_name(holder_name: &str) -> Result<(), Error> {
     if holder_name.len() > 100 {
         return Err(invalid("Card holder name is too long"));
     }

@@ -89,7 +89,7 @@ fn compensation_card_creates_with_only_card_number() {
 }
 
 #[test]
-fn compensation_card_to_array_uses_compensation_card_prefix() {
+fn compensation_card_to_value_uses_compensation_card_prefix() {
     let card = CompensationCard::new(CompensationCardInit {
         card_number: "4111111111111111".into(),
         exp_month: Some("12".into()),
@@ -98,7 +98,7 @@ fn compensation_card_to_array_uses_compensation_card_prefix() {
         holder_name: Some("John Doe".into()),
     })
     .unwrap();
-    let array = card.to_array();
+    let array = card.to_value();
     assert_eq!(
         array,
         json!({
@@ -123,15 +123,15 @@ fn compensation_card_to_array_uses_compensation_card_prefix() {
 }
 
 #[test]
-fn compensation_card_to_array_omits_null_fields() {
+fn compensation_card_to_value_omits_null_fields() {
     let card = card_only("4111111111111111").unwrap();
-    assert_eq!(card.to_array(), json!({"compensationCardNumber": "4111111111111111"}));
+    assert_eq!(card.to_value(), json!({"compensationCardNumber": "4111111111111111"}));
 }
 
 #[test]
 fn compensation_card_cleans_non_digit_characters() {
     let card = card_only("4111-1111-1111-1111").unwrap();
-    assert_eq!(card.to_array()["compensationCardNumber"], "4111111111111111");
+    assert_eq!(card.to_value()["compensationCardNumber"], "4111111111111111");
 }
 
 #[test]
@@ -229,10 +229,10 @@ fn compensation_account_creates_correctly() {
 }
 
 #[test]
-fn compensation_account_to_array_uses_compensation_account_prefix() {
+fn compensation_account_to_value_uses_compensation_account_prefix() {
     let array = account(IBAN, "12345678", "Test Company", Some("305299"))
         .unwrap()
-        .to_array();
+        .to_value();
     assert_eq!(
         array,
         json!({
@@ -255,8 +255,8 @@ fn compensation_account_to_array_uses_compensation_account_prefix() {
 }
 
 #[test]
-fn compensation_account_to_array_omits_null_mfo() {
-    let array = account(IBAN, "12345678", "Test Company", None).unwrap().to_array();
+fn compensation_account_to_value_omits_null_mfo() {
+    let array = account(IBAN, "12345678", "Test Company", None).unwrap().to_value();
     assert!(array.get("compensationAccountMfo").is_none());
 }
 
@@ -367,7 +367,7 @@ fn partner_creates_with_all_optional_fields() {
 }
 
 #[test]
-fn partner_to_array_merges_compensation_dtos() {
+fn partner_to_value_merges_compensation_dtos() {
     let card = card_only("4111111111111111").unwrap();
     let partner = Partner::new(PartnerInit {
         partner_code: "P001".into(),
@@ -378,13 +378,13 @@ fn partner_to_array_merges_compensation_dtos() {
         ..Default::default()
     })
     .unwrap();
-    let array = partner.to_array();
+    let array = partner.to_value();
     assert_eq!(array["partnerCode"], "P001");
     assert_eq!(array["compensationCardNumber"], "4111111111111111");
 }
 
 #[test]
-fn partner_to_array_key_order() {
+fn partner_to_value_key_order() {
     let partner = Partner::new(PartnerInit {
         partner_code: "P001".into(),
         site: "https://example.com".into(),
@@ -396,7 +396,7 @@ fn partner_to_array_key_order() {
         compensation_card_token: Some("tok".into()),
     })
     .unwrap();
-    let array = partner.to_array();
+    let array = partner.to_value();
     let keys: Vec<&String> = array.as_object().unwrap().keys().collect();
     assert_eq!(
         keys,
@@ -472,7 +472,7 @@ fn merchant_creates_with_compensation_card_token() {
 }
 
 #[test]
-fn merchant_to_array_merges_compensation_dtos() {
+fn merchant_to_value_merges_compensation_dtos() {
     let account = account(IBAN, "12345678", "Test", None).unwrap();
     let merchant = Merchant::new(MerchantInit {
         site: "https://shop.com".into(),
@@ -482,7 +482,7 @@ fn merchant_to_array_merges_compensation_dtos() {
         ..Default::default()
     })
     .unwrap();
-    let array = merchant.to_array();
+    let array = merchant.to_value();
     assert_eq!(array["site"], "https://shop.com");
     assert_eq!(array["compensationAccountIban"], IBAN);
 }
@@ -551,14 +551,14 @@ fn account_transfer_creates_with_optional_fields() {
 }
 
 #[test]
-fn account_transfer_to_array_returns_correct_structure() {
+fn account_transfer_to_value_returns_correct_structure() {
     let array = transfer(AccountTransferInit {
         order_reference: "ORD123".into(),
         account_name: "Receiver".into(),
         ..base_transfer()
     })
     .unwrap()
-    .to_array();
+    .to_value();
     assert_eq!(
         array,
         json!({
@@ -579,13 +579,13 @@ fn account_transfer_to_array_returns_correct_structure() {
 }
 
 #[test]
-fn account_transfer_to_array_includes_optional_fields_when_present() {
+fn account_transfer_to_value_includes_optional_fields_when_present() {
     let array = transfer(AccountTransferInit {
         description: Some("Test payment".into()),
         ..base_transfer()
     })
     .unwrap()
-    .to_array();
+    .to_value();
     assert_eq!(array["description"], "Test payment");
 }
 

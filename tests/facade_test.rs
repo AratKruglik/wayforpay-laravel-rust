@@ -57,11 +57,9 @@ async fn facade_resolves_hold_and_returns_auto_submit_html(app: Application) {
 }
 
 #[laravel::test(app = common::create)]
-async fn facade_resolves_get_hold_form_data(app: Application) {
+async fn facade_resolves_hold_form_data(app: Application) {
     let form_data = app
-        .scope(async || {
-            WayForPay::get_hold_form_data(&transaction("ORD_FACADE_HOLD_FORM", Some(604800)), None, None).await
-        })
+        .scope(async || WayForPay::hold_form_data(&transaction("ORD_FACADE_HOLD_FORM", Some(604800)), None, None).await)
         .await
         .unwrap();
 
@@ -140,9 +138,7 @@ async fn facade_resolves_get_currency_rates(app: Application) {
 #[laravel::test(app = common::create)]
 async fn facade_verify_defaults_the_currency_to_uah(app: Application) {
     let form_data = app
-        .scope(async || {
-            WayForPay::get_verify_form_data("ORD_FACADE_VERIFY", "https://example.com/back", None, None).await
-        })
+        .scope(async || WayForPay::verify_form_data("ORD_FACADE_VERIFY", "https://example.com/back", None, None).await)
         .await
         .unwrap();
 
@@ -152,7 +148,7 @@ async fn facade_verify_defaults_the_currency_to_uah(app: Application) {
 #[laravel::test(app = common::create)]
 async fn facade_propagates_service_errors(app: Application) {
     let error = app
-        .scope(async || WayForPay::get_verify_form_data("", "https://example.com/back", None, None).await)
+        .scope(async || WayForPay::verify_form_data("", "https://example.com/back", None, None).await)
         .await
         .unwrap_err();
 

@@ -4,9 +4,9 @@ Ported from PHP ADR-0007.
 
 ## Context
 
-A hold (AUTH) freezes funds on a card without capturing them. A later SETTLE captures some or all of the frozen amount; a REFUND releases it. The widget path (`purchase`, `get_purchase_form_data`) sends no `merchantTransactionType`, and `charge` always sends `SALE`. A hold needs `merchantTransactionType=AUTH` and a `holdTimeout`.
+A hold (AUTH) freezes funds on a card without capturing them. A later SETTLE captures some or all of the frozen amount; a REFUND releases it. The widget path (`purchase`, `purchase_form_data`) sends no `merchantTransactionType`, and `charge` always sends `SALE`. A hold needs `merchantTransactionType=AUTH` and a `holdTimeout`.
 
-Neither field is signed, so adding them touches no `generate_for_*` method. `WayForPayService::prepare_transaction_data` is shared by `purchase`, `get_purchase_form_data`, `create_invoice` and every charge, so a hold-only field has to be introduced without leaking into the other operations.
+Neither field is signed, so adding them touches no `generate_for_*` method. `WayForPayService::prepare_transaction_data` is shared by `purchase`, `purchase_form_data`, `create_invoice` and every charge, so a hold-only field has to be introduced without leaking into the other operations.
 
 ## Alternatives Considered
 
@@ -24,7 +24,7 @@ Neither field is signed, so adding them touches no `generate_for_*` method. `Way
 
 ## Decision
 
-- New methods: `hold`, `get_hold_form_data`, `hold_charge` and `cancel_hold`, the last one an alias of `refund` with the default comment `"Hold cancelled"`.
+- New methods: `hold`, `hold_form_data`, `hold_charge` and `cancel_hold`, the last one an alias of `refund` with the default comment `"Hold cancelled"`.
 - `prepare_transaction_data(transaction, is_hold)` is the single place where `holdTimeout` is injected (`is_hold == true`) and guarded (`is_hold == false`):
 
   ```rust
@@ -45,7 +45,7 @@ Neither field is signed, so adding them touches no `generate_for_*` method. `Way
 
 ## Consequences
 
-- Hold creation and finalization are explicit and discoverable: `hold`, `get_hold_form_data`, `hold_charge`, `settle`, `cancel_hold`.
+- Hold creation and finalization are explicit and discoverable: `hold`, `hold_form_data`, `hold_charge`, `settle`, `cancel_hold`.
 - The guard and the injection live in one function, so they cannot disagree.
 - `SignatureGenerator` is unchanged for holds.
 - Accepted risks, as in PHP: the widget path's fixed `orderTimeout` window may interact with a long `holdTimeout`; WayForPay does not document one specific synchronous `transactionStatus` after a hold, so use `TransactionStatus::is_hold()`; `cancel_hold` on a settled transaction performs a real refund.

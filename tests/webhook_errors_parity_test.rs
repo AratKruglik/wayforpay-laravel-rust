@@ -41,7 +41,10 @@ fn app() -> Application {
         })
         .with_routing(|routing, _| {
             routing.api(|route| {
-                route.post("/wayforpay/callback", wayforpay_laravel::webhook_controller);
+                route.post(
+                    "/wayforpay/callback",
+                    wayforpay_laravel::http::handlers::webhook::handle,
+                );
             });
         })
         .create()

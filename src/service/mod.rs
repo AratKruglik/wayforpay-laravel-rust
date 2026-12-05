@@ -66,7 +66,7 @@ impl WayForPayService {
         transaction: &Transaction,
         is_hold: bool,
     ) -> Result<Map<String, Value>, Error> {
-        let products = transaction.get_products()?;
+        let products = transaction.products()?;
 
         let mut data = Map::new();
         data.insert("merchantAccount".into(), json!(self.merchant_account));

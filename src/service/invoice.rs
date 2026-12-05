@@ -28,7 +28,7 @@ impl WayForPayService {
         data.insert("orderTimeout".into(), json!(INVOICE_TIMEOUT));
 
         if let Some(client) = transaction.client()
-            && let Value::Object(fields) = client.to_array()
+            && let Value::Object(fields) = client.to_value()
         {
             data.extend(fields);
         }

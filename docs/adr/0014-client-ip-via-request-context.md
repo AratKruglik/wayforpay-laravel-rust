@@ -6,7 +6,7 @@ PHP `WayForPayService::charge()` sends `clientIpAddress` from `request()->ip()` 
 
 ## Decision
 
-`CaptureClientIp`, a middleware that `WayForPayServiceProvider` appends to the `web` and `api` groups, stores `request.ip().to_string()` with `laravel::context::add_hidden("wayforpay.client_ip", ..)`. `current_client_ip()` reads it back with `laravel::context::get_hidden`. Hidden context values stay out of every log line, which matters because an IP address is personal data. No `task_local!` is needed.
+`http::middleware::CaptureClientIp`, a middleware that `WayForPayServiceProvider` appends to the `web` and `api` groups, stores `request.ip().to_string()` with `laravel::context::add_hidden("wayforpay.client_ip", ..)`. `current_client_ip()` reads it back with `laravel::context::get_hidden`. Hidden context values stay out of every log line, which matters because an IP address is personal data. No `task_local!` is needed.
 
 Hidden values are only readable with `get_hidden`; `context::get` reads the logged values and would always return `None` here.
 

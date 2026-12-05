@@ -8,8 +8,8 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use crate::Error;
+use crate::api::MmsApi;
 use crate::config::WayForPayConfig;
-use crate::contracts::MmsServiceInterface;
 use crate::domain::{Merchant, Partner};
 use crate::http::{parse_response, post_json};
 use crate::signature::SignatureGenerator;
@@ -51,7 +51,7 @@ impl MmsService {
 
     pub async fn add_partner(&self, partner: &Partner) -> Result<Value, Error> {
         let mut data = self.account_data();
-        data.extend(object(partner.to_array()));
+        data.extend(object(partner.to_value()));
 
         let signature = self.signature.generate_for_add_partner(&signed_fields([
             ("merchantAccount", &self.merchant_account),
@@ -93,7 +93,7 @@ impl MmsService {
 
     pub async fn add_merchant(&self, merchant: &Merchant) -> Result<Value, Error> {
         let mut data = self.account_data();
-        data.extend(object(merchant.to_array()));
+        data.extend(object(merchant.to_value()));
 
         let signature = self.signature.generate_for_add_merchant(&signed_fields([
             ("merchantAccount", &self.merchant_account),
@@ -145,7 +145,7 @@ impl MmsService {
 fn object(value: Value) -> Map<String, Value> {
     match value {
         Value::Object(map) => map,
-        _ => unreachable!("DTO `to_array` always returns an object"),
+        _ => unreachable!("DTO `to_value` always returns an object"),
     }
 }
 
@@ -157,7 +157,7 @@ fn signed_fields<const N: usize>(fields: [(&str, &str); N]) -> Map<String, Value
 }
 
 #[async_trait]
-impl MmsServiceInterface for MmsService {
+impl MmsApi for MmsService {
     async fn add_partner(&self, partner: &Partner) -> Result<Value, Error> {
         Self::add_partner(self, partner).await
     }

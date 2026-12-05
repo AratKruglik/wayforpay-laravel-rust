@@ -50,9 +50,9 @@ impl Transaction {
     pub const HOLD_TIMEOUT_MAX: i64 = 1_728_000;
 
     pub fn new(init: TransactionInit) -> Result<Self, Error> {
-        validate::assert_valid_order_reference(&init.order_reference)?;
+        validate::validate_order_reference(&init.order_reference)?;
         validate_positive(Some(init.amount), "Amount", None)?;
-        validate::assert_valid_currency(&init.currency)?;
+        validate::validate_currency(&init.currency)?;
         validate_positive(
             Some(init.order_date),
             "Order date",
@@ -105,7 +105,7 @@ impl Transaction {
         self
     }
 
-    pub fn get_products(&self) -> Result<&[Product], Error> {
+    pub fn products(&self) -> Result<&[Product], Error> {
         if self.products.is_empty() {
             return Err(invalid("Transaction must have at least one product"));
         }

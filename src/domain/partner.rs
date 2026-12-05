@@ -73,9 +73,9 @@ impl Partner {
         if is_blank(&init.partner_code) {
             return Err(invalid("Partner code cannot be empty"));
         }
-        validate::assert_valid_url(&init.site, "Site")?;
-        validate::assert_valid_phone(&init.phone)?;
-        validate::assert_valid_email(&init.email)?;
+        validate::validate_url(&init.site, "Site")?;
+        validate::validate_phone(&init.phone)?;
+        validate::validate_email(&init.email)?;
         Ok(Self {
             partner_code: init.partner_code,
             site: init.site,
@@ -120,7 +120,7 @@ impl Partner {
         self.compensation_card_token.as_deref()
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         let mut data = object_without_nulls([
             ("partnerCode", json!(self.partner_code)),
             ("site", json!(self.site)),
@@ -130,10 +130,10 @@ impl Partner {
             ("compensationCardToken", json!(self.compensation_card_token)),
         ]);
         if let Some(card) = &self.compensation_card {
-            union(&mut data, card.to_array());
+            union(&mut data, card.to_value());
         }
         if let Some(account) = &self.compensation_account {
-            union(&mut data, account.to_array());
+            union(&mut data, account.to_value());
         }
         Value::Object(data)
     }

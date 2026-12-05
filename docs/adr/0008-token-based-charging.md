@@ -31,7 +31,7 @@ WayForPay's documentation has no direct statement. Three documented facts imply 
 
 ## Decision
 
-- `CardToken::new(rec_token) -> Result<CardToken, Error>` validates the token (not blank after trimming, at most 255 characters, characters `A-Za-z0-9._:-` only) and `to_array()` returns exactly `{"recToken": ..}`. Its `Debug` output masks the token (first 6 and last 4 characters, fully masked at 10 characters or fewer).
+- `CardToken::new(rec_token) -> Result<CardToken, Error>` validates the token (not blank after trimming, at most 255 characters, characters `A-Za-z0-9._:-` only) and `to_value()` returns exactly `{"recToken": ..}`. Its `Debug` output masks the token (first 6 and last 4 characters, fully masked at 10 characters or fewer).
 - New methods `charge_with_token` (SALE) and `hold_charge_with_token` (AUTH) take a `&CardToken` and an optional service URL. With `charge` and `hold_charge` they delegate to one private `send_charge(transaction, Payable, is_hold, service_url)`, where `Payable` is a private enum with a `Card` and a `Token` variant. The merge order (payable, signature, client, service URL) is preserved, because the signature is computed after the payable fields and before the client fields.
 - The hold-timeout guard and injection of ADR 0007 apply to the token methods unchanged.
 - `HOLD_TIMEOUT_NOT_ALLOWED_MESSAGE` points to `hold_charge_with_token` and keeps the original text as its prefix.

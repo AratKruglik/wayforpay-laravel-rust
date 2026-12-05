@@ -57,12 +57,10 @@ fn app_with_out_of_range_default_hold_timeout() -> Application {
 }
 
 #[laravel::test(app = common::create)]
-async fn get_hold_form_data_contains_merchant_transaction_type_auth_and_hold_timeout(app: Application) {
+async fn hold_form_data_contains_merchant_transaction_type_auth_and_hold_timeout(app: Application) {
     let service = app.resolve::<WayForPayService>().await;
 
-    let form_data = service
-        .get_hold_form_data(&make_hold_transaction(), None, None)
-        .unwrap();
+    let form_data = service.hold_form_data(&make_hold_transaction(), None, None).unwrap();
 
     assert_eq!(form_data["merchantTransactionType"], "AUTH");
     assert_eq!(form_data["holdTimeout"], 604800);
@@ -79,16 +77,14 @@ async fn hold_returns_html_containing_hidden_input_for_merchant_transaction_type
 }
 
 #[laravel::test(app = common::create)]
-async fn merchant_signature_from_get_hold_form_data_equals_merchant_signature_from_get_purchase_form_data_on_an_equivalent_non_hold_transaction(
+async fn merchant_signature_from_hold_form_data_equals_merchant_signature_from_purchase_form_data_on_an_equivalent_non_hold_transaction(
     app: Application,
 ) {
     let service = app.resolve::<WayForPayService>().await;
 
-    let hold_form_data = service
-        .get_hold_form_data(&make_hold_transaction(), None, None)
-        .unwrap();
+    let hold_form_data = service.hold_form_data(&make_hold_transaction(), None, None).unwrap();
     let purchase_form_data = service
-        .get_purchase_form_data(&transaction("ORD_HOLD", None), None, None)
+        .purchase_form_data(&transaction("ORD_HOLD", None), None, None)
         .unwrap();
 
     assert_eq!(
@@ -170,7 +166,7 @@ async fn config_default_hold_timeout_does_not_break_plain_purchase_charge_or_cre
     let service = app.resolve::<WayForPayService>().await;
 
     service
-        .get_purchase_form_data(&make_sale_transaction(), None, None)
+        .purchase_form_data(&make_sale_transaction(), None, None)
         .unwrap();
     service.purchase(&make_sale_transaction(), None, None).unwrap();
     let charge = service.charge(&make_sale_transaction(), &card(), None).await;
@@ -180,11 +176,11 @@ async fn config_default_hold_timeout_does_not_break_plain_purchase_charge_or_cre
 }
 
 #[laravel::test(app = common::create)]
-async fn get_purchase_form_data_throws_when_transaction_carries_hold_timeout(app: Application) {
+async fn purchase_form_data_throws_when_transaction_carries_hold_timeout(app: Application) {
     let service = app.resolve::<WayForPayService>().await;
 
     let err = service
-        .get_purchase_form_data(&make_hold_transaction(), None, None)
+        .purchase_form_data(&make_hold_transaction(), None, None)
         .unwrap_err();
 
     assert!(matches!(err, Error::InvalidArgument(_)));
@@ -243,11 +239,11 @@ async fn regression_charge_without_hold_timeout_still_sends_merchant_transaction
 }
 
 #[laravel::test(app = common::create)]
-async fn regression_get_purchase_form_data_contains_no_merchant_transaction_type_key(app: Application) {
+async fn regression_purchase_form_data_contains_no_merchant_transaction_type_key(app: Application) {
     let service = app.resolve::<WayForPayService>().await;
 
     let form_data = service
-        .get_purchase_form_data(&make_sale_transaction(), None, None)
+        .purchase_form_data(&make_sale_transaction(), None, None)
         .unwrap();
 
     assert!(form_data.get("merchantTransactionType").is_none());

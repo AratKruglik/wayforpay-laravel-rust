@@ -29,9 +29,9 @@ pub struct WayForPay;
 impl WayForPay {
     delegate!(WayForPayService {
         purchase(tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> String;
-        get_purchase_form_data(tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Value;
+        purchase_form_data(tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Value;
         hold(tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> String;
-        get_hold_form_data(tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Value;
+        hold_form_data(tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Value;
         create_invoice(tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Value => await;
         remove_invoice(order_reference: &str) -> Value => await;
         charge(tx: &Transaction, card: &Card, service_url: Option<&str>) -> Value => await;
@@ -49,14 +49,14 @@ impl WayForPay {
             rec2_token: Option<&str>
         ) -> Value => await;
         settle(order_reference: &str, amount: f64, currency: &str, products: Option<&[Product]>) -> Value => await;
-        get_verify_form_data(
+        verify_form_data(
             order_reference: &str,
             return_url: &str,
             service_url: Option<&str>,
             currency: Option<&str>
         ) -> Value;
         verify(order_reference: &str, return_url: &str, service_url: Option<&str>, currency: Option<&str>) -> String;
-        #[deprecated(note = "never functioned: use verify() or get_verify_form_data()")]
+        #[deprecated(note = "never functioned: use verify() or verify_form_data()")]
         #[allow(deprecated)]
         verify_card(order_reference: &str, currency: Option<&str>) -> std::convert::Infallible;
         suspend_recurring(order_reference: &str) -> Value => await;

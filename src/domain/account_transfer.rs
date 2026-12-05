@@ -58,7 +58,7 @@ pub struct AccountTransfer {
 
 impl AccountTransfer {
     pub fn new(init: AccountTransferInit) -> Result<Self, Error> {
-        validate::assert_valid_order_reference(&init.order_reference)?;
+        validate::validate_order_reference(&init.order_reference)?;
         if init.amount <= 0.0 {
             return Err(invalid("Amount must be greater than 0"));
         }
@@ -71,7 +71,7 @@ impl AccountTransfer {
             return Err(invalid("Account name cannot be empty"));
         }
         if let Some(service_url) = &init.service_url {
-            validate::assert_valid_url(service_url, "Service URL")?;
+            validate::validate_url(service_url, "Service URL")?;
         }
         if init
             .recipient_email
@@ -139,7 +139,7 @@ impl AccountTransfer {
         self.recipient_email.as_deref()
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("orderReference", json!(self.order_reference)),
             ("amount", json!(self.amount)),

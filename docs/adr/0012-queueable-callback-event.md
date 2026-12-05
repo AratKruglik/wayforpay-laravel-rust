@@ -25,5 +25,5 @@ were left out. `Clone` and `Debug` let listeners and tests copy and print the pa
 - Applications can register both inline and queued listeners for the event, as in PHP.
 - `data` holds the decoded webhook exactly as `handleWebhook` received it, with JSON number types kept.
 - PHP lets a listener's exception propagate. A listener's `Error::WayForPay` or `Error::SignatureMismatch` makes
-  `handle_webhook` return that error, so the controller answers 400 or 403 as for one the package raises. Any other
-  listener error is returned as `Error::Dispatch`, and the controller passes that framework error on unchanged (500).
+  `handle_webhook` return that error, so the handler answers 400 or 403 as for one the package raises. Any other
+  listener error is returned as `Error::Dispatch`, and the handler passes that framework error on unchanged (500).

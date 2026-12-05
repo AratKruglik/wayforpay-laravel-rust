@@ -6,11 +6,11 @@ PHP `HandlesApiResponse::parseResponse()` returns `$response->json()` and declar
 
 ## Decision
 
-`Error::UnexpectedResponse(String)` is the Rust counterpart of that `TypeError`. It is not a WayForPay exception: `is_wayforpay_exception()` is `false`, `reason_code()` is `None` and `response_data()` is `{}`. The message is `{error_prefix} response is not a JSON array or string`; PHP's own engine message names PHP classes and is not copied.
+`Error::UnexpectedResponse(String)` is the Rust counterpart of that `TypeError`. It is not a WayForPay exception: `is_wayforpay_error()` is `false`, `reason_code()` is `None` and `response_data()` is `{}`. The message is `{error_prefix} response is not a JSON array or string`; PHP's own engine message names PHP classes and is not copied.
 
 `parse_response` follows PHP's rules: an array or object is returned as is, a JSON string is returned as `Value::String`, and any other body is `UnexpectedResponse`. `reasonCode` is read with PHP's `(int)` cast (`php::to_php_int`), so `"1101"` and `1101.9` behave like `1101`.
 
 ## Consequences
 
-- Callers that catch `WayForPayException` in PHP and let `TypeError` escape can do the same with `is_wayforpay_exception()`.
+- Callers that catch `WayForPayException` in PHP and let `TypeError` escape can do the same with `is_wayforpay_error()`.
 - A body that is a JSON scalar fails the same way as an HTML body, as it does in PHP.

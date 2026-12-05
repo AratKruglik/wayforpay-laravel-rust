@@ -44,11 +44,11 @@ async fn purchase_returns_html_form_that_auto_submits(app: Application) {
 }
 
 #[laravel::test(app = common::create)]
-async fn get_purchase_form_data_returns_correct_form_data(app: Application) {
+async fn purchase_form_data_returns_correct_form_data(app: Application) {
     let service = app.resolve::<WayForPayService>().await;
 
     let form_data = service
-        .get_purchase_form_data(
+        .purchase_form_data(
             &transaction(),
             Some("http://example.com/return"),
             Some("http://example.com/service"),

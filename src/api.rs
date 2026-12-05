@@ -9,10 +9,10 @@ use crate::domain::{AccountTransfer, Card, CardToken, CurrencyRates, Merchant, P
 use crate::service::WayForPayService;
 
 #[async_trait]
-pub trait WayForPayInterface: Send + Sync {
+pub trait WayForPayApi: Send + Sync {
     fn purchase(&self, tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Result<String, Error>;
 
-    fn get_purchase_form_data(
+    fn purchase_form_data(
         &self,
         tx: &Transaction,
         return_url: Option<&str>,
@@ -21,7 +21,7 @@ pub trait WayForPayInterface: Send + Sync {
 
     fn hold(&self, tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Result<String, Error>;
 
-    fn get_hold_form_data(
+    fn hold_form_data(
         &self,
         tx: &Transaction,
         return_url: Option<&str>,
@@ -88,7 +88,7 @@ pub trait WayForPayInterface: Send + Sync {
     ) -> Result<Value, Error>;
 
     /// `currency: None` means PHP's default `"UAH"`.
-    fn get_verify_form_data(
+    fn verify_form_data(
         &self,
         order_reference: &str,
         return_url: &str,
@@ -119,31 +119,31 @@ pub trait WayForPayInterface: Send + Sync {
 }
 
 #[async_trait]
-impl WayForPayInterface for WayForPayService {
+impl WayForPayApi for WayForPayService {
     fn purchase(&self, tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Result<String, Error> {
         Self::purchase(self, tx, return_url, service_url)
     }
 
-    fn get_purchase_form_data(
+    fn purchase_form_data(
         &self,
         tx: &Transaction,
         return_url: Option<&str>,
         service_url: Option<&str>,
     ) -> Result<Value, Error> {
-        Self::get_purchase_form_data(self, tx, return_url, service_url)
+        Self::purchase_form_data(self, tx, return_url, service_url)
     }
 
     fn hold(&self, tx: &Transaction, return_url: Option<&str>, service_url: Option<&str>) -> Result<String, Error> {
         Self::hold(self, tx, return_url, service_url)
     }
 
-    fn get_hold_form_data(
+    fn hold_form_data(
         &self,
         tx: &Transaction,
         return_url: Option<&str>,
         service_url: Option<&str>,
     ) -> Result<Value, Error> {
-        Self::get_hold_form_data(self, tx, return_url, service_url)
+        Self::hold_form_data(self, tx, return_url, service_url)
     }
 
     async fn create_invoice(
@@ -228,14 +228,14 @@ impl WayForPayInterface for WayForPayService {
         Self::settle(self, order_reference, amount, currency, products).await
     }
 
-    fn get_verify_form_data(
+    fn verify_form_data(
         &self,
         order_reference: &str,
         return_url: &str,
         service_url: Option<&str>,
         currency: Option<&str>,
     ) -> Result<Value, Error> {
-        Self::get_verify_form_data(self, order_reference, return_url, service_url, currency)
+        Self::verify_form_data(self, order_reference, return_url, service_url, currency)
     }
 
     fn verify(
@@ -274,7 +274,7 @@ impl WayForPayInterface for WayForPayService {
 }
 
 #[async_trait]
-pub trait MmsServiceInterface: Send + Sync {
+pub trait MmsApi: Send + Sync {
     async fn add_partner(&self, partner: &Partner) -> Result<Value, Error>;
 
     async fn partner_info(&self, partner_code: &str) -> Result<Value, Error>;

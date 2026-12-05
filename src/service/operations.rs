@@ -118,7 +118,7 @@ impl WayForPayService {
         data.insert("transactionType".into(), json!("P2P_ACCOUNT"));
         data.insert("merchantAccount".into(), json!(self.merchant_account));
         data.insert("apiVersion".into(), json!(1));
-        if let Value::Object(fields) = transfer.to_array() {
+        if let Value::Object(fields) = transfer.to_value() {
             data.extend(fields);
         }
 

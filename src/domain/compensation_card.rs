@@ -42,18 +42,18 @@ pub struct CompensationCard {
 impl CompensationCard {
     pub fn new(init: CompensationCardInit) -> Result<Self, Error> {
         let clean_card_number = strip_non_digits(&init.card_number);
-        validate::assert_valid_card_number(&clean_card_number)?;
+        validate::validate_card_number(&clean_card_number)?;
         if let Some(exp_month) = &init.exp_month {
-            validate::assert_valid_exp_month(exp_month)?;
+            validate::validate_exp_month(exp_month)?;
         }
         if let Some(exp_year) = &init.exp_year {
-            validate::assert_valid_exp_year(exp_year)?;
+            validate::validate_exp_year(exp_year)?;
         }
         if let Some(cvv) = &init.cvv {
-            validate::assert_valid_cvv(cvv)?;
+            validate::validate_cvv(cvv)?;
         }
         if let Some(holder_name) = &init.holder_name {
-            validate::assert_valid_holder_name(holder_name)?;
+            validate::validate_holder_name(holder_name)?;
         }
         Ok(Self {
             card_number: init.card_number,
@@ -85,7 +85,7 @@ impl CompensationCard {
         self.holder_name.as_deref()
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("compensationCardNumber", json!(self.clean_card_number)),
             ("compensationCardExpMonth", json!(self.exp_month)),

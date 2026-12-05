@@ -25,6 +25,7 @@ Requires `laravel-rust` 0.2 and Rust 1.99 (edition 2024). Every facade function 
 - [Webhooks](#webhooks)
 - [Marketplace Integration (MMS API)](#marketplace-integration-mms-api)
 - [Testing](#testing)
+- [Rust names](#rust-names)
 - [Differences from PHP](#differences-from-php)
 - [Parity with PHP](#parity-with-php)
 - [Architecture decisions](#architecture-decisions)
@@ -128,10 +129,10 @@ A `Transaction` needs at least one product when a request is built; otherwise th
 
 #### Custom form rendering
 
-For an SPA or a custom front end, `get_purchase_form_data` returns the signed form fields:
+For an SPA or a custom front end, `purchase_form_data` returns the signed form fields:
 
 ```rust
-let form_data = WayForPay::get_purchase_form_data(
+let form_data = WayForPay::purchase_form_data(
     &transaction,
     Some("https://myshop.com/payment/success"),
     Some("https://myshop.com/api/wayforpay/callback"),
@@ -245,7 +246,7 @@ transaction.add_product(Product::new("Booking deposit", 100.50, 1)?);
 
 > **Warning:** On the widget path, `merchantTransactionType` and `holdTimeout` are **not** part of the HMAC signature, so a determined client can change them in the browser before submitting the form. Never base fulfilment (shipping goods, granting access) on the synchronous response or on the assumption that the submitted values were honoured. Rely on the `transactionStatus` of the signed webhook or `check_status()`.
 
-A transaction that carries `hold_timeout` is rejected by `purchase()`, `get_purchase_form_data()`, `charge()`, `create_invoice()` and `charge_with_token()` with `Error::InvalidArgument`.
+A transaction that carries `hold_timeout` is rejected by `purchase()`, `purchase_form_data()`, `charge()`, `create_invoice()` and `charge_with_token()` with `Error::InvalidArgument`.
 
 #### Creating a hold via widget
 
@@ -258,7 +259,7 @@ let html = WayForPay::hold(
 .await?;
 ```
 
-The form sends `merchantTransactionType=AUTH` and `holdTimeout` in addition to the purchase fields. For custom rendering use `get_hold_form_data()` the same way as `get_purchase_form_data()`.
+The form sends `merchantTransactionType=AUTH` and `holdTimeout` in addition to the purchase fields. For custom rendering use `hold_form_data()` the same way as `purchase_form_data()`.
 
 #### Creating a hold host-to-host
 
@@ -428,7 +429,7 @@ let html = WayForPay::verify(
 .await?;
 ```
 
-The last argument is the currency; `None` means `UAH`. Use `get_verify_form_data()` for custom rendering, the way `get_purchase_form_data()` works for [purchase forms](#custom-form-rendering). `recToken` arrives through the webhook and can be used with [`charge_with_token()` and `hold_charge_with_token()`](#7-token-based-charging-merchant-initiated).
+The last argument is the currency; `None` means `UAH`. Use `verify_form_data()` for custom rendering, the way `purchase_form_data()` works for [purchase forms](#custom-form-rendering). `recToken` arrives through the webhook and can be used with [`charge_with_token()` and `hold_charge_with_token()`](#7-token-based-charging-merchant-initiated).
 
 `verify_card()` is deprecated and always returns `Error::Logic`, as in PHP.
 
@@ -478,14 +479,14 @@ Everything fails with `wayforpay_laravel::Error`, which converts into `laravel::
 | `Dispatch(..)` | an exception thrown by a listener of `WayForPayCallbackReceived` |
 | `Container(..)` | a facade could not resolve its service, for example because the provider is not registered |
 
-`error.is_wayforpay_exception()` is true for `WayForPay` and `SignatureMismatch`, the two PHP `WayForPayException` cases. `error.reason_code()` returns the `ReasonCode` and `error.response_data()` the response body of a `WayForPay` error (`{}` for the others).
+`error.is_wayforpay_error()` is true for `WayForPay` and `SignatureMismatch`, the two PHP `WayForPayException` cases. `error.reason_code()` returns the `ReasonCode` and `error.response_data()` the response body of a `WayForPay` error (`{}` for the others).
 
 ```rust
 use wayforpay_laravel::Error;
 
 match WayForPay::refund("ORDER_123", 50.00, "UAH", "Customer return").await {
     Ok(_) => {}
-    Err(error) if error.is_wayforpay_exception() => {
+    Err(error) if error.is_wayforpay_error() => {
         let reason = error.reason_code();
         let data = error.response_data();
     }
@@ -499,19 +500,19 @@ match WayForPay::refund("ORDER_123", 50.00, "UAH", "Customer return").await {
 
 The package verifies the signature and answers WayForPay with the signed acknowledgment.
 
-**Option A: built-in controller with event dispatching**
+**Option A: built-in handler with event dispatching**
 
-Mount `webhook_controller` in the `api` route group, which has no CSRF check:
+Mount `http::handlers::webhook::handle` in the `api` route group, which has no CSRF check:
 
 ```rust
 .with_routing(|routing, _| {
     routing.api(|route| {
-        route.post("/wayforpay/callback", wayforpay_laravel::webhook_controller);
+        route.post("/wayforpay/callback", wayforpay_laravel::http::handlers::webhook::handle);
     });
 })
 ```
 
-The URL is then `/api/wayforpay/callback`. The controller answers 200 with the signed acknowledgment, 403 for an invalid signature and 400 for any other WayForPay error (a missing field, for example). Listen for the event:
+The URL is then `/api/wayforpay/callback`. The handler answers 200 with the signed acknowledgment, 403 for an invalid signature and 400 for any other WayForPay error (a missing field, for example). Listen for the event:
 
 ```rust
 use laravel::event::{Event, listener};
@@ -539,7 +540,7 @@ use wayforpay_laravel::WayForPay;
 pub async fn handle(request: Request) -> laravel::Result<Response> {
     match WayForPay::handle_webhook_request(&request).await {
         Ok(acknowledgment) => Ok(Json(acknowledgment).into_response()),
-        Err(error) if error.is_wayforpay_exception() => {
+        Err(error) if error.is_wayforpay_error() => {
             Ok((StatusCode::BAD_REQUEST, Json(json!({"status": "error"}))).into_response())
         }
         Err(error) => Err(error.into()),
@@ -553,7 +554,7 @@ pub async fn handle(request: Request) -> laravel::Result<Response> {
 
 ## Marketplace Integration (MMS API)
 
-The MMS (Merchant Management System) API lets marketplace platforms manage sub-merchants and partners, set compensation (payout) methods and query balances. It is available through the `Mms` facade (alias `WayForPayMms`) or by resolving `MmsService`, or `dyn MmsServiceInterface`, from the container.
+The MMS (Merchant Management System) API lets marketplace platforms manage sub-merchants and partners, set compensation (payout) methods and query balances. It is available through the `Mms` facade (alias `WayForPayMms`) or by resolving `MmsService`, or `dyn MmsApi`, from the container.
 
 ### Partner Management
 
@@ -722,6 +723,39 @@ async fn refunds_an_order(app: Application) {
 
 ---
 
+## Rust names
+
+Most PHP names become their plain `snake_case` form (`chargeWithToken` → `charge_with_token`). These are the names that differ, following the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/naming.html) and the conventions of Laravel Rust:
+
+| PHP | Rust | Why |
+|---|---|---|
+| `Contracts\WayForPayInterface` | `api::WayForPayApi` | Rust traits are plain nouns, without an `Interface` suffix |
+| `Contracts\MmsServiceInterface` | `api::MmsApi` | Same; `Mms` is an acronym written as one word |
+| `Http\Controllers\WebhookController` | `http::handlers::webhook::handle` | Laravel Rust routes to handler functions in `http::handlers` |
+| `request()->ip()` | `http::middleware::CaptureClientIp` and `http::middleware::current_client_ip()` | Laravel Rust keeps middleware in `http::middleware` ([ADR 0014](docs/adr/0014-client-ip-via-request-context.md)) |
+| `getPurchaseFormData` | `purchase_form_data` | No `get_` prefix on a method that builds a value |
+| `getHoldFormData` | `hold_form_data` | Same |
+| `getVerifyFormData` | `verify_form_data` | Same |
+| `Transaction::getProducts` | `Transaction::products` | No `get_` prefix on a getter |
+| `CardToken::getRecToken` | `CardToken::rec_token` | Same |
+| `ReasonCode::getDescription` | `ReasonCode::description` | Same |
+| `WayForPayException::getReasonCode` / `getResponseData` | `Error::reason_code` / `Error::response_data` | Same |
+| `WayForPayException::getPrevious` | `std::error::Error::source` | The standard trait method |
+| `$e instanceof WayForPayException` | `Error::is_wayforpay_error` | Rust has errors, not exceptions |
+| public readonly properties (`$transaction->orderReference`) | getters (`transaction.order_reference()`) | Fields stay private so the constructor's checks hold |
+| `toArray` on every DTO | `to_value` | It returns a `serde_json::Value` object; a Rust array is something else |
+| `assertValidCardNumber`, `assertValidCvv`, `assertValidExpMonth`, `assertValidExpYear`, `assertValidHolderName`, `assertValidEmail`, `assertValidPhone`, `assertValidUrl`, `assertValidCurrency`, `assertValidOrderReference` | `domain::validate::validate_card_number`, `validate_cvv`, `validate_exp_month`, `validate_exp_year`, `validate_holder_name`, `validate_email`, `validate_phone`, `validate_url`, `validate_currency`, `validate_order_reference` | They return a `Result`; an `assert_` function panics in Rust |
+| `TransactionStatus::tryFrom`, `PartnerStatus::tryFrom`, `CompensationType::tryFrom` | `try_from_str` | A fallible conversion from a `&str` that returns an `Option`, like PHP's `tryFrom` |
+| `ReasonCode::tryFrom` | `ReasonCode::try_from_i64` | Same, from an `i64` |
+| enum `->value` | `as_str()` (`ReasonCode` casts with `as i64`) | A free borrowed view |
+| `SignatureGenerator::generateForP2PCredit` | `SignatureGenerator::generate_for_p2p_credit` | `P2P` is one word, like `generate_for_p2p_account` |
+| `Config/wayforpay.php` | `config::WayForPayConfig` | A configuration section struct |
+| `vendor:publish --tag=wayforpay-config` | `wayforpay:install` | [ADR 0013](docs/adr/0013-install-command-instead-of-vendor-publish.md) |
+| `new Transaction(orderReference: .., ..)` | `Transaction::new(TransactionInit { order_reference: .., .. })` | Rust has no named arguments; `Client`, `Partner`, `Merchant`, `AccountTransfer` and `CompensationCard` work the same way |
+| exception classes | `Error` variants | See [Errors](#errors) |
+
+---
+
 ## Differences from PHP
 
 The port aims at the same wire behaviour. These are the places where it differs, with the reason. Items marked *unverified* are expected from the code or the framework but were not checked.
@@ -742,11 +776,11 @@ The port aims at the same wire behaviour. These are the places where it differs,
 
 **Client IP**
 
-- `charge()` and the other charge methods send the client's IP only through the `CaptureClientIp` middleware, which the provider appends to the `web` and `api` groups. Handlers outside those groups, commands, jobs and workflows get `127.0.0.1`, the same value PHP's `request()->ip()` gives in the console ([ADR 0014](docs/adr/0014-client-ip-via-request-context.md)).
+- `charge()` and the other charge methods send the client's IP only through the `http::middleware::CaptureClientIp` middleware, which the provider appends to the `web` and `api` groups. Handlers outside those groups, commands, jobs and workflows get `127.0.0.1`, the same value PHP's `request()->ip()` gives in the console ([ADR 0014](docs/adr/0014-client-ip-via-request-context.md)).
 
 **Webhooks**
 
-- **Raw bodies, no `TrimStrings`.** The controller decodes every body (JSON, form-urlencoded, multipart, other) from its raw bytes, so input middleware such as `TrimStrings` and `ConvertEmptyStringsToNull` never change the payload. Padded and empty strings reach the signature check and the event as sent. That matches the PHP fixtures, which were recorded with those middleware disabled; in a PHP application that keeps `TrimStrings` enabled the values may be trimmed before the signature check (not verified here).
+- **Raw bodies, no `TrimStrings`.** The handler decodes every body (JSON, form-urlencoded, multipart, other) from its raw bytes, so input middleware such as `TrimStrings` and `ConvertEmptyStringsToNull` never change the payload. Padded and empty strings reach the signature check and the event as sent. That matches the PHP fixtures, which were recorded with those middleware disabled; in a PHP application that keeps `TrimStrings` enabled the values may be trimmed before the signature check (not verified here).
 - **`parse_str` and field limit.** Form and multipart bodies are parsed with a port of PHP's `parse_str` rules and keep only the first `server.max_input_vars` fields (`SERVER_MAX_INPUT_VARS`, default 1000, like PHP's `max_input_vars`). In `a[-5]=x&a[]=y` PHP 8.3 and later gives the second value index `-4`; the port gives `0`.
 - **The multipart parser approximates PHP's `rfc1867`.** It accepts CRLF line endings only, looks for `boundary` case-sensitively, refuses boundaries longer than 70 bytes (PHP accepts them) and cuts a field name at a `;` even inside quotes.
 - **JSON depth.** `json_decode`'s default depth of 512 is reproduced: a value may sit inside at most 511 arrays and objects, and deeper bodies are treated as invalid JSON, as in PHP.

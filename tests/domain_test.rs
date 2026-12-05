@@ -80,8 +80,8 @@ fn product_name_limit_counts_bytes() {
 }
 
 #[test]
-fn product_to_array_keeps_float_price_and_key_order() {
-    let array = Product::new("Item", 100.0, 3).unwrap().to_array();
+fn product_to_value_keeps_float_price_and_key_order() {
+    let array = Product::new("Item", 100.0, 3).unwrap().to_value();
     assert_eq!(
         wayforpay_laravel::php::json_encode(&array),
         r#"{"name":"Item","price":100,"count":3}"#
@@ -102,7 +102,7 @@ fn client_dto_handles_nullable_fields() {
     assert_eq!(client.name_first(), Some("John"));
     assert_eq!(client.email(), None);
 
-    assert_eq!(client.to_array(), json!({"clientFirstName": "John"}));
+    assert_eq!(client.to_value(), json!({"clientFirstName": "John"}));
 }
 
 #[test]
@@ -186,7 +186,7 @@ fn client_validates_in_php_order_and_counts_name_bytes() {
 }
 
 #[test]
-fn client_to_array_key_order_and_empty_strings_kept() {
+fn client_to_value_key_order_and_empty_strings_kept() {
     let client = Client::new(ClientInit {
         name_first: Some("A".into()),
         name_last: Some("B".into()),
@@ -197,7 +197,7 @@ fn client_to_array_key_order_and_empty_strings_kept() {
         country: Some("UA".into()),
     })
     .unwrap();
-    let array = client.to_array();
+    let array = client.to_value();
     let keys: Vec<&String> = array.as_object().unwrap().keys().collect();
     assert_eq!(
         keys,
@@ -223,7 +223,7 @@ fn transaction_manages_products() {
     tx.add_product(Product::new("Item 1", 100.0, 1).unwrap());
     tx.add_product(Product::new("Item 2", 100.0, 1).unwrap());
 
-    assert_eq!(tx.get_products().unwrap().len(), 2);
+    assert_eq!(tx.products().unwrap().len(), 2);
 }
 
 #[test]
@@ -269,7 +269,7 @@ fn transaction_accepts_valid_currencies() {
 #[test]
 fn transaction_throws_exception_when_no_products_added() {
     let tx = Transaction::new(transaction("ORD1", 100.0, "UAH", now())).unwrap();
-    assert_invalid(tx.get_products(), "Transaction must have at least one product");
+    assert_invalid(tx.products(), "Transaction must have at least one product");
 }
 
 #[test]
@@ -285,7 +285,7 @@ fn transaction_set_products_replaces_the_list() {
     let mut tx = Transaction::new(transaction("ORD1", 100.0, "UAH", now())).unwrap();
     tx.add_product(Product::new("Old", 1.0, 1).unwrap());
     tx.set_products(vec![Product::new("New", 2.0, 2).unwrap()]);
-    let products = tx.get_products().unwrap();
+    let products = tx.products().unwrap();
     assert_eq!(products.len(), 1);
     assert_eq!(products[0].name(), "New");
 }
@@ -392,18 +392,18 @@ fn card_dto_creates_correctly_with_valid_data() {
 }
 
 #[test]
-fn card_to_array_returns_clean_card_number() {
+fn card_to_value_returns_clean_card_number() {
     let card = card("4111-1111-1111-1111", "12", "25", "123").unwrap();
-    assert_eq!(card.to_array()["card"], "4111111111111111");
+    assert_eq!(card.to_value()["card"], "4111111111111111");
 }
 
 #[test]
-fn card_to_array_key_order_and_null_holder() {
+fn card_to_value_key_order_and_null_holder() {
     let with_holder = Card::new("4111111111111111", "12", "25", "123", Some("J".into())).unwrap();
-    let keys: Vec<String> = with_holder.to_array().as_object().unwrap().keys().cloned().collect();
+    let keys: Vec<String> = with_holder.to_value().as_object().unwrap().keys().cloned().collect();
     assert_eq!(keys, ["card", "expMonth", "expYear", "cardCvv", "cardHolder"]);
     let without = card("4111111111111111", "12", "25", "123").unwrap();
-    assert!(without.to_array().get("cardHolder").is_none());
+    assert!(without.to_value().get("cardHolder").is_none());
 }
 
 #[test]
@@ -513,10 +513,10 @@ fn card_token_accepts_a_valid_uuid_like_token() {
 }
 
 #[test]
-fn card_token_to_array_returns_exactly_rec_token_key() {
+fn card_token_to_value_returns_exactly_rec_token_key() {
     let token = CardToken::new("550e8400-e29b-41d4-a716-446655440000").unwrap();
     assert_eq!(
-        token.to_array(),
+        token.to_value(),
         json!({"recToken": "550e8400-e29b-41d4-a716-446655440000"})
     );
 }
@@ -669,9 +669,9 @@ fn currency_rates_key_regex_rejects_trailing_newline() {
 
 #[test]
 fn month_regex_accepts_trailing_newline_like_php() {
-    assert!(validate::assert_valid_exp_month("01\n").is_ok());
-    assert!(validate::assert_valid_exp_month("01\n\n").is_err());
-    assert!(validate::assert_valid_exp_month("01\r\n").is_err());
+    assert!(validate::validate_exp_month("01\n").is_ok());
+    assert!(validate::validate_exp_month("01\n\n").is_err());
+    assert!(validate::validate_exp_month("01\r\n").is_err());
 }
 
 const SERVICE_PATTERNS: [&str; 2] = [r"/^\d{2}\.\d{2}\.\d{4}$/", "/^[A-Za-z]{3}$/D"];
@@ -711,10 +711,10 @@ fn domain_validators_match_php_regex_fixture() {
         let input = row["input"].as_str().unwrap();
         let expected = row["matches"].as_bool().unwrap();
         let actual = match pattern {
-            "/^(0[1-9]|1[0-2])$/" => validate::assert_valid_exp_month(input).is_ok(),
-            r"/^\d{2}$/" => validate::assert_valid_exp_year(input).is_ok(),
-            r"/^\d{3,4}$/" => validate::assert_valid_cvv(input).is_ok(),
-            r"/^\+?[\d\s\-()]{6,20}$/" => validate::assert_valid_phone(input).is_ok(),
+            "/^(0[1-9]|1[0-2])$/" => validate::validate_exp_month(input).is_ok(),
+            r"/^\d{2}$/" => validate::validate_exp_year(input).is_ok(),
+            r"/^\d{3,4}$/" => validate::validate_cvv(input).is_ok(),
+            r"/^\+?[\d\s\-()]{6,20}$/" => validate::validate_phone(input).is_ok(),
             "/^[A-Z]{2,3}$/" => Client::new(ClientInit {
                 country: Some(input.into()),
                 ..Default::default()

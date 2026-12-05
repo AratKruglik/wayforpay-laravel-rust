@@ -22,8 +22,8 @@ Every facade function is `async` and returns `Result<_, wayforpay_laravel::Error
 |---|---|
 | `WayForPay::purchase($tx, $returnUrl, $serviceUrl)` | `WayForPay::purchase(&tx, Some(return_url), Some(service_url)).await?` |
 | `WayForPay::purchase($tx)` | `WayForPay::purchase(&tx, None, None).await?` |
-| `WayForPay::getPurchaseFormData($tx, ..)` | `WayForPay::get_purchase_form_data(&tx, None, None).await?` |
-| `WayForPay::hold($tx, ..)` / `getHoldFormData` | `WayForPay::hold(&tx, ..)` / `get_hold_form_data` |
+| `WayForPay::getPurchaseFormData($tx, ..)` | `WayForPay::purchase_form_data(&tx, None, None).await?` |
+| `WayForPay::hold($tx, ..)` / `getHoldFormData` | `WayForPay::hold(&tx, ..)` / `hold_form_data` |
 | `WayForPay::createInvoice($tx, $returnUrl)` | `WayForPay::create_invoice(&tx, Some(return_url), None).await?` |
 | `WayForPay::removeInvoice($ref)` | `WayForPay::remove_invoice(ref).await?` |
 | `WayForPay::charge($tx, $card)` | `WayForPay::charge(&tx, &card, None).await?` |
@@ -38,7 +38,7 @@ Every facade function is `async` and returns `Result<_, wayforpay_laravel::Error
 | `WayForPay::p2pCredit($ref, $amount, 'UAH', $card, $rec2Token)` | `WayForPay::p2p_credit(ref, amount, "UAH", card, rec2_token).await?`, `rec2_token` is `Option<&str>` |
 | `WayForPay::p2pAccount($transfer)` | `WayForPay::p2p_account(&transfer).await?` |
 | `WayForPay::verify($ref, $returnUrl, $serviceUrl)` | `WayForPay::verify(ref, return_url, Some(service_url), None).await?`; the last argument is the currency, `None` means `UAH` |
-| `WayForPay::getVerifyFormData(..)` | `WayForPay::get_verify_form_data(..)`, same arguments |
+| `WayForPay::getVerifyFormData(..)` | `WayForPay::verify_form_data(..)`, same arguments |
 | `WayForPay::verifyCard(..)` | `WayForPay::verify_card(..)`, deprecated, always `Error::Logic` |
 | `WayForPay::suspendRecurring` / `resumeRecurring` / `removeRecurring` | `suspend_recurring` / `resume_recurring` / `remove_recurring` |
 | `WayForPay::handleWebhook($array)` | `WayForPay::handle_webhook(value).await?` |
@@ -50,7 +50,38 @@ Every facade function is `async` and returns `Result<_, wayforpay_laravel::Error
 | `Mms::merchantInfo($account, $secret)` | `Mms::merchant_info(account, secret).await?` |
 | `Mms::merchantBalance($toDate)` | `Mms::merchant_balance(to_date).await?`, `to_date` is `Option<&str>` |
 
-`WayForPayMms` is an alias of `Mms`, as in PHP. Constructor injection of `WayForPayInterface` or `MmsServiceInterface` becomes `laravel::resolve::<dyn WayForPayInterface>().await` (or `app.resolve` in a test); the concrete `WayForPayService` and `MmsService` resolve to the same singletons. The traits are `async_trait` traits: an implementation of `WayForPayInterface` has to provide every method.
+`WayForPayMms` is an alias of `Mms`, as in PHP. Constructor injection of `WayForPayInterface` or `MmsServiceInterface` becomes `laravel::resolve::<dyn WayForPayApi>().await` (or `app.resolve` in a test); the concrete `WayForPayService` and `MmsService` resolve to the same singletons. The traits are `async_trait` traits: an implementation of `WayForPayApi` has to provide every method.
+
+## Names that differ from PHP
+
+Most PHP names become their plain `snake_case` form (`chargeWithToken` → `charge_with_token`). These are the names that differ, following the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/naming.html) and the conventions of Laravel Rust:
+
+| PHP | Rust | Why |
+|---|---|---|
+| `Contracts\WayForPayInterface` | `api::WayForPayApi` | Rust traits are plain nouns, without an `Interface` suffix |
+| `Contracts\MmsServiceInterface` | `api::MmsApi` | Same; `Mms` is an acronym written as one word |
+| `Http\Controllers\WebhookController` | `http::handlers::webhook::handle` | Laravel Rust routes to handler functions in `http::handlers` |
+| `request()->ip()` | `http::middleware::CaptureClientIp` and `http::middleware::current_client_ip()` | Laravel Rust keeps middleware in `http::middleware` ([ADR 0014](docs/adr/0014-client-ip-via-request-context.md)) |
+| `getPurchaseFormData` | `purchase_form_data` | No `get_` prefix on a method that builds a value |
+| `getHoldFormData` | `hold_form_data` | Same |
+| `getVerifyFormData` | `verify_form_data` | Same |
+| `Transaction::getProducts` | `Transaction::products` | No `get_` prefix on a getter |
+| `CardToken::getRecToken` | `CardToken::rec_token` | Same |
+| `ReasonCode::getDescription` | `ReasonCode::description` | Same |
+| `WayForPayException::getReasonCode` / `getResponseData` | `Error::reason_code` / `Error::response_data` | Same |
+| `WayForPayException::getPrevious` | `std::error::Error::source` | The standard trait method |
+| `$e instanceof WayForPayException` | `Error::is_wayforpay_error` | Rust has errors, not exceptions |
+| public readonly properties (`$transaction->orderReference`) | getters (`transaction.order_reference()`) | Fields stay private so the constructor's checks hold |
+| `toArray` on every DTO | `to_value` | It returns a `serde_json::Value` object; a Rust array is something else |
+| `assertValidCardNumber`, `assertValidCvv`, `assertValidExpMonth`, `assertValidExpYear`, `assertValidHolderName`, `assertValidEmail`, `assertValidPhone`, `assertValidUrl`, `assertValidCurrency`, `assertValidOrderReference` | `domain::validate::validate_card_number`, `validate_cvv`, `validate_exp_month`, `validate_exp_year`, `validate_holder_name`, `validate_email`, `validate_phone`, `validate_url`, `validate_currency`, `validate_order_reference` | They return a `Result`; an `assert_` function panics in Rust |
+| `TransactionStatus::tryFrom`, `PartnerStatus::tryFrom`, `CompensationType::tryFrom` | `try_from_str` | A fallible conversion from a `&str` that returns an `Option`, like PHP's `tryFrom` |
+| `ReasonCode::tryFrom` | `ReasonCode::try_from_i64` | Same, from an `i64` |
+| enum `->value` | `as_str()` (`ReasonCode` casts with `as i64`) | A free borrowed view |
+| `SignatureGenerator::generateForP2PCredit` | `SignatureGenerator::generate_for_p2p_credit` | `P2P` is one word, like `generate_for_p2p_account` |
+| `Config/wayforpay.php` | `config::WayForPayConfig` | A configuration section struct |
+| `vendor:publish --tag=wayforpay-config` | `wayforpay:install` | [ADR 0013](docs/adr/0013-install-command-instead-of-vendor-publish.md) |
+| `new Transaction(orderReference: .., ..)` | `Transaction::new(TransactionInit { order_reference: .., .. })` | Rust has no named arguments; `Client`, `Partner`, `Merchant`, `AccountTransfer` and `CompensationCard` work the same way |
+| exception classes | `Error` variants | See [Exceptions](#exceptions) |
 
 ## Building objects
 
@@ -93,7 +124,7 @@ transaction.add_product(Product::new("T-Shirt", 100.50, 1)?);
 | `new CompensationCard(..)` | `CompensationCard::new(CompensationCardInit { .. })?` |
 | `new CompensationAccount($iban, $okpo, $name, $mfo)` | `CompensationAccount::new(iban, okpo, name, mfo: Option<String>)?` |
 | `$transaction->setProducts([..])` | `transaction.set_products(vec![..])` |
-| `$transaction->getProducts()` | `transaction.get_products()?` |
+| `$transaction->getProducts()` | `transaction.products()?` |
 | `$transaction->orderReference` (public property) | `transaction.order_reference()` (fields are private; each has a getter) |
 
 `settle` with an element that is not a `Product` and `setProducts` with such an element are impossible in Rust ([ADR 0011](docs/adr/0011-rust-type-system-replaces-runtime-type-checks.md)).
@@ -123,7 +154,7 @@ try {
 ```rust
 match WayForPay::refund(reference, 50.0, "UAH", "comment").await {
     Ok(response) => { /* .. */ }
-    Err(error) if error.is_wayforpay_exception() => {
+    Err(error) if error.is_wayforpay_error() => {
         let message = error.to_string();
         let reason = error.reason_code();
         let data = error.response_data();
@@ -135,7 +166,7 @@ match WayForPay::refund(reference, 50.0, "UAH", "comment").await {
 | PHP | Rust |
 |---|---|
 | `WayForPayException` | `Error::WayForPay { message, reason_code, response_data }` |
-| `SignatureMismatchException` (a `WayForPayException`) | `Error::SignatureMismatch(message)`; `is_wayforpay_exception()` is true for both |
+| `SignatureMismatchException` (a `WayForPayException`) | `Error::SignatureMismatch(message)`; `is_wayforpay_error()` is true for both |
 | `InvalidArgumentException` | `Error::InvalidArgument(message)` |
 | `LogicException` | `Error::Logic(message)` |
 | `TypeError` from a non-JSON response | `Error::UnexpectedResponse(message)` |
@@ -153,13 +184,13 @@ let cause = std::error::Error::source(&error).and_then(|source| source.downcast_
 
 | PHP | Rust |
 |---|---|
-| `Route::post('wayforpay/callback', WebhookController::class)` in `routes/api.php` | `routing.api(\|route\| { route.post("/wayforpay/callback", wayforpay_laravel::webhook_controller); })` in `with_routing` |
+| `Route::post('wayforpay/callback', WebhookController::class)` in `routes/api.php` | `routing.api(\|route\| { route.post("/wayforpay/callback", wayforpay_laravel::http::handlers::webhook::handle); })` in `with_routing` |
 | `Event::listen(WayForPayCallbackReceived::class, fn ($event) => ..)` | `#[listener] async fn on_payment(event: Event<WayForPayCallbackReceived>)` |
 | `class X implements ShouldQueue` listener | `#[listener(queued)]` |
 | `$event->data['transactionStatus']` | `event.data["transactionStatus"]` |
 | `Event::fake()` and `Event::assertDispatched(..)` | `let events = laravel::event::fake();` and `events.assert_dispatched_where::<WayForPayCallbackReceived>(\|event\| ..)` |
 
-The controller keeps its PHP answers: 200 with `{orderReference, status: "accept", time, signature}`, 403 for a bad signature, 400 for other WayForPay errors.
+The handler keeps its PHP answers: 200 with `{orderReference, status: "accept", time, signature}`, 403 for a bad signature, 400 for other WayForPay errors.
 
 ## Testing
 

@@ -35,12 +35,12 @@ impl Card {
             cvv: cvv.into(),
             holder_name,
         };
-        validate::assert_valid_card_number(&card.clean_card_number)?;
-        validate::assert_valid_exp_month(&card.exp_month)?;
-        validate::assert_valid_exp_year(&card.exp_year)?;
-        validate::assert_valid_cvv(&card.cvv)?;
+        validate::validate_card_number(&card.clean_card_number)?;
+        validate::validate_exp_month(&card.exp_month)?;
+        validate::validate_exp_year(&card.exp_year)?;
+        validate::validate_cvv(&card.cvv)?;
         if let Some(holder_name) = &card.holder_name {
-            validate::assert_valid_holder_name(holder_name)?;
+            validate::validate_holder_name(holder_name)?;
         }
         Ok(card)
     }
@@ -88,7 +88,7 @@ impl Card {
         self.holder_name.as_deref()
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("card", json!(self.clean_card_number)),
             ("expMonth", json!(self.exp_month)),

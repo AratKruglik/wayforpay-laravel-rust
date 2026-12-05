@@ -1,4 +1,8 @@
-//! Port of `Services/Concerns/HandlesApiResponse.php` and the HTTP call of `sendRequest`.
+//! The webhook handler, the client-IP middleware, and the port of `Services/Concerns/HandlesApiResponse.php` and the
+//! HTTP call of `sendRequest`.
+
+pub mod handlers;
+pub mod middleware;
 
 use laravel::http::client::{self, Response};
 use laravel::time::ExactDuration;
@@ -265,7 +269,7 @@ mod tests {
             .unwrap_err();
         assert!(matches!(&err, Error::UnexpectedResponse(m) if m == "API response is not a JSON array or string"));
         assert_eq!(err.to_string(), "API response is not a JSON array or string");
-        assert!(!err.is_wayforpay_exception());
+        assert!(!err.is_wayforpay_error());
         assert_eq!(err.reason_code(), None);
         assert_eq!(err.response_data(), json!({}));
     }

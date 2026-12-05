@@ -32,7 +32,7 @@ impl CardToken {
         &self.rec_token
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         json!({"recToken": self.rec_token})
     }
 }

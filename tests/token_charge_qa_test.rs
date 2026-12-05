@@ -162,7 +162,7 @@ fn card_token_accepts_a_token_exactly_at_the_255_character_max_length_boundary()
     let token = CardToken::new("a".repeat(255)).unwrap();
 
     assert_eq!(token.rec_token().len(), 255);
-    assert_eq!(token.to_array(), json!({"recToken": "a".repeat(255)}));
+    assert_eq!(token.to_value(), json!({"recToken": "a".repeat(255)}));
 }
 
 #[test]

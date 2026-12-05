@@ -23,13 +23,13 @@ WayForPay posts payment status updates to the merchant's `serviceUrl`. The merch
 
 ## Decision
 
-1. `webhook_controller` (an async handler the application mounts, see the README) decodes the body and calls `WayForPayService::handle_webhook`.
+1. `http::handlers::webhook::handle` (an async handler the application mounts, see the README) decodes the body and calls `WayForPayService::handle_webhook`.
 2. `handle_webhook` checks the required fields (`merchantAccount`, `orderReference`, `transactionStatus`, `merchantSignature`).
 3. It verifies the signature with `SignatureGenerator::generate_for_service_url` and a constant-time comparison.
 4. It dispatches `WayForPayCallbackReceived { data }` with the decoded payload (ADR 0012).
 5. It returns `{orderReference, status: "accept", time, signature}`.
 
-The controller answers 403 with `{"status":"error","message":"Invalid signature"}` for a signature mismatch and 400 for any other WayForPay error, like the PHP controller. The body is decoded from the raw bytes (ADR 0009).
+The handler answers 403 with `{"status":"error","message":"Invalid signature"}` for a signature mismatch and 400 for any other WayForPay error, like the PHP controller. The body is decoded from the raw bytes (ADR 0009).
 
 ```rust
 #[listener]

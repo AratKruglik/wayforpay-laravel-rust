@@ -44,7 +44,7 @@ pub enum Error {
 }
 
 impl Error {
-    pub fn is_wayforpay_exception(&self) -> bool {
+    pub fn is_wayforpay_error(&self) -> bool {
         matches!(self, Self::WayForPay { .. } | Self::SignatureMismatch(_))
     }
 

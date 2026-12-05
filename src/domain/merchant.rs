@@ -66,9 +66,9 @@ pub struct Merchant {
 
 impl Merchant {
     pub fn new(init: MerchantInit) -> Result<Self, Error> {
-        validate::assert_valid_url(&init.site, "Site")?;
-        validate::assert_valid_phone(&init.phone)?;
-        validate::assert_valid_email(&init.email)?;
+        validate::validate_url(&init.site, "Site")?;
+        validate::validate_phone(&init.phone)?;
+        validate::validate_email(&init.email)?;
         Ok(Self {
             site: init.site,
             phone: init.phone,
@@ -108,7 +108,7 @@ impl Merchant {
         self.compensation_card_token.as_deref()
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         let mut data = object_without_nulls([
             ("site", json!(self.site)),
             ("phone", json!(self.phone)),
@@ -117,10 +117,10 @@ impl Merchant {
             ("compensationCardToken", json!(self.compensation_card_token)),
         ]);
         if let Some(card) = &self.compensation_card {
-            union(&mut data, card.to_array());
+            union(&mut data, card.to_value());
         }
         if let Some(account) = &self.compensation_account {
-            union(&mut data, account.to_array());
+            union(&mut data, account.to_value());
         }
         Value::Object(data)
     }

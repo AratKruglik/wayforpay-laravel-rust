@@ -31,7 +31,7 @@ const WEBHOOK_SIGNATURE_FIELDS: [&str; 8] = [
 impl WayForPayService {
     /// Decodes the request like PHP `decodeWebhookPayload` and handles it. The request must have read its body; a
     /// JSON request with an invalid body never gets this far through the `Request` extractor, which is why
-    /// [`webhook_controller`](crate::webhook_controller) reads the body itself.
+    /// [`handle`](crate::http::handlers::webhook::handle) reads the body itself.
     pub async fn handle_webhook_request(&self, request: &Request) -> Result<Value, Error> {
         let content_type = request.header(header::CONTENT_TYPE).unwrap_or_default();
         self.handle_webhook(decode_webhook_payload(request, content_type)).await

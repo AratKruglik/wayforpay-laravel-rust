@@ -91,7 +91,7 @@ impl CompensationAccount {
         self.mfo.as_deref()
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("compensationAccountIban", json!(self.iban)),
             ("compensationAccountMfo", json!(self.mfo)),

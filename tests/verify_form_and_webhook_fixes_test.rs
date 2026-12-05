@@ -61,13 +61,11 @@ fn assert_signed_accept(payload: &Value, order_reference: &str) {
 }
 
 #[laravel::test(app = common::create)]
-async fn get_verify_form_data_contains_return_url_service_url_amount_0_and_payment_system_lookup_card(
-    app: Application,
-) {
+async fn verify_form_data_contains_return_url_service_url_amount_0_and_payment_system_lookup_card(app: Application) {
     let service = app.resolve::<WayForPayService>().await;
 
     let form_data = service
-        .get_verify_form_data(
+        .verify_form_data(
             "ORD_VERIFY_1",
             "https://shop.example.com/return",
             Some("https://shop.example.com/service"),
@@ -83,22 +81,22 @@ async fn get_verify_form_data_contains_return_url_service_url_amount_0_and_payme
 }
 
 #[laravel::test(app = common::create)]
-async fn get_verify_form_data_without_service_url_omits_the_key(app: Application) {
+async fn verify_form_data_without_service_url_omits_the_key(app: Application) {
     let service = app.resolve::<WayForPayService>().await;
 
     let form_data = service
-        .get_verify_form_data("ORD_VERIFY_NO_SERVICE", "https://shop.example.com/return", None, None)
+        .verify_form_data("ORD_VERIFY_NO_SERVICE", "https://shop.example.com/return", None, None)
         .unwrap();
 
     assert!(form_data.get("serviceUrl").is_none());
 }
 
 #[laravel::test(app = common::create)]
-async fn get_verify_form_data_merchant_signature_is_unaffected_by_return_url_and_service_url(app: Application) {
+async fn verify_form_data_merchant_signature_is_unaffected_by_return_url_and_service_url(app: Application) {
     let service = app.resolve::<WayForPayService>().await;
 
     let form_data = service
-        .get_verify_form_data(
+        .verify_form_data(
             "ORD_VERIFY_SIG",
             "https://shop.example.com/return",
             Some("https://shop.example.com/service"),
@@ -172,7 +170,7 @@ async fn handle_webhook_request_decodes_a_json_body_that_arrived_mangled_as_a_fo
 }
 
 #[laravel::test(app = common::webhook_app)]
-async fn webhook_controller_accepts_a_json_body_with_no_json_content_type_and_returns_the_signed_accept_response(
+async fn webhook_handler_accepts_a_json_body_with_no_json_content_type_and_returns_the_signed_accept_response(
     app: Application,
 ) {
     let json = serde_json::to_string(&build_webhook_payload("ORD_CONTROLLER_MANGLED")).unwrap();
@@ -188,7 +186,7 @@ async fn webhook_controller_accepts_a_json_body_with_no_json_content_type_and_re
 }
 
 #[laravel::test(app = common::webhook_app)]
-async fn webhook_controller_returns_400_not_500_for_a_non_scalar_required_webhook_field(app: Application) {
+async fn webhook_handler_returns_400_not_500_for_a_non_scalar_required_webhook_field(app: Application) {
     let json = json!({
         "merchantAccount": "x",
         "orderReference": "y",
@@ -208,7 +206,7 @@ async fn webhook_controller_returns_400_not_500_for_a_non_scalar_required_webhoo
 }
 
 #[laravel::test(app = common::webhook_app)]
-async fn webhook_controller_accepts_numeric_order_reference_and_transaction_status_with_a_valid_signature(
+async fn webhook_handler_accepts_numeric_order_reference_and_transaction_status_with_a_valid_signature(
     app: Application,
 ) {
     let mut mac = Hmac::<Md5>::new_from_slice(SECRET.as_bytes()).unwrap();

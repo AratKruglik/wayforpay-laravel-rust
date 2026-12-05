@@ -31,10 +31,10 @@ pub struct Client {
 impl Client {
     pub fn new(init: ClientInit) -> Result<Self, Error> {
         if let Some(email) = &init.email {
-            validate::assert_valid_email(email)?;
+            validate::validate_email(email)?;
         }
         if let Some(phone) = &init.phone {
-            validate::assert_valid_phone(phone)?;
+            validate::validate_phone(phone)?;
         }
         validate_string_length(init.name_first.as_deref(), "First name", 100)?;
         validate_string_length(init.name_last.as_deref(), "Last name", 100)?;
@@ -84,7 +84,7 @@ impl Client {
         self.country.as_deref()
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         Value::Object(object_without_nulls([
             ("clientFirstName", json!(self.name_first)),
             ("clientLastName", json!(self.name_last)),

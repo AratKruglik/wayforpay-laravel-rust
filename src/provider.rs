@@ -6,9 +6,9 @@ use laravel::config::{Config, Env};
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 
-use crate::client_ip::CaptureClientIp;
+use crate::api::{MmsApi, WayForPayApi};
 use crate::config::WayForPayConfig;
-use crate::contracts::{MmsServiceInterface, WayForPayInterface};
+use crate::http::middleware::CaptureClientIp;
 use crate::mms::MmsService;
 use crate::service::WayForPayService;
 use crate::signature::SignatureGenerator;
@@ -32,12 +32,12 @@ impl ServiceProvider for WayForPayServiceProvider {
             let signature = app.resolve::<SignatureGenerator>().await?;
             Ok(WayForPayService::new(signature, app.config().section()))
         });
-        app.singleton_as(async |app| Ok(app.resolve::<WayForPayService>().await? as Arc<dyn WayForPayInterface>));
+        app.singleton_as(async |app| Ok(app.resolve::<WayForPayService>().await? as Arc<dyn WayForPayApi>));
         app.singleton(async |app| {
             let signature = app.resolve::<SignatureGenerator>().await?;
             Ok(MmsService::new(signature, app.config().section()))
         });
-        app.singleton_as(async |app| Ok(app.resolve::<MmsService>().await? as Arc<dyn MmsServiceInterface>));
+        app.singleton_as(async |app| Ok(app.resolve::<MmsService>().await? as Arc<dyn MmsApi>));
 
         app.middleware().web(|web| {
             web.append(CaptureClientIp);

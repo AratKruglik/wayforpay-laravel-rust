@@ -1,4 +1,4 @@
-//! Port of `Http/Controllers/WebhookController.php`.
+//! Port of `Http/Controllers/WebhookController.php`: the handler of WayForPay's `serviceUrl` callback.
 
 use laravel::axum::extract::Request as RawRequest;
 use laravel::container::Inject;
@@ -13,7 +13,7 @@ use crate::service::webhook::decode_webhook_payload;
 /// Handles WayForPay's `serviceUrl` callback. Register it in the `api` group, which has no CSRF check:
 ///
 /// ```text
-/// route.post("/wayforpay/callback", wayforpay_laravel::webhook_controller);
+/// route.post("/wayforpay/callback", wayforpay_laravel::http::handlers::webhook::handle);
 /// ```
 ///
 /// It takes the raw request because the `Request` extractor rejects an invalid JSON body with its own 400 before the
@@ -27,7 +27,7 @@ use crate::service::webhook::decode_webhook_payload;
 ///
 /// A WayForPay error returned by a `WayForPayCallbackReceived` listener gets the same 400 (or 403 for a signature
 /// mismatch) as one the package raises; any other listener error propagates to the application's error handler.
-pub async fn webhook_controller(service: Inject<WayForPayService>, request: RawRequest) -> laravel::Result<Response> {
+pub async fn handle(service: Inject<WayForPayService>, request: RawRequest) -> laravel::Result<Response> {
     let content_type = request
         .headers()
         .get(header::CONTENT_TYPE)
@@ -47,7 +47,7 @@ pub async fn webhook_controller(service: Inject<WayForPayService>, request: RawR
     {
         Ok(response) => Ok(json_response(StatusCode::OK, &response)),
         Err(Error::SignatureMismatch(_)) => Ok(error_response(StatusCode::FORBIDDEN, "Invalid signature")),
-        Err(error) if error.is_wayforpay_exception() => Ok(error_response(StatusCode::BAD_REQUEST, &error.to_string())),
+        Err(error) if error.is_wayforpay_error() => Ok(error_response(StatusCode::BAD_REQUEST, &error.to_string())),
         Err(Error::Dispatch(error)) => Err(error),
         Err(error) => Err(error.into()),
     }

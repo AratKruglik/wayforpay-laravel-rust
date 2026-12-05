@@ -4,8 +4,8 @@ use serde_json::{Value, json};
 
 use super::{WayForPayService, is_php_truthy};
 use crate::Error;
-use crate::client_ip::current_client_ip;
 use crate::domain::{Card, CardToken, Transaction};
+use crate::http::middleware::current_client_ip;
 
 const TRANSACTION_TYPE_SALE: &str = "SALE";
 const TRANSACTION_TYPE_AUTH: &str = "AUTH";
@@ -79,8 +79,8 @@ impl WayForPayService {
         data.insert("apiVersion".into(), json!(1));
 
         let payable_fields = match payable {
-            Payable::Card(card) => card.to_array(),
-            Payable::Token(token) => token.to_array(),
+            Payable::Card(card) => card.to_value(),
+            Payable::Token(token) => token.to_value(),
         };
         if let Value::Object(fields) = payable_fields {
             data.extend(fields);
@@ -89,7 +89,7 @@ impl WayForPayService {
         data.insert("merchantSignature".into(), json!(signature));
 
         if let Some(client) = transaction.client() {
-            if let Value::Object(fields) = client.to_array() {
+            if let Value::Object(fields) = client.to_value() {
                 data.extend(fields);
             }
             data.entry("clientIpAddress")

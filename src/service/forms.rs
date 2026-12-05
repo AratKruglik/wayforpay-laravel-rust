@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 use super::{WayForPayService, is_php_truthy};
 use crate::Error;
 use crate::domain::Transaction;
-use crate::domain::validate::{assert_valid_currency, assert_valid_order_reference};
+use crate::domain::validate::{validate_currency, validate_order_reference};
 use crate::php;
 
 const PAY_FORM_URL: &str = "https://secure.wayforpay.com/pay";
@@ -24,11 +24,11 @@ impl WayForPayService {
         return_url: Option<&str>,
         service_url: Option<&str>,
     ) -> Result<String, Error> {
-        let form_data = self.get_purchase_form_data(transaction, return_url, service_url)?;
+        let form_data = self.purchase_form_data(transaction, return_url, service_url)?;
         Ok(generate_auto_submit_form(as_map(&form_data), PAY_FORM_URL))
     }
 
-    pub fn get_purchase_form_data(
+    pub fn purchase_form_data(
         &self,
         transaction: &Transaction,
         return_url: Option<&str>,
@@ -44,11 +44,11 @@ impl WayForPayService {
         return_url: Option<&str>,
         service_url: Option<&str>,
     ) -> Result<String, Error> {
-        let form_data = self.get_hold_form_data(transaction, return_url, service_url)?;
+        let form_data = self.hold_form_data(transaction, return_url, service_url)?;
         Ok(generate_auto_submit_form(as_map(&form_data), PAY_FORM_URL))
     }
 
-    pub fn get_hold_form_data(
+    pub fn hold_form_data(
         &self,
         transaction: &Transaction,
         return_url: Option<&str>,
@@ -75,7 +75,7 @@ impl WayForPayService {
         payload.insert("defaultPaymentSystem".into(), json!(DEFAULT_PAYMENT_SYSTEM));
 
         if let Some(client) = transaction.client()
-            && let Value::Object(fields) = client.to_array()
+            && let Value::Object(fields) = client.to_value()
         {
             payload.extend(fields);
         }
@@ -92,7 +92,7 @@ impl WayForPayService {
     }
 
     /// `currency: None` means PHP's default `"UAH"`.
-    pub fn get_verify_form_data(
+    pub fn verify_form_data(
         &self,
         order_reference: &str,
         return_url: &str,
@@ -100,8 +100,8 @@ impl WayForPayService {
         currency: Option<&str>,
     ) -> Result<Value, Error> {
         let currency = currency.unwrap_or(DEFAULT_VERIFY_CURRENCY);
-        assert_valid_order_reference(order_reference)?;
-        assert_valid_currency(currency)?;
+        validate_order_reference(order_reference)?;
+        validate_currency(currency)?;
 
         let mut data = Map::new();
         data.insert("merchantAccount".into(), json!(self.merchant_account));
@@ -130,12 +130,12 @@ impl WayForPayService {
         service_url: Option<&str>,
         currency: Option<&str>,
     ) -> Result<String, Error> {
-        let form_data = self.get_verify_form_data(order_reference, return_url, service_url, currency)?;
+        let form_data = self.verify_form_data(order_reference, return_url, service_url, currency)?;
         Ok(generate_auto_submit_form(as_map(&form_data), VERIFY_FORM_URL))
     }
 
     #[deprecated(
-        note = "never functioned: `/verify` is a browser form-POST endpoint; use verify() or get_verify_form_data()"
+        note = "never functioned: `/verify` is a browser form-POST endpoint; use verify() or verify_form_data()"
     )]
     pub fn verify_card(&self, _order_reference: &str, _currency: Option<&str>) -> Result<Infallible, Error> {
         Err(Error::Logic(

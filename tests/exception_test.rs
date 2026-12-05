@@ -39,7 +39,7 @@ fn way_for_pay_exception_exposes_reason_code_and_response_data() {
     };
 
     assert_eq!(error.to_string(), "Declined by Bank");
-    assert!(error.is_wayforpay_exception());
+    assert!(error.is_wayforpay_error());
     assert_eq!(error.reason_code(), Some(ReasonCode::DeclinedByIssuer));
     assert_eq!(error.response_data(), response);
 }
@@ -61,7 +61,7 @@ fn way_for_pay_exception_defaults_to_no_reason_code_and_empty_response_data() {
 fn signature_mismatch_is_a_way_for_pay_exception_without_reason_code() {
     let error = Error::SignatureMismatch("Invalid webhook signature".into());
 
-    assert!(error.is_wayforpay_exception());
+    assert!(error.is_wayforpay_error());
     assert_eq!(error.reason_code(), None);
     assert_eq!(error.response_data(), json!({}));
 }
@@ -71,8 +71,8 @@ fn argument_and_logic_errors_are_not_way_for_pay_exceptions() {
     let invalid = Error::InvalidArgument("bad".into());
     let logic = Error::Logic("bad".into());
 
-    assert!(!invalid.is_wayforpay_exception());
-    assert!(!logic.is_wayforpay_exception());
+    assert!(!invalid.is_wayforpay_error());
+    assert!(!logic.is_wayforpay_error());
     assert_eq!(invalid.reason_code(), None);
     assert_eq!(logic.response_data(), json!({}));
 }

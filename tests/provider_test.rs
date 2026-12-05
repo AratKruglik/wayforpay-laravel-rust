@@ -3,15 +3,15 @@ mod common;
 use laravel::foundation::ApplicationBuilder;
 use laravel::testing::prelude::*;
 use wayforpay_laravel::SignatureGenerator;
-use wayforpay_laravel::client_ip::current_client_ip;
+use wayforpay_laravel::api::{MmsApi, WayForPayApi};
 use wayforpay_laravel::config::WayForPayConfig;
-use wayforpay_laravel::contracts::{MmsServiceInterface, WayForPayInterface};
+use wayforpay_laravel::http::middleware::current_client_ip;
 use wayforpay_laravel::mms::MmsService;
 use wayforpay_laravel::service::WayForPayService;
 
 const SECRET: &str = "flk3409refn54t54t*FNJRET";
 
-fn _contracts_are_object_safe(_: &dyn WayForPayInterface, _: &dyn MmsServiceInterface) {}
+fn _api_traits_are_object_safe(_: &dyn WayForPayApi, _: &dyn MmsApi) {}
 
 fn short_timeout() -> Application {
     common::configure().with_env("WAYFORPAY_TIMEOUT", "5").create()
@@ -140,7 +140,7 @@ fn client_ip_is_none_without_a_context() {
 
 #[laravel::test(app = common::create)]
 async fn mms_contract_resolves_to_the_concrete_singleton(app: Application) {
-    let contract = app.resolve::<dyn MmsServiceInterface>().await;
+    let contract = app.resolve::<dyn MmsApi>().await;
     let concrete = app.resolve::<MmsService>().await;
 
     assert!(std::ptr::addr_eq(&*contract, &*concrete));
@@ -149,14 +149,14 @@ async fn mms_contract_resolves_to_the_concrete_singleton(app: Application) {
 #[laravel::test(app = common::create)]
 async fn mms_contract_is_a_singleton(app: Application) {
     assert!(std::ptr::addr_eq(
-        &*app.resolve::<dyn MmsServiceInterface>().await,
-        &*app.resolve::<dyn MmsServiceInterface>().await
+        &*app.resolve::<dyn MmsApi>().await,
+        &*app.resolve::<dyn MmsApi>().await
     ));
 }
 
 #[laravel::test(app = common::create)]
 async fn way_for_pay_contract_resolves_to_the_concrete_singleton(app: Application) {
-    let contract = app.resolve::<dyn WayForPayInterface>().await;
+    let contract = app.resolve::<dyn WayForPayApi>().await;
     let concrete = app.resolve::<WayForPayService>().await;
 
     assert!(std::ptr::addr_eq(&*contract, &*concrete));
@@ -165,7 +165,7 @@ async fn way_for_pay_contract_resolves_to_the_concrete_singleton(app: Applicatio
 #[laravel::test(app = common::create)]
 async fn way_for_pay_contract_is_a_singleton(app: Application) {
     assert!(std::ptr::addr_eq(
-        &*app.resolve::<dyn WayForPayInterface>().await,
-        &*app.resolve::<dyn WayForPayInterface>().await
+        &*app.resolve::<dyn WayForPayApi>().await,
+        &*app.resolve::<dyn WayForPayApi>().await
     ));
 }

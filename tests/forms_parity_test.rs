@@ -48,9 +48,9 @@ fn dispatch(service: &WayForPayService, fixture: &Value) -> Outcome {
                     ("purchase", true) => service
                         .purchase(transaction, return_url, service_url)
                         .map(Value::String),
-                    ("purchase", false) => service.get_purchase_form_data(transaction, return_url, service_url),
+                    ("purchase", false) => service.purchase_form_data(transaction, return_url, service_url),
                     (_, true) => service.hold(transaction, return_url, service_url).map(Value::String),
-                    (_, false) => service.get_hold_form_data(transaction, return_url, service_url),
+                    (_, false) => service.hold_form_data(transaction, return_url, service_url),
                 }
             };
             Outcome {
@@ -65,7 +65,7 @@ fn dispatch(service: &WayForPayService, fixture: &Value) -> Outcome {
             let currency = args["currency"].as_str();
             Outcome {
                 html: service.verify(order_reference, return_url, service_url, currency),
-                form_data: service.get_verify_form_data(order_reference, return_url, service_url, currency),
+                form_data: service.verify_form_data(order_reference, return_url, service_url, currency),
             }
         }
         other => panic!("unknown form call {other:?}"),

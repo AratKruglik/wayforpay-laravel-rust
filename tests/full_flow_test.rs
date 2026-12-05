@@ -28,7 +28,7 @@ async fn purchase_with_full_options_generates_correct_form_data(app: Application
     .unwrap();
     transaction.add_product(Product::new("Sub", 500.0, 1).unwrap());
 
-    let form_data = service.get_purchase_form_data(&transaction, None, None).unwrap();
+    let form_data = service.purchase_form_data(&transaction, None, None).unwrap();
 
     assert_eq!(form_data["merchantAccount"], "test_merch_n1");
     assert_eq!(form_data["paymentSystems"], "card;googlePay");

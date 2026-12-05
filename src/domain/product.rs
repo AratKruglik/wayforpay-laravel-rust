@@ -41,7 +41,7 @@ impl Product {
         self.count
     }
 
-    pub fn to_array(&self) -> Value {
+    pub fn to_value(&self) -> Value {
         json!({"name": self.name, "price": self.price, "count": self.count})
     }
 }

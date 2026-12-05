@@ -53,5 +53,5 @@ The patterns are the PHP regular expressions translated for the `regex` crate, i
 ## Consequences
 
 - An invalid object cannot exist, and the error appears where the object is built.
-- `Transaction::add_product` and `set_products` mutate the product list, which PHP allows too; `get_products()` returns an error when the list is empty.
+- `Transaction::add_product` and `set_products` mutate the product list, which PHP allows too; `products()` returns an error when the list is empty.
 - Validation is stricter than the gateway in places (Luhn on cards), as in PHP.
