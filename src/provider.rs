@@ -21,6 +21,8 @@ impl ServiceProvider for WayForPayServiceProvider {
     }
 
     fn register(&self, app: &mut Registrar) {
+        app.discover(env!("CARGO_CRATE_NAME"));
+
         app.singleton(async |app| {
             Ok(SignatureGenerator::new(
                 app.config().section::<WayForPayConfig>().secret_key.clone(),

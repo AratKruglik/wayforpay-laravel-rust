@@ -33,6 +33,9 @@ pub enum Error {
     /// A listener of `WayForPayCallbackReceived` failed; PHP lets the listener's exception propagate.
     #[error("{0}")]
     Dispatch(laravel::Error),
+    /// A facade could not resolve its service from the container, e.g. the provider is not registered.
+    #[error("{0}")]
+    Container(laravel::Error),
 }
 
 impl Error {
