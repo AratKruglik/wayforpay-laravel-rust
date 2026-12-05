@@ -1,0 +1,50 @@
+use serde_json::{Value, json};
+
+use crate::enums::ReasonCode;
+
+/// Every failure the package raises.
+///
+/// `laravel::Error` already converts from any `std::error::Error`, so `?` turns this into a
+/// `laravel::Error` without a dedicated `From` impl (which would overlap that blanket impl).
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    /// PHP `InvalidArgumentException`.
+    #[error("{0}")]
+    InvalidArgument(String),
+    /// PHP `LogicException`.
+    #[error("{0}")]
+    Logic(String),
+    /// PHP `WayForPayException`.
+    #[error("{message}")]
+    WayForPay {
+        message: String,
+        reason_code: Option<ReasonCode>,
+        response_data: Value,
+    },
+    /// PHP `SignatureMismatchException`, a subclass of `WayForPayException`.
+    #[error("{0}")]
+    SignatureMismatch(String),
+    /// Transport failures that Laravel raises as `ConnectionException` and friends.
+    #[error(transparent)]
+    Http(#[from] laravel::http::client::Error),
+}
+
+impl Error {
+    pub fn is_wayforpay_exception(&self) -> bool {
+        matches!(self, Self::WayForPay { .. } | Self::SignatureMismatch(_))
+    }
+
+    pub fn reason_code(&self) -> Option<ReasonCode> {
+        match self {
+            Self::WayForPay { reason_code, .. } => *reason_code,
+            _ => None,
+        }
+    }
+
+    pub fn response_data(&self) -> Value {
+        match self {
+            Self::WayForPay { response_data, .. } => response_data.clone(),
+            _ => json!({}),
+        }
+    }
+}

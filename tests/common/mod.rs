@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use laravel::foundation::ApplicationBuilder;
 use laravel::testing::prelude::*;
 
